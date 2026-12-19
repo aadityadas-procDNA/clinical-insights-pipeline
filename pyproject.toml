@@ -1,0 +1,36 @@
+[project]
+name = "clinical-insights-pipeline"
+version = "0.1.0"
+description = "Clinical text insights, one measured step at a time. Module 1: context detection (present / absent / uncertain)."
+readme = "README.md"
+# scispaCy (entity linking, a later module) supports Python < 3.13, so 3.12.
+requires-python = ">=3.12,<3.13"
+# Runtime dependencies are added per phase and pinned exactly; uv.lock pins
+# everything they pull in.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest==9.0.3",
+    "ruff==0.17.8",
+]
+
+# An installable package (src layout) so the FastAPI app, notebooks and tests
+# all import the same `clinical_insights` code, with no sys.path tricks.
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "clinical_insights"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle errors, pyflakes, import order, pyupgrade, bugbear
+select = ["E", "F", "I", "UP", "B"]
