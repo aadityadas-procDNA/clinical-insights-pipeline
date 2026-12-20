@@ -25,6 +25,10 @@ eda = [
     "numpy==2.2.6",
     "pandas==2.3.3",
 ]
+train = [
+    "torch==2.16.0",
+    "transformers==5.20.2",
+]
 
 # An installable package (src layout) so the FastAPI app, notebooks and tests
 # all import the same `clinical_insights` code, with no sys.path tricks.
@@ -33,7 +37,7 @@ requires = ["uv_build>=0.13.7,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv]
-default-groups = ["dev", "eda"]
+default-groups = ["dev", "eda", "train"]
 
 [tool.uv.build-backend]
 module-name = "clinical_insights"

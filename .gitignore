@@ -7,3 +7,4 @@ data/processed/
 outputs/
 .claude/settings.local.json
 .ipynb_checkpoints/
+dist/

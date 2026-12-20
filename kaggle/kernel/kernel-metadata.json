@@ -1,0 +1,16 @@
+{
+  "id": "aadityavardhan/clinical-insights-learning-curve",
+  "title": "clinical-insights-learning-curve",
+  "code_file": "run_curve.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "machine_shape": "",
+  "dataset_sources": ["aadityavardhan/clinical-insights-context"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
