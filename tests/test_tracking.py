@@ -69,3 +69,16 @@ def test_server_uris_let_the_server_choose_the_artifact_location():
     assert is_server("http://127.0.0.1:5000") and is_server("https://dagshub.com/u/r.mlflow")
     assert is_server("databricks")
     assert not is_server("sqlite:///C:/repo/mlflow.db") and not is_server("file:///tmp/mlruns")
+
+
+def test_a_run_left_unfinished_by_a_crash_is_redone(results):
+    uri = f"sqlite:///{results / 'mlflow.db'}"
+    sync(results / "results", uri, results / "mlartifacts")
+    client = mlflow.MlflowClient(uri)
+    exp = client.get_experiment_by_name("context-detection")
+    rule = next(r for r in client.search_runs([exp.experiment_id])
+                if r.data.tags["kind"] == "rules")
+    client.update_run(rule.info.run_id, status="RUNNING")  # as if the process died mid-run
+    assert sync(results / "results", uri, results / "mlartifacts") == {"logged": 1, "skipped": 1}
+    statuses = [r.info.status for r in client.search_runs([exp.experiment_id])]
+    assert statuses == ["FINISHED", "FINISHED"]

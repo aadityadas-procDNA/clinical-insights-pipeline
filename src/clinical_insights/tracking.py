@@ -29,6 +29,7 @@ import argparse
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 
 import mlflow
@@ -102,7 +103,9 @@ def sync(results_dir: Path, tracking_uri: str, artifact_dir: Path | None) -> dic
         sha = hashlib.sha256(text.encode()).hexdigest()
         key = path.relative_to(results_dir).as_posix()
         old = existing.get(key)
-        if old is not None and old.data.tags.get("source_sha256") == sha:
+        # Skip only complete, up-to-date runs; one left RUNNING by a crash is redone.
+        if (old is not None and old.data.tags.get("source_sha256") == sha
+                and old.info.status == "FINISHED"):
             counts["skipped"] += 1
             continue
         if old is not None:
@@ -133,5 +136,7 @@ if __name__ == "__main__":
     ap.add_argument("--artifacts", type=Path, default=REPO_ROOT / "mlartifacts",
                     help="artifact folder for a local store (ignored for a server)")
     args = ap.parse_args()
+    # MLflow prints emoji run links; a Windows console or pipe (cp1252) cannot encode them.
+    sys.stdout.reconfigure(errors="replace")
     print(f"syncing {args.results} -> {args.uri}")
     print(sync(args.results, args.uri, None if is_server(args.uri) else args.artifacts))
