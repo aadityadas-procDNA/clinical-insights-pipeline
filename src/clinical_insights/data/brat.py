@@ -60,3 +60,51 @@ def parse_ann(ann: str) -> tuple[list[Span], list[Dropped]]:
         start, end = (int(x) for x in fragments[0].split())
         spans.append(Span(tid, label, start, end))
     return spans, dropped
+
+
+@dataclass(frozen=True)
+class Event:
+    id: str       # "E4"
+    type: str     # "Sign_symptom"
+    trigger: str  # id of the T span that is the event's text, "T7"
+
+
+@dataclass(frozen=True)
+class Attribute:
+    id: str      # "A1"
+    name: str    # "POLARITY" or "TREND" in MACCROBAT
+    target: str  # id of the annotated event, "E35"
+    value: str   # "NEG", "UNCERTAIN", "INC", ...
+
+
+def parse_events(ann: str) -> list[Event]:
+    """Parse E lines: "E4<TAB>Sign_symptom:T7 ".
+
+    MACCROBAT events have a trigger and no arguments (checked on all 14,368);
+    anything else is rejected rather than half-read.
+    """
+    events = []
+    for line in ann.splitlines():
+        if not line.startswith("E"):
+            continue
+        eid, body = line.split("\t")[:2]
+        args = body.split()
+        if len(args) != 1:
+            raise ValueError(f"event with arguments is not supported: {line!r}")
+        etype, _, trigger = args[0].partition(":")
+        events.append(Event(eid, etype, trigger))
+    return events
+
+
+def parse_attributes(ann: str) -> list[Attribute]:
+    """Parse A lines: "A1<TAB>POLARITY E35 NEG"."""
+    attributes = []
+    for line in ann.splitlines():
+        if not line.startswith("A"):
+            continue
+        aid, body = line.split("\t")[:2]
+        parts = body.split()
+        if len(parts) != 3:
+            raise ValueError(f"expected 'NAME TARGET VALUE': {line!r}")
+        attributes.append(Attribute(aid, *parts))
+    return attributes
