@@ -39,7 +39,8 @@ def report(gold: Sequence[str], pred: Sequence[str], labels: Sequence[str] = LAB
 
 
 def bootstrap_macro_f1(examples: Sequence[dict], pred: Sequence[str],
-                       n: int = 2000, seed: int = 0, alpha: float = 0.05) -> tuple[float, float]:
+                       n: int = 2000, seed: int = 0, alpha: float = 0.05,
+                       labels: Sequence[str] = LABELS) -> tuple[float, float]:
     """Percentile CI for macro-F1, resampling whole documents with replacement."""
     by_doc: dict[str, list[int]] = {}
     for i, x in enumerate(examples):
@@ -50,13 +51,14 @@ def bootstrap_macro_f1(examples: Sequence[dict], pred: Sequence[str],
     for _ in range(n):
         idx = [i for d in rng.choices(docs, k=len(docs)) for i in by_doc[d]]
         gold = [examples[i]["label"] for i in idx]
-        scores.append(report(gold, [pred[i] for i in idx])["macro_f1"])
+        scores.append(report(gold, [pred[i] for i in idx], labels)["macro_f1"])
     scores.sort()
     return scores[int(n * alpha / 2)], scores[min(n - 1, int(n * (1 - alpha / 2)))]
 
 
 def paired_bootstrap(examples: Sequence[dict], pred_a: Sequence[str], pred_b: Sequence[str],
-                     n: int = 2000, seed: int = 0, alpha: float = 0.05) -> dict:
+                     n: int = 2000, seed: int = 0, alpha: float = 0.05,
+                     labels: Sequence[str] = LABELS) -> dict:
     """Macro-F1 difference (b - a) with a CI from the SAME document resamples.
 
     Pairing matters: both methods face the same hard and easy documents in each
@@ -73,9 +75,10 @@ def paired_bootstrap(examples: Sequence[dict], pred_a: Sequence[str], pred_b: Se
     for _ in range(n):
         idx = [i for d in rng.choices(docs, k=len(docs)) for i in by_doc[d]]
         gold = [gold_all[i] for i in idx]
-        diffs.append(report(gold, [pred_b[i] for i in idx])["macro_f1"]
-                     - report(gold, [pred_a[i] for i in idx])["macro_f1"])
+        diffs.append(report(gold, [pred_b[i] for i in idx], labels)["macro_f1"]
+                     - report(gold, [pred_a[i] for i in idx], labels)["macro_f1"])
     diffs.sort()
-    return {"diff": report(gold_all, pred_b)["macro_f1"] - report(gold_all, pred_a)["macro_f1"],
+    return {"diff": report(gold_all, pred_b, labels)["macro_f1"]
+            - report(gold_all, pred_a, labels)["macro_f1"],
             "ci": [diffs[int(n * alpha / 2)], diffs[min(n - 1, int(n * (1 - alpha / 2)))]],
             "share_b_not_better": sum(d <= 0 for d in diffs) / n}

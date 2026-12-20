@@ -1,0 +1,61 @@
+id,silver_label,judged_label,agree,note
+bioscope-9311830-S1097.9-46,absent,present,no,Bcl-2 is expressed; the protection is negated
+bioscope-93260875-S254.3-37,absent,present,no,the commitment exists; its basis is undetermined
+bioscope-10329958-S587.4-135,absent,present,no,with or without PDTC
+bioscope-8978306-S957.6-130,absent,present,no,no change in the levels; the levels exist
+bioscope-97006603-S417.7-149,absent,present,no,the assay was used; the effect is negated
+bioscope-96183254-S345.9-154,absent,present,no,the cell lines exist; JAK3 involvement is negated
+bioscope-93215800-S235.11-45,absent,present,no,upregulation of markers is negated; markers exist
+bioscope-91366165-S60.9-153,absent,present,no,PMA was used; the change is negated
+bioscope-95201644-S340.12-34,absent,present,no,no change in MBC; MBC exists
+bioscope-9242564-S1072.7-95,absent,absent,yes,no detectable level
+bioscope-9794375-S1211.6-153,absent,present,no,HS1 exists; its phosphorylation is negated
+bioscope-8621538-S899.8-101,absent,present,no,the complexes exist; competition failed
+bioscope-96420243-S411.10-198,absent,present,no,pRB exists; alteration is negated
+bioscope-7718519-S766.5-116,absent,absent,yes,rather than antigen receptor signals
+bioscope-9115810-S1001.6-40,absent,present,no,activation occurs; the effect on it is negated
+bioscope-7718519-S766.6-207,absent,absent,yes,the association itself is negated
+bioscope-2406568-S687.5-298,absent,absent,yes,no motifs were identified
+bioscope-8797708-S949.5-30,absent,present,no,DNA exists; binding is negated
+bioscope-97066996-S450.8-117,absent,present,no,activation exists; blocking it is negated
+bioscope-9858241-S1244.5-78,absent,absent,yes,lack of a binding site
+bioscope-7518838-S703.9-18,uncertain,present,no,PKC exists; its role is hedged
+bioscope-8627768-S907.10-197,uncertain,present,no,chronically infected cells are a stated condition
+bioscope-1972889-S654.8-50,uncertain,uncertain,yes,transcripts appear to terminate
+bioscope-9663467-S1170.11-47,uncertain,uncertain,yes,data suggest a distinct action
+bioscope-10357820-S596.6-132,uncertain,present,no,gene expression exists; the modulation is proposed
+bioscope-9843840-S1237.8-204,uncertain,uncertain,yes,hypothetical infected lungs
+bioscope-96147310-S342.3-233,uncertain,uncertain,yes,DNA damage as a suggested cause
+bioscope-8675228-S938.16-139,uncertain,present,no,IL-10 exists; the mechanism is hedged
+bioscope-92156797-S106.11-47,uncertain,present,no,the cells exist; the selection effect is hedged
+bioscope-93157335-S213.7-215,uncertain,present,no,the enhancer element exists
+bioscope-1972889-S654.9-209,uncertain,present,no,the HIV-2 enhancer exists; location of another element is hedged
+bioscope-8978306-S957.12-176,uncertain,uncertain,yes,hypothetical contact
+bioscope-9175835-S1031.8-39,uncertain,uncertain,yes,likely to be a mediator
+bioscope-8641346-S917.15-145,uncertain,present,no,the effects exist; their importance is hedged
+bioscope-9348104-S1114.12-205,uncertain,present,no,salicylic acid is a comparison drug
+bioscope-94077003-S299.8-206,uncertain,present,no,white blood cells exist; changes are the question
+bioscope-7823943-S786.12-117,uncertain,present,no,the domain exists; its folding role is hedged
+bioscope-93153207-S209.4-120,uncertain,uncertain,yes,whether the conjugate could function
+bioscope-92185243-S113.9-158,uncertain,present,no,protein synthesis occurs; its role is hedged
+bioscope-92013087-S68.5-98,uncertain,present,no,the IL-2 gene exists
+bioscope-93303626-S278.4-43,present,present,yes,
+bioscope-8605348-S890.9-79,present,present,yes,
+bioscope-10329845-S586.3-0,present,uncertain,no,control of IL-5 production may be effective (hypothetical)
+bioscope-94120719-S311.9-61,present,present,yes,
+bioscope-10080948-S520.5-106,present,present,yes,
+bioscope-10437913-S633.5-108,present,present,yes,
+bioscope-9808189-S1219.4-79,present,present,yes,
+bioscope-92107162-S89.2-111,present,present,yes,
+bioscope-9794375-S1211.6-83,present,present,yes,
+bioscope-97088634-S465.3-29,present,present,yes,
+bioscope-96413292-S409.5-147,present,present,yes,
+bioscope-10022882-S501.5-159,present,present,yes,
+bioscope-96365473-S390.2-0,present,present,yes,
+bioscope-93194832-S224.11-28,present,present,yes,
+bioscope-9109677-S996.6-91,present,present,yes,
+bioscope-8530384-S877.5-22,present,present,yes,
+bioscope-9843840-S1237.9-24,present,present,yes,
+bioscope-9094628-S991.5-97,present,present,yes,
+bioscope-9765295-S1206.4-26,present,present,yes,
+bioscope-10329845-S586.6-116,present,present,yes,

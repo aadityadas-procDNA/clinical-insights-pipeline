@@ -27,6 +27,20 @@ FILES = [
     ("maccrobat/MACCROBAT2020.zip",
      "https://ndownloader.figshare.com/files/21489405",
      "9d090f3e0719e77e7a33c38750548bb8"),
+    # Out-of-domain tests (phase 4). BioScope, CC BY 2.0: the canonical host; the
+    # older rgai.sed.hu URL in bigbio/bioscope fails TLS hostname verification.
+    ("bioscope/bioscope.zip",
+     "https://rgai.inf.u-szeged.hu/sites/rgai.inf.u-szeged.hu/files/bioscope.zip", None),
+    # NegEx evaluation set (Chapman et al.), de-identified discharge-summary
+    # sentences. The repository has NO licence: used for evaluation only, never
+    # committed or redistributed; only aggregate scores are published.
+    ("negex/rsAnnotations-1-120-random.txt",
+     "https://raw.githubusercontent.com/chapmanbe/negex/master/rsAnnotations-1-120-random.txt",
+     None),
+    # scispaCy biomedical pipeline (Apache 2.0), NER for BioScope entities.
+    ("models/en_core_sci_sm-0.5.4.tar.gz",
+     "https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/"
+     "en_core_sci_sm-0.5.4.tar.gz", None),
 ]
 
 

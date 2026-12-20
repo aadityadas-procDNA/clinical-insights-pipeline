@@ -3,5 +3,20 @@
     "url": "https://ndownloader.figshare.com/files/21489405",
     "sha256": "a2d34ccd1a605d9147fc7368293e61dcf2090357b26f7bce6c2b3d257204acc6",
     "bytes": 1070089
+  },
+  "bioscope/bioscope.zip": {
+    "url": "https://rgai.inf.u-szeged.hu/sites/rgai.inf.u-szeged.hu/files/bioscope.zip",
+    "sha256": "b20b525506f783ab9c120548ac4022ab587bf7cc419beaf759f7253f0cf0b1d1",
+    "bytes": 1078189
+  },
+  "negex/rsAnnotations-1-120-random.txt": {
+    "url": "https://raw.githubusercontent.com/chapmanbe/negex/master/rsAnnotations-1-120-random.txt",
+    "sha256": "63763b4dcd97e7874dd3162b8a87103f8205bbe1a0f1f64669ad3f29e97b53c8",
+    "bytes": 366626
+  },
+  "models/en_core_sci_sm-0.5.4.tar.gz": {
+    "url": "https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_core_sci_sm-0.5.4.tar.gz",
+    "sha256": "a54a114ee11dab7cf6db8cf69ef485145011537f45f3c16c71338c48fd6f070b",
+    "bytes": 14778962
   }
 }

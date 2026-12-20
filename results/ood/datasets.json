@@ -1,0 +1,30 @@
+{
+ "negex": {
+  "examples": 2365,
+  "documents": 2365,
+  "labels": {
+   "absent": 491,
+   "present": 1874
+  },
+  "info": {
+   "concept_not_in_sentence": 11
+  }
+ },
+ "bioscope": {
+  "examples": 29765,
+  "documents": 400,
+  "labels": {
+   "present": 24868,
+   "uncertain": 3639,
+   "absent": 1258
+  },
+  "info": {
+   "abstracts_total": 1273,
+   "abstracts_sampled": 400,
+   "sentences_sampled": 3696,
+   "dropped": {
+    "overlaps_cue_or_crosses_scope": 108
+   }
+  }
+ }
+}
