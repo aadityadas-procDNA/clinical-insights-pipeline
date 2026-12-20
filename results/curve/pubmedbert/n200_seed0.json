@@ -1,0 +1,108 @@
+{
+ "n_train": 200,
+ "seed": 0,
+ "model": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+ "train_label_counts": {
+  "present": 181,
+  "absent": 16,
+  "uncertain": 3
+ },
+ "config": {
+  "model": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+  "sizes": "50,100,200,500,1000,2000,all",
+  "seeds": "0,1,2",
+  "batch_size": 16,
+  "lr": 3e-05,
+  "max_length": 192,
+  "max_epochs": 30,
+  "patience": 5,
+  "limit_dev": 0,
+  "save_model": true
+ },
+ "epochs_planned": 30,
+ "best_epoch": 5,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9519450800915332,
+  "macro_f1": 0.5661895226359182,
+  "per_label": {
+   "present": {
+    "precision": 0.9646556977452773,
+    "recall": 0.9862928348909658,
+    "f1": 0.9753542821934689,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.7570093457943925,
+    "recall": 0.6923076923076923,
+    "f1": 0.7232142857142857,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 26
+   }
+  }
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 1.2983544921875,
+   "dev_macro_f1": 0.24296519449354503
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.6420672607421875,
+   "dev_macro_f1": 0.31911720847002684
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.3311667633056641,
+   "dev_macro_f1": 0.31911720847002684
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.2011900997161865,
+   "dev_macro_f1": 0.4008477892363513
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.09886876583099365,
+   "dev_macro_f1": 0.5661895226359182
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.03662116765975952,
+   "dev_macro_f1": 0.5139165296645611
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.0162848961353302,
+   "dev_macro_f1": 0.5377386645702763
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.00655593991279602,
+   "dev_macro_f1": 0.5552984039311785
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.002316313982009888,
+   "dev_macro_f1": 0.5390296071147135
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.0012835782766342162,
+   "dev_macro_f1": 0.5377386645702763
+  }
+ ],
+ "seconds": 31.9,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ }
+}

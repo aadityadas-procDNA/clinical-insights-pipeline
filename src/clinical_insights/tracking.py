@@ -63,9 +63,11 @@ def _curve_run(r: dict) -> tuple[str, dict, dict, dict]:
 
 def _sources(results_dir: Path):
     for path in sorted(results_dir.glob("*/*.json")):
-        if path.parent.name in ("train", "dev", "test") and not path.name.startswith("compare_"):
+        # compare_*/curve_* are summaries across runs, not runs themselves.
+        if path.parent.name in ("train", "dev", "test") and not path.name.startswith(
+                ("compare_", "curve_")):
             yield path, _rule_run
-    for path in sorted(results_dir.glob("curve/*/*.json")):
+    for path in sorted(results_dir.glob("curve/*/n*_seed*.json")):
         yield path, _curve_run
 
 
@@ -90,6 +92,9 @@ def sync(results_dir: Path, tracking_uri: str, artifact_dir: Path) -> dict[str, 
             client.delete_run(old.info.run_id)
         record = json.loads(text)
         name, params, metrics, tags = build(record)
+        build_info = path.parent / "BUILD_INFO.json"  # Kaggle runs: commit of the code
+        if build_info.exists():
+            tags["git_commit"] = json.loads(build_info.read_text())["git_commit"]
         with mlflow.start_run(experiment_id=exp_id, run_name=name):
             mlflow.set_tags({**tags, "source_file": key, "source_sha256": sha})
             mlflow.log_params(params)

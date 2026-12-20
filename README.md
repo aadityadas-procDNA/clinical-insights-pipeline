@@ -21,7 +21,7 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 | 0 | Repo, uv environment, data download with checksums, reused brat parser | done |
 | 1 | Dataset: (sentence, entity) → present / absent / uncertain; document-level 140/30/30 split; EDA | done |
 | 2 | Baselines: majority class, medspaCy ConText (default rules, then rules extended from train errors); macro-F1 with document-level bootstrap CIs; paired comparisons; subset scores | done |
-| 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against extended ConText | next |
+| 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against extended ConText | done (dev) |
 | 4 | Error analysis; boundary-shift robustness (NER spans ≠ gold spans); out-of-domain check on BioScope | |
 | 5 | FastAPI service (`POST /context`), tests, Docker | |
 
@@ -59,6 +59,27 @@ Source: `results/dev/*.json`. ConText's HYPOTHETICAL category maps to *uncertain
 - a type rule: no negation for Diagnostic_procedure, Clinical_event, Coreference (on train, ConText's negations of these were wrong at least 3 times as often as right: 186 vs 7 for procedures). MACCROBAT negates the finding, not the test: "no evidence of recurrence on [CT]" keeps CT present.
 
 Dev was looked at while checking these results, so its extended-ConText number is somewhat optimistic; the test split is the clean measure. Rule tuning stops here. The remaining dev errors are mostly backward triggers whose scope runs to the start of the sentence ("...was treated by [antibiotics], we removed the mass") and annotation choices ("the [tumor] was removed" is *present*). Both go to the phase 4 error analysis.
+
+### Learning curve: fine-tuned PubMedBERT (dev)
+
+PubMedBERT (BERT-base, ~110M parameters, pretrained on PubMed) with entity markers, classifying from the `[E]` hidden state. Each size is a random sample of the train split, 3 seeds; best epoch chosen on dev. Trained on a Kaggle T4 from commit `9c6ab2b` (`results/curve/pubmedbert/`, summary in `results/dev/curve_pubmedbert.json`, plots in `notebooks/02_learning_curve.ipynb`).
+
+| Training examples | Mean macro-F1 (3 seeds) | Range | Seeds clearly better / worse than extended ConText |
+|---|---|---|---|
+| 50 | 0.411 | 0.329–0.458 | 0 / 3 |
+| 100 | 0.459 | 0.319–0.577 | 0 / 3 |
+| 200 | 0.579 | 0.543–0.627 | 0 / 2 |
+| 500 | 0.724 | 0.675–0.753 | 0 / 0 |
+| 1,000 | 0.792 | 0.734–0.854 | 2 / 0 |
+| 2,000 | 0.796 | 0.779–0.812 | 1 / 0 |
+| 8,979 | 0.855 | 0.846–0.861 | 3 / 0 |
+
+"Clearly" = the paired-bootstrap 95% CI of the macro-F1 difference excludes 0 (extended ConText: 0.682).
+
+- **Crossover.** Below ~200 labels the model is worse than the rules (8 of 9 runs clearly worse at 50–200). At 500 labels the mean (0.724) is above extended ConText, but no single run is clearly better. From 1,000 labels on, most runs are clearly better. With all 8,979 labels the gain is +0.16 to +0.18 macro-F1, and every seed is clearly better.
+- **Absent is learned early, uncertain late.** Absent F1 passes extended ConText (0.748) at about 200–500 labels (mean 0.853 at 500). Uncertain F1 needs about 500 labels just to match it (0.335 vs 0.324) and reaches 0.690 with all data. A random 500-example sample holds only about 8–12 uncertain examples.
+- **Vocabulary, not only scope.** With all data, absent recall for negations *without* a textbook cue is 0.867, against 0.514 for extended ConText. In mixed-label sentences it is 0.926 against 0.767.
+- **Caveat at the low end.** Every run first predicts "present" for everything for a few epochs. Early stopping (patience 5) ended two small runs (seed 1 at n=50 and n=100, whose samples held 1 and 2 absent examples) while they were still in that phase.
 
 ## Experiment tracking (MLflow)
 

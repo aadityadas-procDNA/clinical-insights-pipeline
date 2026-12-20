@@ -1,0 +1,93 @@
+{
+ "n_train": 1000,
+ "seed": 1,
+ "model": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+ "train_label_counts": {
+  "present": 904,
+  "absent": 80,
+  "uncertain": 16
+ },
+ "config": {
+  "model": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+  "sizes": "50,100,200,500,1000,2000,all",
+  "seeds": "0,1,2",
+  "batch_size": 16,
+  "lr": 3e-05,
+  "max_length": 192,
+  "max_epochs": 30,
+  "patience": 5,
+  "limit_dev": 0,
+  "save_model": true
+ },
+ "epochs_planned": 7,
+ "best_epoch": 5,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9776887871853547,
+  "macro_f1": 0.8542149373088482,
+  "per_label": {
+   "present": {
+    "precision": 0.9869484151646986,
+    "recall": 0.9894080996884735,
+    "f1": 0.9881767268201619,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8898305084745762,
+    "recall": 0.8974358974358975,
+    "f1": 0.8936170212765957,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.7619047619047619,
+    "recall": 0.6153846153846154,
+    "f1": 0.6808510638297872,
+    "support": 26
+   }
+  }
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.5943147735595703,
+   "dev_macro_f1": 0.6070624634332576
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.15723404216766357,
+   "dev_macro_f1": 0.6191142191142192
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.043714470863342285,
+   "dev_macro_f1": 0.7025987266047281
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.005726053237915039,
+   "dev_macro_f1": 0.6671758807708721
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.002895923972129822,
+   "dev_macro_f1": 0.8542149373088482
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.0006350569725036621,
+   "dev_macro_f1": 0.7021777314751904
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.00045605671405792237,
+   "dev_macro_f1": 0.7021777314751904
+  }
+ ],
+ "seconds": 61.4,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ }
+}

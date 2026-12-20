@@ -28,8 +28,11 @@ def results(tmp_path):
     (tmp_path / "results" / "dev").mkdir(parents=True)
     (tmp_path / "results" / "dev" / "context.json").write_text(json.dumps(RULE))
     (tmp_path / "results" / "dev" / "compare_a_vs_b.json").write_text("{}")  # not a run
+    (tmp_path / "results" / "dev" / "curve_pubmedbert.json").write_text("{}")  # not a run
     (tmp_path / "results" / "curve" / "pubmedbert").mkdir(parents=True)
-    (tmp_path / "results" / "curve" / "pubmedbert" / "n50_seed0.json").write_text(json.dumps(CURVE))
+    curve = tmp_path / "results" / "curve" / "pubmedbert"
+    (curve / "n50_seed0.json").write_text(json.dumps(CURVE))
+    (curve / "BUILD_INFO.json").write_text('{"git_commit": "abc123"}')  # not a run
     return tmp_path
 
 
@@ -47,6 +50,7 @@ def test_sync_logs_rules_and_curve_runs_once(results):
     assert bert.data.params["n_train"] == "50" and bert.data.metrics["macro_f1"] == 0.42
     history = client.get_metric_history(bert.info.run_id, "dev_macro_f1_by_epoch")
     assert [(m.step, m.value) for m in history] == [(1, 0.3), (2, 0.42)]
+    assert bert.data.tags["git_commit"] == "abc123"
 
 
 def test_a_changed_result_file_replaces_its_run(results):
