@@ -1,0 +1,97 @@
+id,split,category,gold_note,note
+16778410-E22,dev,state_change,ok,quit smoking (gold absent)
+21308977-E12,dev,negative_test_result,debatable,sequencing did not reveal abnormalities; gene marked absent
+21308977-E16,dev,negative_test_result,debatable,sequencing did not reveal abnormalities; gene marked absent
+21308977-E68,dev,missed_negation,ok,lexical negation: unaffected
+23033875-E87,dev,missed_negation,ok,lexical negation: unremarkable
+26313770-E73,dev,missed_negation,ok,list inside neither ... nor
+26361640-E43,dev,state_change,ok,normalized abnormalities (gold absent)
+28239141-E59,dev,state_change,ok,normalization of symptoms (gold absent)
+23678274-E68,dev,negation_vs_uncertainty,ok,did not meet the criteria of
+19214295-E68,dev,negated_action,ok,without further exacerbation of CHF: the exacerbation is negated
+20977862-E49,dev,state_change,ok,injection was stopped (gold present)
+22814979-E74,dev,state_change,ok,pressors weaned off (gold present)
+26257516-E92,dev,negative_test_result,doubtful,no obvious blood in stool marked present
+26257516-E93,dev,negative_test_result,doubtful,no obvious mucus in stool marked present
+26264228-E24,dev,other,ok,no cue; low confidence (0.51)
+27057898-E33,dev,state_change,ok,tumor was removed (gold present)
+27974938-E60,dev,negative_test_result,ok,disappearance of the flow is the finding (present)
+27974938-E75,dev,negative_test_result,ok,absence of the flow signal is the finding (present)
+27974938-E76,dev,negative_test_result,ok,lack of visualization is the finding (present)
+27974938-E97,dev,state_change,ok,ataxia remitted (gold present)
+28353561-E35,dev,state_change,ok,removal of ascarides (gold present)
+28353561-E46,dev,state_change,ok,worms washed out (gold present)
+22218279-E39,dev,hedge_inconsistent,ok,presumed ... (gold present)
+22814979-E28,dev,hedge_inconsistent,ok,presumed ... (gold present)
+23033875-E27,dev,hedge_inconsistent,ok,suspicion of ... (gold present)
+26257516-E15,dev,planned_hypothetical,ok,purpose clause: to alleviate fluid retention
+26361640-E32,dev,hedge_inconsistent,ok,suspicious for ... (gold present)
+28321073-E54,dev,hedge_inconsistent,ok,all suggesting ... (gold present)
+28321073-E70,dev,state_change,ok,anemia was improved (gold present)
+22814979-E71,dev,negation_vs_uncertainty,ok,biopsy to exclude myocarditis (gold uncertain)
+28353561-E31,dev,state_change,debatable,worms virtually cleared out (gold uncertain)
+19860925-E21,dev,hedge_inconsistent,ok,X or Y alternative (gold uncertain)
+22814979-E130,dev,planned_hypothetical,ok,planned adrenalectomy
+23678274-E76,dev,negation_vs_uncertainty,ok,genetic analysis for X (under investigation)
+25293719-E9,dev,planned_hypothetical,debatable,induction attempted but failed (gold uncertain)
+26361640-E36,dev,hedge_inconsistent,ok,concerning for ... (gold uncertain)
+27974938-E78,dev,hedge_inconsistent,ok,MRI suggested ... (gold uncertain)
+18561524-E43,test,missed_negation,ok,negation cue inside the entity span
+21672201-E24,test,missed_negation,ok,long list before were ruled out
+21672201-E26,test,missed_negation,ok,long list before were ruled out
+24654246-E35,test,missed_negation,ok,negative for malignancy
+27980272-E126,test,state_change,ok,ameliorated (gold absent)
+28207542-E111,test,missed_negation,ok,list after negative for
+28207542-E113,test,missed_negation,ok,list after negative for
+28207542-E115,test,missed_negation,ok,list after negative for
+28207542-E154,test,state_change,ok,absorbed well (gold absent)
+28207542-E155,test,state_change,ok,absorbed well (gold absent)
+28207542-E156,test,state_change,ok,absorbed well (gold absent)
+28353596-E37,test,negative_test_result,debatable,test could not be done (gold absent)
+28353604-E112,test,missed_negation,ok,contrast: instead of IPAH
+28353604-E118,test,state_change,ok,normalization of the once enlarged ventricle (gold absent)
+18787726-E45,test,planned_hypothetical,ok,failed attempt at extubation (gold absent)
+21672201-E48,test,planned_hypothetical,ok,prevention: to prevent future thrombus (gold absent)
+18561524-E76,test,state_change,ok,noradrenaline was replaced (gold present)
+18561524-E93,test,other,ok,the entity is the word denied (refused a transplant)
+18666334-E10,test,negated_action,ok,could not be extracted: the action is negated
+18666334-E12,test,negated_action,ok,manipulation tried and failed (gold present)
+18666334-E16,test,negated_action,ok,attempt to remove was unsuccessful
+18666334-E26,test,state_change,ok,container was removed (gold present)
+18787726-E34,test,other,ok,minimal ventilatory support read as negation
+21672201-E117,test,other,ok,minimal inotropic support read as negation
+23864579-E53,test,state_change,ok,occluder was removed (gold present)
+24898994-E37,test,negative_test_result,ok,markers were not expressed: the test is present
+25410034-E33,test,state_change,ok,rash resolved (gold present)
+27793101-E43,test,negative_test_result,ok,image of dissection disappeared; angiography present
+27793101-E87,test,state_change,ok,removal of the hematoma (gold present)
+27980272-E44,test,negative_test_result,ok,reflexes had disappeared; exam finding present
+27980272-E85,test,negative_test_result,ok,absence of reflexes; exam finding present
+28353604-E24,test,state_change,ok,dyspnea relieved slightly (gold present)
+28353604-E50,test,negated_action,ok,dyspnea was not relieved: it persists
+28353604-E53,test,negated_action,ok,no relief of dyspnea: it persists
+28353604-E96,test,negated_action,ok,did not relieve his dyspnea: it persists
+28559815-E32,test,state_change,ok,symptoms had improved (gold present)
+18561524-E64,test,hedge_inconsistent,ok,we suspected ... (gold present)
+18787726-E48,test,hedge_inconsistent,ok,suspected ... (gold present)
+24526194-E50,test,hedge_inconsistent,ok,suggestive confirmation of ... (gold present)
+25410034-E36,test,state_change,ok,pain settled (gold present)
+26629302-E26,test,other,ok,positive for tumor involvement; predicted uncertain (0.61)
+27980272-E70,test,hedge_inconsistent,ok,tendency towards ... (gold present)
+27980272-E73,test,hedge_inconsistent,ok,inferred ... had likely played a role (gold present)
+27980272-E130,test,state_change,ok,fold structure ameliorated (gold present)
+28265107-E11,test,hedge_inconsistent,ok,defecography suggested ... (gold present)
+28265107-E17,test,state_change,ok,improvement in constipation (gold present)
+28265107-E18,test,state_change,ok,improvement in FI symptoms (gold present)
+28383413-E92,test,hedge_inconsistent,debatable,considered to be X or Y (gold present)
+28383413-E93,test,hedge_inconsistent,debatable,considered to be X or Y (gold present)
+28559815-E25,test,planned_hypothetical,ok,was then considered for treatment (gold present)
+18561524-E80,test,negation_vs_uncertainty,debatable,biopsy did not reveal any distinct pathology (gold uncertain)
+28383413-E125,test,negation_vs_uncertainty,debatable,did not cause much discomfort (gold uncertain)
+28559815-E26,test,negation_vs_uncertainty,ok,reluctant to use medications (gold uncertain)
+21672201-E47,test,planned_hypothetical,ok,comparison: exactly as for mitral valve surgery
+22665582-E27,test,hedge_inconsistent,ok,presumed diagnosis was ... (gold uncertain)
+28057913-E40,test,planned_hypothetical,ok,scheduled for surgery
+28057913-E63,test,planned_hypothetical,ok,planned for chemotherapy
+28057913-E64,test,planned_hypothetical,ok,surgery if a good response
+28383413-E5,test,hedge_inconsistent,ok,treated as cataract (gold uncertain)

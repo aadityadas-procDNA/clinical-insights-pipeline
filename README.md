@@ -26,7 +26,7 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 | 1 | Dataset: (sentence, entity) → present / absent / uncertain; document-level 140/30/30 split; EDA | done |
 | 2 | Baselines: majority class, medspaCy ConText (default rules, then rules extended from train errors); macro-F1 with document-level bootstrap CIs; paired comparisons; subset scores | done |
 | 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against extended ConText; final test evaluation | done |
-| 4 | Error analysis; boundary-shift robustness (NER spans ≠ gold spans); out-of-domain check on BioScope | |
+| 4 | Error analysis; boundary-shift robustness (NER spans ≠ gold spans); out-of-domain check on BioScope | error analysis done |
 | 5 | FastAPI service (`POST /context`), tests, Docker | |
 
 ### Decisions so far
@@ -130,7 +130,34 @@ The plan above was committed (`8de0d25`) before scoring. Each method was scored 
   - present → absent / uncertain: 20 / 14
   - absent → present / uncertain: 14 / 2
   - uncertain → present / absent: 6 / 3
-  - Phase 4 looks at these.
+  - The error analysis below looks at these.
+
+## Error analysis (PubMedBERT, dev + test)
+
+All 96 errors of the final model were read: 37 of 1,748 on dev and 59 of 1,786 on test. The analysis is descriptive only, and no method changes follow from it.
+
+- **Code and data:** `clinical_insights.context.errors` writes `results/error_analysis/pubmedbert.json`. `results/error_analysis/categories.csv` holds one category per error and a cautious flag on the gold label.
+- **The categories are hand-assigned by one reader (Claude, while reading every error), not ground truth.**
+- **Notebook:** `notebooks/03_error_analysis.ipynb`.
+
+| Category | Dev | Test | Also wrong for extended ConText | What it is |
+|---|---|---|---|---|
+| state change | 11 | 16 | 12 | resolved / removed / improved / weaned. Gold varies: "rash resolved" is *present*, "infiltration … absorbed well" is *absent* |
+| hedge, inconsistent gold | 8 | 10 | 7 | suspected / suggested / presumed: gold *present* in some documents, *uncertain* in others |
+| negative test result | 7 | 5 | 3 | "absence of the flow signal": the test is usually *present*, sometimes *absent* |
+| missed negation | 3 | 8 | 6 | lists after "negative for", a long list before "were ruled out", "unremarkable", a cue inside the span |
+| planned / hypothetical | 3 | 7 | 8 | planned, scheduled, attempted, "to prevent": gold *uncertain*, model often *present* |
+| negated action | 1 | 6 | 5 | "dyspnea was not relieved", "could not be extracted": the entity is present, the model says absent |
+| absent vs uncertain | 3 | 3 | 5 | "biopsy to exclude", "did not meet the criteria" |
+| other | 1 | 4 | 0 | e.g. "minimal support" read as negation |
+
+What the error analysis shows:
+
+- **57 of 96 errors fall where the gold labels are inconsistent.** These are the first three rows: the same wording is labelled differently in different documents, so no model can match both conventions. The gold label itself looks debatable or doubtful for 12 errors.
+- **Real model misses remain.** Negation spreading over lists and long distances, and lexical negation, cause 11 errors; extended ConText gets 5 of those 11 right. Scope also goes wrong the other way: when the negation targets an action ("not relieved"), the model marks the entity absent.
+- **Scope is still the hard part.** Mixed-label sentences have about 5× the error rate of single-label ones: dev 6.6% vs 1.1%, test 9.6% vs 2.0%.
+- **The model fixes about 3 rule errors for every one it introduces** (dev 66 vs 19, test 92 vs 31). About half of its own errors are also rule errors.
+- **It is overconfident.** 59 of 96 errors were made with confidence ≥ 0.99, and the median confidence of an error is 0.995. Below 0.9 it is right only about half the time, but few predictions fall there. The API should return scores, but they are not calibrated probabilities.
 
 ## Model on Hugging Face
 
