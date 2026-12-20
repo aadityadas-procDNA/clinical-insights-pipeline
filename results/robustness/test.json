@@ -1,0 +1,612 @@
+{
+ "split": "test",
+ "n": 1786,
+ "perturbations": [
+  "gold",
+  "left+1",
+  "left+2",
+  "right+1",
+  "right+2",
+  "both+1",
+  "trim_first",
+  "trim_last"
+ ],
+ "methods": {
+  "context_extended": {
+   "gold": {
+    "macro_f1": 0.6376125229783767,
+    "macro_f1_95ci": [
+     0.5723856265564912,
+     0.7125122825761109
+    ],
+    "per_label_f1": {
+     "present": 0.9643527204502814,
+     "absent": 0.7212121212121213,
+     "uncertain": 0.22727272727272724
+    },
+    "n_applied": 0,
+    "flip_rate_when_applied": 0.0,
+    "applied_subset": {
+     "gold_span": null,
+     "perturbed": null
+    },
+    "swallowed_negation_cue": {
+     "gold_span": null,
+     "perturbed": null
+    }
+   },
+   "left+1": {
+    "macro_f1": 0.5577901930278754,
+    "macro_f1_95ci": [
+     0.49703912720186905,
+     0.633490893746031
+    ],
+    "per_label_f1": {
+     "present": 0.9527047913446677,
+     "absent": 0.5743243243243243,
+     "uncertain": 0.14634146341463414
+    },
+    "n_applied": 1681,
+    "flip_rate_when_applied": 0.023200475907198096,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1681,
+      "macro_f1": 0.6287966309335258,
+      "absent_recall": 0.7777777777777778,
+      "absent_support": 153
+     },
+     "perturbed": {
+      "n": 1681,
+      "macro_f1": 0.5459812925063313,
+      "absent_recall": 0.5555555555555556,
+      "absent_support": 153
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 25,
+      "macro_f1": 0.32653061224489793,
+      "absent_recall": 0.96,
+      "absent_support": 25
+     },
+     "perturbed": {
+      "n": 25,
+      "macro_f1": 0.0,
+      "absent_recall": 0.0,
+      "absent_support": 25
+     }
+    }
+   },
+   "left+2": {
+    "macro_f1": 0.5496197062328089,
+    "macro_f1_95ci": [
+     0.5021954450057954,
+     0.6106668318502879
+    ],
+    "per_label_f1": {
+     "present": 0.954264524103832,
+     "absent": 0.5945945945945945,
+     "uncertain": 0.1
+    },
+    "n_applied": 1681,
+    "flip_rate_when_applied": 0.026174895895300417,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1681,
+      "macro_f1": 0.6287966309335258,
+      "absent_recall": 0.7777777777777778,
+      "absent_support": 153
+     },
+     "perturbed": {
+      "n": 1681,
+      "macro_f1": 0.5367648457549937,
+      "absent_recall": 0.5751633986928104,
+      "absent_support": 153
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 49,
+      "macro_f1": 0.4663299663299663,
+      "absent_recall": 0.9545454545454546,
+      "absent_support": 44
+     },
+     "perturbed": {
+      "n": 49,
+      "macro_f1": 0.28914141414141414,
+      "absent_recall": 0.45454545454545453,
+      "absent_support": 44
+     }
+    }
+   },
+   "right+1": {
+    "macro_f1": 0.6361035803676052,
+    "macro_f1_95ci": [
+     0.5723208338959288,
+     0.712515653822409
+    ],
+    "per_label_f1": {
+     "present": 0.9640961598501404,
+     "absent": 0.7116564417177914,
+     "uncertain": 0.23255813953488377
+    },
+    "n_applied": 1554,
+    "flip_rate_when_applied": 0.0045045045045045045,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1554,
+      "macro_f1": 0.6288868117368531,
+      "absent_recall": 0.7142857142857143,
+      "absent_support": 112
+     },
+     "perturbed": {
+      "n": 1554,
+      "macro_f1": 0.6264335106239286,
+      "absent_recall": 0.6875,
+      "absent_support": 112
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 7,
+      "macro_f1": 0.6666666666666666,
+      "absent_recall": 1.0,
+      "absent_support": 1
+     },
+     "perturbed": {
+      "n": 7,
+      "macro_f1": 0.6666666666666666,
+      "absent_recall": 1.0,
+      "absent_support": 1
+     }
+    }
+   },
+   "right+2": {
+    "macro_f1": 0.6440578391797904,
+    "macro_f1_95ci": [
+     0.5736058121581348,
+     0.7215147933600106
+    ],
+    "per_label_f1": {
+     "present": 0.9624765478424016,
+     "absent": 0.696969696969697,
+     "uncertain": 0.2727272727272727
+    },
+    "n_applied": 1554,
+    "flip_rate_when_applied": 0.009009009009009009,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1554,
+      "macro_f1": 0.6288868117368531,
+      "absent_recall": 0.7142857142857143,
+      "absent_support": 112
+     },
+     "perturbed": {
+      "n": 1554,
+      "macro_f1": 0.6363944181259841,
+      "absent_recall": 0.6785714285714286,
+      "absent_support": 112
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 37,
+      "macro_f1": 0.546031746031746,
+      "absent_recall": 1.0,
+      "absent_support": 1
+     },
+     "perturbed": {
+      "n": 37,
+      "macro_f1": 0.4195688225538972,
+      "absent_recall": 1.0,
+      "absent_support": 1
+     }
+    }
+   },
+   "both+1": {
+    "macro_f1": 0.553957562148741,
+    "macro_f1_95ci": [
+     0.4918583407949842,
+     0.6305456198513876
+    ],
+    "per_label_f1": {
+     "present": 0.9521457239888854,
+     "absent": 0.5597269624573379,
+     "uncertain": 0.15
+    },
+    "n_applied": 1785,
+    "flip_rate_when_applied": 0.026330532212885154,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1785,
+      "macro_f1": 0.6376050871670397,
+      "absent_recall": 0.7531645569620253,
+      "absent_support": 158
+     },
+     "perturbed": {
+      "n": 1785,
+      "macro_f1": 0.5539477064642573,
+      "absent_recall": 0.5189873417721519,
+      "absent_support": 158
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 31,
+      "macro_f1": 0.6342229199372057,
+      "absent_recall": 0.96,
+      "absent_support": 25
+     },
+     "perturbed": {
+      "n": 31,
+      "macro_f1": 0.1081081081081081,
+      "absent_recall": 0.0,
+      "absent_support": 25
+     }
+    }
+   },
+   "trim_first": {
+    "macro_f1": 0.6370533074648929,
+    "macro_f1_95ci": [
+     0.572899850393893,
+     0.7109026363525078
+    ],
+    "per_label_f1": {
+     "present": 0.9643750000000001,
+     "absent": 0.7195121951219512,
+     "uncertain": 0.22727272727272724
+    },
+    "n_applied": 730,
+    "flip_rate_when_applied": 0.0027397260273972603,
+    "applied_subset": {
+     "gold_span": {
+      "n": 730,
+      "macro_f1": 0.700270078387086,
+      "absent_recall": 0.8064516129032258,
+      "absent_support": 62
+     },
+     "perturbed": {
+      "n": 730,
+      "macro_f1": 0.699127044664802,
+      "absent_recall": 0.7903225806451613,
+      "absent_support": 62
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": null,
+     "perturbed": null
+    }
+   },
+   "trim_last": {
+    "macro_f1": 0.6376125229783767,
+    "macro_f1_95ci": [
+     0.5721134658365262,
+     0.7120732757715174
+    ],
+    "per_label_f1": {
+     "present": 0.9643527204502814,
+     "absent": 0.7212121212121213,
+     "uncertain": 0.22727272727272724
+    },
+    "n_applied": 730,
+    "flip_rate_when_applied": 0.0027397260273972603,
+    "applied_subset": {
+     "gold_span": {
+      "n": 730,
+      "macro_f1": 0.700270078387086,
+      "absent_recall": 0.8064516129032258,
+      "absent_support": 62
+     },
+     "perturbed": {
+      "n": 730,
+      "macro_f1": 0.700270078387086,
+      "absent_recall": 0.8064516129032258,
+      "absent_support": 62
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": null,
+     "perturbed": null
+    }
+   }
+  },
+  "pubmedbert": {
+   "gold": {
+    "macro_f1": 0.8258939274446376,
+    "macro_f1_95ci": [
+     0.7577680977132024,
+     0.8854871422505459
+    ],
+    "per_label_f1": {
+     "present": 0.9830402010050251,
+     "absent": 0.8792569659442724,
+     "uncertain": 0.6153846153846154
+    },
+    "n_applied": 0,
+    "flip_rate_when_applied": 0.0,
+    "applied_subset": {
+     "gold_span": null,
+     "perturbed": null
+    },
+    "swallowed_negation_cue": {
+     "gold_span": null,
+     "perturbed": null
+    }
+   },
+   "left+1": {
+    "macro_f1": 0.799372703888027,
+    "macro_f1_95ci": [
+     0.7351791898544898,
+     0.8550480803886799
+    ],
+    "per_label_f1": {
+     "present": 0.9787632729544035,
+     "absent": 0.8193548387096773,
+     "uncertain": 0.6000000000000001
+    },
+    "n_applied": 1681,
+    "flip_rate_when_applied": 0.027364663890541343,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1681,
+      "macro_f1": 0.8256232006610645,
+      "absent_recall": 0.8954248366013072,
+      "absent_support": 153
+     },
+     "perturbed": {
+      "n": 1681,
+      "macro_f1": 0.7978889818598107,
+      "absent_recall": 0.7973856209150327,
+      "absent_support": 153
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 25,
+      "macro_f1": 0.3333333333333333,
+      "absent_recall": 1.0,
+      "absent_support": 25
+     },
+     "perturbed": {
+      "n": 25,
+      "macro_f1": 0.26016260162601623,
+      "absent_recall": 0.64,
+      "absent_support": 25
+     }
+    }
+   },
+   "left+2": {
+    "macro_f1": 0.7268562132584021,
+    "macro_f1_95ci": [
+     0.6530711090379092,
+     0.7966331805083163
+    ],
+    "per_label_f1": {
+     "present": 0.968062015503876,
+     "absent": 0.7027027027027026,
+     "uncertain": 0.5098039215686274
+    },
+    "n_applied": 1681,
+    "flip_rate_when_applied": 0.05591909577632362,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1681,
+      "macro_f1": 0.8256232006610645,
+      "absent_recall": 0.8954248366013072,
+      "absent_support": 153
+     },
+     "perturbed": {
+      "n": 1681,
+      "macro_f1": 0.7213932660871721,
+      "absent_recall": 0.6470588235294118,
+      "absent_support": 153
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 49,
+      "macro_f1": 0.9591315453384418,
+      "absent_recall": 0.9772727272727273,
+      "absent_support": 44
+     },
+     "perturbed": {
+      "n": 49,
+      "macro_f1": 0.27948957360722065,
+      "absent_recall": 0.4318181818181818,
+      "absent_support": 44
+     }
+    }
+   },
+   "right+1": {
+    "macro_f1": 0.8356405954628708,
+    "macro_f1_95ci": [
+     0.7641996089950839,
+     0.8948748689717488
+    ],
+    "per_label_f1": {
+     "present": 0.9840175493575681,
+     "absent": 0.8777429467084639,
+     "uncertain": 0.6451612903225807
+    },
+    "n_applied": 1554,
+    "flip_rate_when_applied": 0.005148005148005148,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1554,
+      "macro_f1": 0.8244199686987085,
+      "absent_recall": 0.9196428571428571,
+      "absent_support": 112
+     },
+     "perturbed": {
+      "n": 1554,
+      "macro_f1": 0.8373834241633299,
+      "absent_recall": 0.9017857142857143,
+      "absent_support": 112
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 7,
+      "macro_f1": 0.6666666666666666,
+      "absent_recall": 1.0,
+      "absent_support": 1
+     },
+     "perturbed": {
+      "n": 7,
+      "macro_f1": 0.6666666666666666,
+      "absent_recall": 1.0,
+      "absent_support": 1
+     }
+    }
+   },
+   "right+2": {
+    "macro_f1": 0.834419730971455,
+    "macro_f1_95ci": [
+     0.7657319923601928,
+     0.8927431517671248
+    ],
+    "per_label_f1": {
+     "present": 0.9843260188087775,
+     "absent": 0.8840125391849529,
+     "uncertain": 0.6349206349206349
+    },
+    "n_applied": 1554,
+    "flip_rate_when_applied": 0.006435006435006435,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1554,
+      "macro_f1": 0.8244199686987085,
+      "absent_recall": 0.9196428571428571,
+      "absent_support": 112
+     },
+     "perturbed": {
+      "n": 1554,
+      "macro_f1": 0.8357601599463114,
+      "absent_recall": 0.9107142857142857,
+      "absent_support": 112
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 37,
+      "macro_f1": 0.7575757575757575,
+      "absent_recall": 1.0,
+      "absent_support": 1
+     },
+     "perturbed": {
+      "n": 37,
+      "macro_f1": 0.7850746268656716,
+      "absent_recall": 1.0,
+      "absent_support": 1
+     }
+    }
+   },
+   "both+1": {
+    "macro_f1": 0.788482332874978,
+    "macro_f1_95ci": [
+     0.7182343354601389,
+     0.8480397397733149
+    ],
+    "per_label_f1": {
+     "present": 0.9791082008107266,
+     "absent": 0.8196721311475409,
+     "uncertain": 0.5666666666666665
+    },
+    "n_applied": 1785,
+    "flip_rate_when_applied": 0.02857142857142857,
+    "applied_subset": {
+     "gold_span": {
+      "n": 1785,
+      "macro_f1": 0.8258903741659879,
+      "absent_recall": 0.8987341772151899,
+      "absent_support": 158
+     },
+     "perturbed": {
+      "n": 1785,
+      "macro_f1": 0.78847798720692,
+      "absent_recall": 0.7911392405063291,
+      "absent_support": 158
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": {
+      "n": 31,
+      "macro_f1": 0.6666666666666666,
+      "absent_recall": 1.0,
+      "absent_support": 25
+     },
+     "perturbed": {
+      "n": 31,
+      "macro_f1": 0.45063879210220675,
+      "absent_recall": 0.64,
+      "absent_support": 25
+     }
+    }
+   },
+   "trim_first": {
+    "macro_f1": 0.8292054878631614,
+    "macro_f1_95ci": [
+     0.7621259611433938,
+     0.8870493124120884
+    ],
+    "per_label_f1": {
+     "present": 0.9833594976452119,
+     "absent": 0.8792569659442724,
+     "uncertain": 0.625
+    },
+    "n_applied": 730,
+    "flip_rate_when_applied": 0.009589041095890411,
+    "applied_subset": {
+     "gold_span": {
+      "n": 730,
+      "macro_f1": 0.8557498520387502,
+      "absent_recall": 0.8870967741935484,
+      "absent_support": 62
+     },
+     "perturbed": {
+      "n": 730,
+      "macro_f1": 0.8634012734436488,
+      "absent_recall": 0.8870967741935484,
+      "absent_support": 62
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": null,
+     "perturbed": null
+    }
+   },
+   "trim_last": {
+    "macro_f1": 0.8316077808141301,
+    "macro_f1_95ci": [
+     0.762926385344333,
+     0.8914814515201962
+    ],
+    "per_label_f1": {
+     "present": 0.9833594976452119,
+     "absent": 0.8765432098765433,
+     "uncertain": 0.6349206349206349
+    },
+    "n_applied": 730,
+    "flip_rate_when_applied": 0.0027397260273972603,
+    "applied_subset": {
+     "gold_span": {
+      "n": 730,
+      "macro_f1": 0.8557498520387502,
+      "absent_recall": 0.8870967741935484,
+      "absent_support": 62
+     },
+     "perturbed": {
+      "n": 730,
+      "macro_f1": 0.8688825218045194,
+      "absent_recall": 0.8870967741935484,
+      "absent_support": 62
+     }
+    },
+    "swallowed_negation_cue": {
+     "gold_span": null,
+     "perturbed": null
+    }
+   }
+  }
+ }
+}

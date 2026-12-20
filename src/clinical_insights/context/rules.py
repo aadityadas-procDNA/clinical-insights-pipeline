@@ -15,6 +15,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import medspacy
+from spacy.tokens import Span
 
 # ConText category -> our label. Negation wins over uncertainty if both fire
 # (e.g. "no definite pneumonia" is still asserted absent by the writer).
@@ -54,12 +55,23 @@ class ConTextBaseline:
             by_sentence.setdefault((x["doc_id"], x["sentence"]), []).append(i)
         for (_, sentence), idx in by_sentence.items():
             # spaCy forbids overlapping entities, so split them into layers of
-            # non-overlapping spans and run ConText once per layer.
+            # non-overlapping spans and run ConText once per layer. Overlap is
+            # judged on the TOKEN spans spaCy will use ("expand" widens a span to
+            # whole tokens), not on characters: two character-disjoint spans can
+            # share a token.
+            probe = self.nlp.make_doc(sentence)
+            tokens: dict[int, tuple[int, int]] = {}
+            for i in idx:
+                span = probe.char_span(examples[i]["start"], examples[i]["end"],
+                                       alignment_mode="expand")
+                if span is None:
+                    raise ValueError(f"cannot align entity {examples[i]!r}")
+                tokens[i] = (span.start, span.end)
             layers: list[list[int]] = []
-            for i in sorted(idx, key=lambda i: (examples[i]["start"], -examples[i]["end"])):
+            for i in sorted(idx, key=lambda i: (tokens[i][0], -tokens[i][1])):
                 for layer in layers:
-                    if all(examples[i]["start"] >= examples[j]["end"]
-                           or examples[i]["end"] <= examples[j]["start"] for j in layer):
+                    if all(tokens[i][0] >= tokens[j][1] or tokens[i][1] <= tokens[j][0]
+                           for j in layer):
                         layer.append(i)
                         break
                 else:
@@ -68,13 +80,7 @@ class ConTextBaseline:
                 doc = self.nlp.make_doc(sentence)
                 for t in doc:  # input is already one sentence
                     t.is_sent_start = t.i == 0
-                spans = []
-                for i in layer:
-                    span = doc.char_span(examples[i]["start"], examples[i]["end"],
-                                         label="TARGET", alignment_mode="expand")
-                    if span is None:
-                        raise ValueError(f"cannot align entity {examples[i]!r}")
-                    spans.append((i, span))
+                spans = [(i, Span(doc, *tokens[i], label="TARGET")) for i in layer]
                 doc.ents = [s for _, s in spans]
                 doc = self.context(doc)
                 by_offsets = {(e.start_char, e.end_char): e for e in doc.ents}
