@@ -1,0 +1,11 @@
+{
+ "split": "dev",
+ "a": "context",
+ "b": "context_extended",
+ "macro_f1_diff_b_minus_a": 0.08790974078946268,
+ "diff_95ci": [
+  0.033690610033776935,
+  0.14685945875864004
+ ],
+ "share_resamples_b_not_better": 0.0
+}

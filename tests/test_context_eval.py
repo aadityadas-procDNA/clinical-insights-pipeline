@@ -80,3 +80,42 @@ def test_context_handles_overlapping_entities_in_one_sentence():
     s = "There was no hemoptysis."
     preds = ConTextBaseline().predict([ex(s, "hemoptysis"), ex(s, "hemoptysis")])
     assert preds == ["absent", "absent"]
+
+
+# ------------------------------------------------- ConText extended from train
+
+
+@pytest.fixture(scope="module")
+def extended():
+    from clinical_insights.context.rules import ExtendedConText
+    return ExtendedConText()
+
+
+@pytest.mark.parametrize("sentence, entity, expected", [
+    ("The rash resolved after two weeks.", "rash", "absent"),        # backward trigger
+    ("He refused further chemotherapy.", "chemotherapy", "absent"),  # forward trigger
+    ("Metastasis was not observed.", "Metastasis", "absent"),
+    ("Tuberculosis was suspected.", "Tuberculosis", "uncertain"),
+    ("She presented with fever.", "fever", "present"),
+])
+def test_extended_triggers(extended, sentence, entity, expected):
+    assert extended.predict([ex(sentence, entity)]) == [expected]
+
+
+def test_extended_does_not_negate_diagnostic_procedures(extended):
+    s = "There was no evidence of recurrence on CT."
+    x_ct = {**ex(s, "CT"), "entity_type": "Diagnostic_procedure"}
+    x_rec = {**ex(s, "recurrence"), "entity_type": "Disease_disorder"}
+    assert extended.predict([x_ct, x_rec]) == ["present", "absent"]
+
+
+def test_paired_bootstrap_detects_a_consistent_improvement():
+    from clinical_insights.context.metrics import paired_bootstrap
+    labels = ["present", "absent", "present", "uncertain", "absent"] * 12
+    examples = [{"doc_id": f"d{i // 5}", "label": lab} for i, lab in enumerate(labels)]
+    worse = ["present"] * len(examples)
+    better = [x["label"] for x in examples]
+    r = paired_bootstrap(examples, worse, better, n=300)
+    assert r["diff"] > 0 and r["ci"][0] > 0 and r["share_b_not_better"] == 0.0
+    same = paired_bootstrap(examples, better, better, n=50)
+    assert same["diff"] == 0 and same["ci"] == [0.0, 0.0]

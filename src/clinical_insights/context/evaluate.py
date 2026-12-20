@@ -19,7 +19,7 @@ from collections.abc import Sequence
 
 from clinical_insights.context import LABELS
 from clinical_insights.context.metrics import bootstrap_macro_f1, report
-from clinical_insights.context.rules import ConTextBaseline, MajorityBaseline
+from clinical_insights.context.rules import ConTextBaseline, ExtendedConText, MajorityBaseline
 from clinical_insights.data.maccrobat import OUT as DATASET
 from clinical_insights.paths import REPO_ROOT
 
@@ -27,6 +27,9 @@ METHODS = {
     "majority": MajorityBaseline,
     "context": lambda: ConTextBaseline(hypothetical_as="uncertain"),
     "context_hyp_present": lambda: ConTextBaseline(hypothetical_as="present"),
+    "context_extended": ExtendedConText,
+    "context_ext_triggers_only": lambda: ExtendedConText(type_rule=False),
+    "context_ext_type_rule_only": lambda: ExtendedConText(triggers=False),
 }
 
 # For the "vocabulary" subset: does a textbook negation word sit within 6

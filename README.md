@@ -20,8 +20,8 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 |---|---|---|
 | 0 | Repo, uv environment, data download with checksums, reused brat parser | done |
 | 1 | Dataset: (sentence, entity) → present / absent / uncertain; document-level 140/30/30 split; EDA | done |
-| 2 | Baselines: majority class, medspaCy ConText (default rules, then rules extended from train errors); macro-F1 with document-level bootstrap CIs; subset scores | in progress |
-| 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against ConText | |
+| 2 | Baselines: majority class, medspaCy ConText (default rules, then rules extended from train errors); macro-F1 with document-level bootstrap CIs; paired comparisons; subset scores | done |
+| 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against extended ConText | next |
 | 4 | Error analysis; boundary-shift robustness (NER spans ≠ gold spans); out-of-domain check on BioScope | |
 | 5 | FastAPI service (`POST /context`), tests, Docker | |
 
@@ -39,8 +39,26 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 |---|---|---|---|---|---|
 | Majority ("present") | 0.319 [0.316–0.322] | 0.918 | 0.000 | 0.000 | 0.000 / 0.000 |
 | ConText, default rules | 0.594 [0.517–0.667] | 0.916 | 0.543 | 0.286 | 0.768 / 0.286 |
+| ConText + train-derived triggers | 0.640 [0.572–0.709] | 0.923 | 0.638 | 0.324 | 0.939 / 0.571 |
+| ConText + type rule | 0.633 [0.562–0.701] | 0.943 | 0.645 | 0.286 | 0.720 / 0.257 |
+| **ConText, extended (both)** | 0.682 [0.614–0.746] | 0.952 | 0.748 | 0.324 | 0.866 / 0.514 |
+
+Paired bootstrap against default ConText (same document resamples for both methods):
+
+| Variant | Macro-F1 difference | 95% CI |
+|---|---|---|
+| + triggers | +0.046 | [+0.007, +0.095] |
+| + type rule | +0.039 | [+0.012, +0.069] |
+| extended (both) | +0.088 | [+0.034, +0.147] |
 
 Source: `results/dev/*.json`. ConText's HYPOTHETICAL category maps to *uncertain*, chosen on train (macro-F1 0.586 vs 0.581 for *present*; `results/train/`). Test numbers are not computed yet.
+
+**Extended ConText** (`context/rules.py`) adds rules found from default ConText's errors on the *train* split only:
+- 15 trigger phrases with at least 4 train misses each (refused, neither, resolved, disappeared, discontinued, suspicion of, ...);
+- the default forward-only "was not" rule replaced by a bidirectional one ("X was not observed");
+- a type rule: no negation for Diagnostic_procedure, Clinical_event, Coreference (on train, ConText's negations of these were wrong at least 3 times as often as right: 186 vs 7 for procedures). MACCROBAT negates the finding, not the test: "no evidence of recurrence on [CT]" keeps CT present.
+
+Dev was looked at while checking these results, so its extended-ConText number is somewhat optimistic; the test split is the clean measure. Rule tuning stops here. The remaining dev errors are mostly backward triggers whose scope runs to the start of the sentence ("...was treated by [antibiotics], we removed the mass") and annotation choices ("the [tumor] was removed" is *present*). Both go to the phase 4 error analysis.
 
 ## Data
 
