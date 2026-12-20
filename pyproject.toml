@@ -7,7 +7,9 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 # Runtime dependencies are added per phase and pinned exactly; uv.lock pins
 # everything they pull in.
-dependencies = []
+dependencies = [
+    "medspacy==1.3.1",
+]
 
 [dependency-groups]
 dev = [
@@ -38,6 +40,8 @@ module-name = "clinical_insights"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# pysbd (a medspaCy dependency) has invalid regex escapes that warn on import.
+filterwarnings = ["ignore::SyntaxWarning"]
 
 [tool.ruff]
 line-length = 100

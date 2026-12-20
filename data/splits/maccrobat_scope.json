@@ -1,0 +1,10 @@
+{
+ "rule": "event types never absent or uncertain in the TRAIN split are out of scope",
+ "out_of_scope_types": [
+  "Date",
+  "Duration",
+  "Lab_value",
+  "Outcome",
+  "Time"
+ ]
+}

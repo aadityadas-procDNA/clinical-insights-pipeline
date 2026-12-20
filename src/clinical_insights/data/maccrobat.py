@@ -21,14 +21,15 @@ import zipfile
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
+from clinical_insights.context import LABELS
 from clinical_insights.data.brat import parse_ann, parse_attributes, parse_events
 from clinical_insights.paths import DATA_DIR, PROCESSED_DIR, RAW_DIR
 
 ZIP = RAW_DIR / "maccrobat" / "MACCROBAT2020.zip"
 SPLIT_FILE = DATA_DIR / "splits" / "maccrobat.json"
+SCOPE_FILE = DATA_DIR / "splits" / "maccrobat_scope.json"
 OUT = PROCESSED_DIR / "maccrobat_context.jsonl"
 
-LABELS = ("present", "absent", "uncertain")
 DISCONTINUOUS_TRIGGER = "discontinuous_trigger"
 
 # POLARITY value -> context label. MAYBE_NEG ("probably not") goes to
@@ -103,6 +104,19 @@ def build_examples(doc_id: str, text: str, ann: str) -> tuple[list[dict], list[t
     return examples, dropped
 
 
+def out_of_scope_types(examples: Iterable[dict]) -> list[str]:
+    """Entity types never absent or uncertain in the TRAIN split.
+
+    Decided on train only: looking at dev/test to choose the task's scope would
+    let the test set shape the experiment.
+    """
+    examples = list(examples)
+    seen = {x["entity_type"] for x in examples}
+    contextual = {x["entity_type"] for x in examples
+                  if x["split"] == "train" and x["label"] != "present"}
+    return sorted(seen - contextual)
+
+
 def split_documents(doc_ids: Iterable[str], seed: int = 42,
                     sizes: tuple[int, int, int] = (140, 30, 30)) -> dict[str, list[str]]:
     """Random document-level split. Sorting first makes it independent of input order."""
@@ -136,17 +150,27 @@ def main(seed: int) -> None:
         SPLIT_FILE.parent.mkdir(parents=True, exist_ok=True)
         SPLIT_FILE.write_text(json.dumps(splits, indent=1) + "\n")
     split_of = {d: s for s in ("train", "dev", "test") for d in splits[s]}
+    examples = [{**x, "split": split_of[x["doc_id"]]} for x in examples]
+
+    excluded = out_of_scope_types(examples)
+    SCOPE_FILE.write_text(json.dumps({
+        "rule": "event types never absent or uncertain in the TRAIN split are out of scope",
+        "out_of_scope_types": excluded}, indent=1) + "\n")
+    examples = [{**x, "in_scope": x["entity_type"] not in excluded} for x in examples]
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", encoding="utf-8") as f:
         for x in examples:
-            f.write(json.dumps({**x, "split": split_of[x["doc_id"]]}, ensure_ascii=False) + "\n")
+            f.write(json.dumps(x, ensure_ascii=False) + "\n")
 
-    table = collections.Counter((split_of[x["doc_id"]], x["label"]) for x in examples)
     print(f"{len(docs)} documents, {len(examples)} examples, dropped {len(dropped)} "
           f"({dict(collections.Counter(r for _, r in dropped))})")
-    for s in ("train", "dev", "test"):
-        print(f"  {s:5}", {lab: table[(s, lab)] for lab in LABELS})
+    print(f"out of scope (decided on train): {excluded}")
+    for name, keep in (("all", lambda x: True), ("in scope", lambda x: x["in_scope"])):
+        table = collections.Counter((x["split"], x["label"]) for x in examples if keep(x))
+        print(f" {name}:")
+        for s in ("train", "dev", "test"):
+            print(f"  {s:5}", {lab: table[(s, lab)] for lab in LABELS})
     print(f"wrote {len(examples)} examples to {OUT.name}")
 
 

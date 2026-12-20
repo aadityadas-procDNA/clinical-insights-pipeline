@@ -1,0 +1,71 @@
+{
+ "method": "context",
+ "description": "context_default(hypothetical=uncertain)",
+ "split": "dev",
+ "n": 1748,
+ "accuracy": 0.915903890160183,
+ "macro_f1": 0.5942419555704628,
+ "per_label": {
+  "present": {
+   "precision": 0.9596723377441714,
+   "recall": 0.9489096573208723,
+   "f1": 0.9542606516290728,
+   "support": 1605
+  },
+  "absent": {
+   "precision": 0.48026315789473684,
+   "recall": 0.6239316239316239,
+   "f1": 0.5427509293680298,
+   "support": 117
+  },
+  "uncertain": {
+   "precision": 0.5555555555555556,
+   "recall": 0.19230769230769232,
+   "f1": 0.28571428571428575,
+   "support": 26
+  }
+ },
+ "macro_f1_95ci": [
+  0.5174264587463694,
+  0.6668534320653206
+ ],
+ "confusion_gold_by_pred": {
+  "present": {
+   "present": 1523,
+   "absent": 78,
+   "uncertain": 4
+  },
+  "absent": {
+   "present": 44,
+   "absent": 73,
+   "uncertain": 0
+  },
+  "uncertain": {
+   "present": 20,
+   "absent": 1,
+   "uncertain": 5
+  }
+ },
+ "subsets": {
+  "mixed_sentence": {
+   "n": 332,
+   "macro_f1": 0.5732408270339304,
+   "absent_recall": 0.6,
+   "absent_support": 90
+  },
+  "single_label_sentence": {
+   "n": 1416,
+   "macro_f1": 0.47780556423882464,
+   "absent_recall": 0.7037037037037037,
+   "absent_support": 27
+  },
+  "absent_with_standard_cue": {
+   "n": 82,
+   "absent_recall": 0.7682926829268293
+  },
+  "absent_without_standard_cue": {
+   "n": 35,
+   "absent_recall": 0.2857142857142857
+  }
+ }
+}
