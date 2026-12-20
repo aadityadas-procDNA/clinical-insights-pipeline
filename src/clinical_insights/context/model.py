@@ -25,7 +25,7 @@ from safetensors.torch import load_file, save_file
 from torch import nn
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
-from clinical_insights.context import LABELS
+from clinical_insights.context import HUB_MODEL, HUB_REVISION, LABELS  # noqa: F401
 from clinical_insights.context.inputs import E_END, E_START, encode
 
 FORMAT = "clinical-insights/entity-marker-classifier/v1"

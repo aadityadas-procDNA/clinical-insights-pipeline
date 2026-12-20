@@ -17,14 +17,11 @@ import json
 import re
 from collections.abc import Sequence
 
-from clinical_insights.context import LABELS
+from clinical_insights.context import HUB_MODEL, HUB_REVISION, LABELS
 from clinical_insights.context.metrics import bootstrap_macro_f1, report
 from clinical_insights.context.rules import ConTextBaseline, ExtendedConText, MajorityBaseline
 from clinical_insights.data.maccrobat import OUT as DATASET
 from clinical_insights.paths import REPO_ROOT
-
-HUB_MODEL = "intrinsicvardhan/clinical-context-pubmedbert"
-HUB_REVISION = "2b1879d193b688d0ea8013bb6ea04de99a8cf789"  # the uploaded commit; never "main"
 
 
 class PubMedBERTClassifier:

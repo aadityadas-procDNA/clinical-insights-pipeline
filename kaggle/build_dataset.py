@@ -17,11 +17,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "outputs" / "kaggle_dataset"
 DATA = REPO / "data" / "processed" / "maccrobat_context.jsonl"
+# BioScope-derived OOD examples (CC BY 2.0; redistributable with attribution).
+# NegEx is NOT included: its source has no licence, so the Kaggle job downloads it itself.
+OOD = REPO / "data" / "processed" / "ood_bioscope.jsonl"
 METADATA = {
     "title": "clinical-insights-context",
     "id": "aadityavardhan/clinical-insights-context",
     "licenses": [{"name": "CC-BY-4.0"}],
-    "subtitle": "Context-detection examples from MACCROBAT2020 (CC BY 4.0) plus the package wheel",
+    "subtitle": "MACCROBAT2020 context examples (CC BY 4.0), BioScope OOD (CC BY 2.0), wheel",
 }
 
 
@@ -42,6 +45,8 @@ def main() -> None:
     (wheel,) = dist.glob("*.whl")
     shutil.copy(wheel, OUT)
     shutil.copy(DATA, OUT)
+    if OOD.exists():
+        shutil.copy(OOD, OUT)
     built = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     (OUT / "BUILD_INFO.json").write_text(json.dumps({"git_commit": commit, "built": built}))
     (OUT / "dataset-metadata.json").write_text(json.dumps(METADATA, indent=2))
