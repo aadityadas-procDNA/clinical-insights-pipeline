@@ -27,6 +27,7 @@ eda = [
 ]
 tracking = [
     "mlflow==3.18.2",
+    "wandb==0.32.0",
 ]
 train = [
     "torch==2.16.0",

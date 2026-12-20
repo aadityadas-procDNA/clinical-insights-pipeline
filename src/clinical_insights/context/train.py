@@ -19,6 +19,7 @@ import argparse
 import copy
 import json
 import math
+import os
 import platform
 import random
 import time
@@ -37,6 +38,7 @@ from clinical_insights.context.model import (
     classifier_from_state,
     save_classifier,
 )
+from clinical_insights.tracking_wandb import wandb_summary
 
 DEFAULT_MODEL = "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext"
 LABEL2ID = {lab: i for i, lab in enumerate(LABELS)}
@@ -92,7 +94,7 @@ def predict(model, encoded, batch_size, pad_id, device) -> list[str]:
     return preds
 
 
-def train_one(train_ex, dev_ex, dev_enc, tokenizer, args, seed, device):
+def train_one(train_ex, dev_ex, dev_enc, tokenizer, args, seed, device, live=None):
     random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
@@ -135,6 +137,11 @@ def train_one(train_ex, dev_ex, dev_enc, tokenizer, args, seed, device):
         r = report(dev_gold, preds)
         history.append({"epoch": epoch, "train_loss": running / len(train_ex),
                         "dev_macro_f1": r["macro_f1"]})
+        if live is not None:  # W&B: one point per epoch, visible while the job runs
+            live.log({"epoch": epoch, "train_loss": history[-1]["train_loss"],
+                      "dev/macro_f1": r["macro_f1"],
+                      **{f"dev/{lab}_f1": v["f1"] for lab, v in r["per_label"].items()}},
+                     step=epoch)
         if r["macro_f1"] > best["macro_f1"]:
             best = {**r, "epoch": epoch, "preds": preds}
             if args.save_model:
@@ -142,12 +149,31 @@ def train_one(train_ex, dev_ex, dev_enc, tokenizer, args, seed, device):
             stale = 0
         else:
             stale += 1
-            if stale >= args.patience:
+            if args.patience > 0 and stale >= args.patience:
                 break
     del model
     if device.type == "cuda":
         torch.cuda.empty_cache()
     return best, history, epochs, best_state
+
+
+def start_live(args, tag, n, seed, counts, env):
+    """A W&B run for one (size, seed), or None when --wandb-project is not given.
+    Auth: $WANDB_API_KEY (Kaggle Secret) or ~/_netrc from `wandb login`;
+    host: $WANDB_BASE_URL. The results JSON stays the record; W&B is a live view."""
+    if not args.wandb_project:
+        return None
+    import wandb
+
+    config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()
+              if k not in ("data", "out")}
+    return wandb.init(project=args.wandb_project, entity=args.wandb_entity, name=tag,
+                      group=f"n{n}", job_type="learning-curve",
+                      tags=[args.model.split("/")[-1], f"patience{args.patience}"],
+                      config={**config, "n_train": n, "seed": seed,
+                              "train_label_counts": counts, "env": env,
+                              "git_commit": os.environ.get("GIT_COMMIT")},
+                      reinit="finish_previous")
 
 
 def main(argv=None) -> None:
@@ -161,8 +187,12 @@ def main(argv=None) -> None:
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--max-length", type=int, default=192)
     ap.add_argument("--max-epochs", type=int, default=30)
-    ap.add_argument("--patience", type=int, default=5)
+    ap.add_argument("--patience", type=int, default=5,
+                    help="stop after this many epochs without a dev gain; 0 = never stop early")
     ap.add_argument("--limit-dev", type=int, default=0, help="smoke tests only")
+    ap.add_argument("--wandb-project", help="log each run live to this W&B project")
+    ap.add_argument("--wandb-entity", default=os.environ.get("WANDB_ENTITY"),
+                    help="W&B team or user (default $WANDB_ENTITY, else the account default)")
     ap.add_argument("--save-model", action="store_true",
                     help="save weights of the full-data run with the first seed")
     args = ap.parse_args(argv)
@@ -190,20 +220,26 @@ def main(argv=None) -> None:
                 print(f"skip {tag} (done)", flush=True)
                 continue
             subset = learning_curve_subset(train_all, n, seed)
+            counts = {lab: sum(x["label"] == lab for x in subset) for lab in LABELS}
+            live = start_live(args, tag, n, seed, counts, env)
             t0 = time.time()
             best, history, epochs, state = train_one(subset, dev_ex, dev_enc, tokenizer, args,
-                                                     seed, device)
+                                                     seed, device, live)
             preds = best.pop("preds")
             result = {
                 "n_train": len(subset), "seed": seed, "model": args.model,
-                "train_label_counts": {lab: sum(x["label"] == lab for x in subset)
-                                       for lab in LABELS},
+                "train_label_counts": counts,
                 "config": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()
                            if k not in ("data", "out")},
                 "epochs_planned": epochs, "best_epoch": best.pop("epoch"),
                 "dev": best, "history": history, "seconds": round(time.time() - t0, 1),
                 "env": env,
             }
+            if live is not None:
+                live.summary.update(wandb_summary(best, "dev") | {
+                    "best_epoch": result["best_epoch"], "n_train": n})
+                result["wandb"] = {"run_id": live.id, "url": live.url}
+                live.finish()
             res_path.parent.mkdir(parents=True, exist_ok=True)
             pred_path = args.out / "predictions" / f"{tag}.jsonl"
             pred_path.parent.mkdir(parents=True, exist_ok=True)

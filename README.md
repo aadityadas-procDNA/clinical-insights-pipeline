@@ -96,7 +96,28 @@ clf.predict([{"sentence": "No fever.", "start": 3, "end": 8}])
 - **Publish.** `hf upload intrinsicvardhan/clinical-context-pubmedbert outputs/hub/context-pubmedbert . --private`
 - **Licence.** The weights are CC BY 4.0, inherited from the MACCROBAT training data. PubMedBERT itself is MIT.
 
-## Experiment tracking (MLflow)
+## Experiment tracking (MLflow and W&B)
+
+There are two views of the same committed `results/` files. Neither is the record.
+
+| | Local MLflow server | Weights & Biases (CoreWeave Forge), private project |
+|---|---|---|
+| Use | Browse and compare runs here; later, a model registry for the API | **Live** curves from Kaggle jobs while they run |
+| Gets data from | `clinical_insights.tracking` (sync from `results/`) | `train.py --wandb-project` (live) and `clinical_insights.tracking_wandb` (backfill from `results/`) |
+
+### W&B
+
+```powershell
+uvx wandb login                                   # once, in your own terminal; key goes to ~/_netrc
+$env:WANDB_BASE_URL = "https://api.forge.coreweave.com"
+uv run python -m clinical_insights.tracking_wandb --entity intrinsicvar-thapar-university   # backfill, repeatable
+```
+
+- **Live logging.** `train.py --wandb-project clinical-insights-pipeline` logs one point per epoch: training loss, dev macro-F1 and per-label F1. Runs are grouped by training-set size. The run's W&B id is written into its results JSON, so the backfill skips it.
+- **Backfill.** Each run id comes from the file's path and content. Unchanged files are skipped, and a changed file's run is replaced. Summary keys (`final/dev_macro_f1`, `final/dev_absent_f1`, …, `n_train`) are the same for live and backfilled runs, and rule baselines have `n_train = 0`, so one scatter plot of F1 against `n_train` shows the whole learning curve.
+- **On Kaggle** the key comes from a Kaggle Secret, `WANDB_API_KEY`, attached to the notebook. It is never in the dataset. `kaggle/kernel/run_curve.py` stops immediately if the secret is missing.
+
+### MLflow
 
 **Tracking server (recommended).** One process owns the database and the artifact store, and every client (this laptop now, a training job later) talks to it over HTTP:
 
@@ -150,6 +171,7 @@ tests/                   pytest
 data/manifest.json       SHA-256 of every raw file (data/raw/ is not committed)
 data/splits/             document ids per split and the scope rule (committed)
 results/                 metrics JSON per split and method (committed); results/curve/<model>/ for training runs
-kaggle/kernel/           Kaggle entry point for GPU training
+kaggle/                  build_dataset.py (wheel + data + commit for the private Kaggle dataset);
+                         kernel/ Kaggle entry point for GPU training
 notebooks/               EDA and analysis
 ```
