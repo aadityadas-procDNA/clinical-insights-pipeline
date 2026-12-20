@@ -14,6 +14,10 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 
 **Question:** clinical context rules (ConText) need no training data. A fine-tuned transformer needs labels. How many labelled examples does the model need before it beats the rules, and where does each one fail?
 
+**Answer so far:**
+- **On the held-out test split**, PubMedBERT fine-tuned on all 8,979 training examples clearly beats ConText rules extended from training errors: macro-F1 **0.826 against 0.638**. The paired difference is +0.188, 95% CI [+0.080, +0.276]. This was the pre-registered comparison.
+- **On dev, the model needs roughly 500–1,000 labels to get ahead of the rules.** Below about 200 labels the rules win.
+
 ## Plan
 
 | Phase | What | Status |
@@ -21,7 +25,7 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 | 0 | Repo, uv environment, data download with checksums, reused brat parser | done |
 | 1 | Dataset: (sentence, entity) → present / absent / uncertain; document-level 140/30/30 split; EDA | done |
 | 2 | Baselines: majority class, medspaCy ConText (default rules, then rules extended from train errors); macro-F1 with document-level bootstrap CIs; paired comparisons; subset scores | done |
-| 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against extended ConText | done (dev) |
+| 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against extended ConText; final test evaluation | done |
 | 4 | Error analysis; boundary-shift robustness (NER spans ≠ gold spans); out-of-domain check on BioScope | |
 | 5 | FastAPI service (`POST /context`), tests, Docker | |
 
@@ -99,6 +103,34 @@ This plan was committed before any method was scored on test. Results will be re
   - Only one fine-tuned model is scored. The 3 seeds ranged 0.846–0.861 on dev, and only seed 0's weights were kept.
   - The EDA found test has a smaller share of absent/uncertain examples in mixed-label sentences (63%, against 76–80% in train and dev), so test may be slightly easier for both kinds of method.
 - **No changes afterwards.** No method, threshold or rule changes after scoring; any later idea needs new data to evaluate.
+
+## Final test results (in scope, n = 1,786, 30 unseen documents)
+
+The plan above was committed (`8de0d25`) before scoring. Each method was scored once (`results/test/*.json`).
+
+| Method | Macro-F1 [95% CI] | Accuracy | Absent F1 | Uncertain F1 | Absent recall: with / without textbook cue | Absent recall, mixed-label sentences |
+|---|---|---|---|---|---|---|
+| Majority ("present") | 0.315 [0.310–0.319] | 0.895 | 0.000 | 0.000 | 0.000 / 0.000 | 0.000 |
+| ConText, default rules | 0.577 [0.514–0.659] | 0.921 | 0.655 | 0.118 | 0.965 / 0.389 | 0.622 |
+| ConText, extended | 0.638 [0.572–0.713] | 0.933 | 0.721 | 0.227 | 0.953 / 0.514 | 0.714 |
+| &nbsp;&nbsp;triggers only | 0.610 [0.545–0.688] | 0.911 | 0.653 | 0.227 | | |
+| &nbsp;&nbsp;type rule only | 0.599 [0.535–0.679] | 0.937 | 0.712 | 0.118 | | |
+| **PubMedBERT, full data (seed 0)** | **0.826 [0.758–0.885]** | 0.967 | 0.879 | 0.615 | 0.977 / 0.806 | 0.867 |
+
+`context_hyp_present` scores the same as default ConText on test: no hypothetical trigger fires in the test documents. There are 86 absent examples with a textbook cue and 72 without, and 312 examples in mixed-label sentences.
+
+- **Primary comparison:** PubMedBERT minus extended ConText is **+0.188 macro-F1, 95% CI [+0.080, +0.276]**. PubMedBERT was not better in only 0.1% of the paired bootstrap resamples. It is clearly better.
+- **Secondary comparison:** extended minus default ConText is +0.061, 95% CI [+0.011, +0.115]. The rules written from training errors carry over to unseen documents, but they only close about a quarter of the gap to the model.
+- **Where the gap comes from** (the same pattern as on dev):
+  - **Vocabulary:** on absent entities without a textbook negation word, recall is 0.806 for the model and 0.514 for the extended rules.
+  - **Uncertainty:** uncertain F1 is 0.615 against 0.227.
+  - With a textbook cue, all three methods find over 95% of negations.
+- **Dev to test:** extended ConText drops from 0.682 to 0.638 and PubMedBERT from 0.861 to 0.826. Both lose a little, as expected once nothing on the evaluation set was used to make choices.
+- **PubMedBERT's remaining errors** (rows are gold, columns predicted):
+  - present → absent / uncertain: 20 / 14
+  - absent → present / uncertain: 14 / 2
+  - uncertain → present / absent: 6 / 3
+  - Phase 4 looks at these.
 
 ## Model on Hugging Face
 

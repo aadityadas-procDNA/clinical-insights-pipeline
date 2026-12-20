@@ -87,6 +87,46 @@ def _f(x: float) -> str:
     return f"{x:.3f}"
 
 
+TEST_METHODS = (("majority", 'Always "present"'), ("context", "ConText rules (medspaCy defaults)"),
+                ("context_extended", "ConText rules, extended from training-split errors"),
+                ("pubmedbert", "**This model**"))
+
+
+def test_section() -> tuple[str, str]:
+    """(status note, results section) from results/test/, or a 'pending' note."""
+    if not (RESULTS / "test" / "pubmedbert.json").exists():
+        return ("> **Status: draft.** Every number below is on the **development** split. The "
+                "held-out test split\n> has not been scored yet; it will be scored once, for "
+                "all methods, and this card updated.", "")
+    t = {m: json.loads((RESULTS / "test" / f"{m}.json").read_text()) for m, _ in TEST_METHODS}
+    cmp_ = json.loads((RESULTS / "test" / "compare_context_extended_vs_pubmedbert.json")
+                      .read_text())
+    me = t["pubmedbert"]
+    rows = "\n".join(f"| {name} | {_f(t[m]['macro_f1'])} | {_f(t[m]['macro_f1_95ci'][0])}–"
+                     f"{_f(t[m]['macro_f1_95ci'][1])} | {_f(t[m]['per_label']['absent']['f1'])} | "
+                     f"{_f(t[m]['per_label']['uncertain']['f1'])} |" for m, name in TEST_METHODS)
+    lo, hi = cmp_["diff_95ci"]
+    status = ("> **Status.** Scored once on the held-out **test** split, following an evaluation "
+              "plan committed\n> before scoring. Research artefact; not for clinical decisions.")
+    section = f"""## Results (test split, {me['n']:,} in-scope examples, 30 unseen documents)
+
+Scored once, after training and all rule changes were frozen.
+
+| Method | Test macro-F1 | 95% CI | Absent F1 | Uncertain F1 |
+|---|---|---|---|---|
+{rows}
+
+**Primary comparison (pre-registered):** this model minus the extended rules, paired
+document-level bootstrap: **+{_f(cmp_['macro_f1_diff_b_minus_a'])} macro-F1 (95% CI +{_f(lo)} to
++{_f(hi)})**. Accuracy {_f(me['accuracy'])}. Absent recall when no textbook negation word is near
+the entity: {_f(me['subsets']['absent_without_standard_cue']['absent_recall'])} for this model,
+{_f(t['context_extended']['subsets']['absent_without_standard_cue']['absent_recall'])} for the
+extended rules (n = {me['subsets']['absent_without_standard_cue']['n']}).
+
+"""
+    return status, section
+
+
 def model_card(run: dict, check: dict, examples: list[dict], repo_id: str) -> str:
     rules = {m: json.loads((RESULTS / "dev" / f"{m}.json").read_text())
              for m in ("majority", "context", "context_extended")}
@@ -106,6 +146,7 @@ def model_card(run: dict, check: dict, examples: list[dict], repo_id: str) -> st
         f"| {s['seeds_clearly_better']} / {s['seeds_clearly_worse']} |"
         for s in curve["by_size"])
     counts = run["train_label_counts"]
+    status, test_results = test_section()
     present_share = d["per_label"]["present"]["support"] / d["n"]
     examples = "\n".join(
         f"| {e['sentence'][:e['start']]}[{e['sentence'][e['start']:e['end']]}]"
@@ -136,9 +177,7 @@ Outputs of this model on three made-up sentences (entity in brackets):
 |---|---|---|
 {examples}
 
-> **Status: draft.** Every number below is on the **development** split. The held-out test split
-> has not been scored yet; it will be scored once, for all methods, and this card updated.
-> Research artefact; not for clinical decisions.
+{status}
 
 ## Usage
 
@@ -179,7 +218,7 @@ architecture config), `tokenizer.json` (the PubMedBERT tokenizer plus the `[E]` 
   epoch with the best dev macro-F1 (epoch {run['best_epoch']}), seed {run['seed']}. One run on a
   {run['env']['device']}, {run['seconds']:.0f} s.
 
-## Results (dev split, {d['n']:,} in-scope examples)
+{test_results}## Results (dev split, {d['n']:,} in-scope examples)
 
 | Label | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
@@ -218,6 +257,8 @@ predictions on {check['agreement_with_training_run']:.2%} of examples
 
 - **Dev numbers are optimistic.** The epoch was chosen on dev, and the extended rules were written
   after reading dev errors too. The test split is the clean comparison.
+- **One trained model.** Only seed 0's weights were kept; the 3 seeds ranged
+  {_f(full['min'])}–{_f(full['max'])} on dev.
 - **One corpus.** Case reports from the literature, not EHR notes; other note styles may differ.
 - **Uncertain is the weak class.** It has only {counts['uncertain']} training examples and
   {d['per_label']['uncertain']['support']} dev examples, so its F1 is noisy.
@@ -238,14 +279,19 @@ def main() -> None:
     ap.add_argument("--model", default="pubmedbert", help="results/curve/<model>")
     ap.add_argument("--run", default="n8979_seed0", help="the run the weights came from")
     ap.add_argument("--repo-id", default="intrinsicvardhan/clinical-context-pubmedbert")
+    ap.add_argument("--card-only", action="store_true",
+                    help="only rewrite README.md in an existing export (uses export_check.json)")
     args = ap.parse_args()
 
     curve_dir = RESULTS / "curve" / args.model
     run = json.loads((curve_dir / f"{args.run}.json").read_text())
     build_path = curve_dir / "BUILD_INFO.json"
     build = json.loads(build_path.read_text()) if build_path.exists() else {}
-    convert(args.src, args.out, run, build)
-    check = verify(args.out, curve_dir, args.run)
+    if args.card_only:
+        check = json.loads((curve_dir / "export_check.json").read_text())
+    else:
+        convert(args.src, args.out, run, build)
+        check = verify(args.out, curve_dir, args.run)
     print(json.dumps(check, indent=1))
     examples = run_examples(args.out)
     card = model_card(run, check, examples, args.repo_id)

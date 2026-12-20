@@ -1,0 +1,71 @@
+{
+ "method": "context_ext_triggers_only",
+ "description": "context_extended(triggers=True, type_rule=False)",
+ "split": "test",
+ "n": 1786,
+ "accuracy": 0.9109742441209406,
+ "macro_f1": 0.6104122024027036,
+ "per_label": {
+  "present": {
+   "precision": 0.9658505154639175,
+   "recall": 0.9374609130706691,
+   "f1": 0.9514439860361791,
+   "support": 1599
+  },
+  "absent": {
+   "precision": 0.5616438356164384,
+   "recall": 0.7784810126582279,
+   "f1": 0.6525198938992042,
+   "support": 158
+  },
+  "uncertain": {
+   "precision": 0.3333333333333333,
+   "recall": 0.1724137931034483,
+   "f1": 0.22727272727272724,
+   "support": 29
+  }
+ },
+ "macro_f1_95ci": [
+  0.545412987508307,
+  0.6883178180876325
+ ],
+ "confusion_gold_by_pred": {
+  "present": {
+   "present": 1499,
+   "absent": 93,
+   "uncertain": 7
+  },
+  "absent": {
+   "present": 32,
+   "absent": 123,
+   "uncertain": 3
+  },
+  "uncertain": {
+   "present": 21,
+   "absent": 3,
+   "uncertain": 5
+  }
+ },
+ "subsets": {
+  "mixed_sentence": {
+   "n": 312,
+   "macro_f1": 0.6106326422115895,
+   "absent_recall": 0.7448979591836735,
+   "absent_support": 98
+  },
+  "single_label_sentence": {
+   "n": 1474,
+   "macro_f1": 0.5225871982921874,
+   "absent_recall": 0.8333333333333334,
+   "absent_support": 60
+  },
+  "absent_with_standard_cue": {
+   "n": 86,
+   "absent_recall": 0.9651162790697675
+  },
+  "absent_without_standard_cue": {
+   "n": 72,
+   "absent_recall": 0.5555555555555556
+  }
+ }
+}

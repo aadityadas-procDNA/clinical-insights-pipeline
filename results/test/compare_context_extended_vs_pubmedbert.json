@@ -1,0 +1,11 @@
+{
+ "split": "test",
+ "a": "context_extended",
+ "b": "pubmedbert",
+ "macro_f1_diff_b_minus_a": 0.18828140446626096,
+ "diff_95ci": [
+  0.08041984035632643,
+  0.276187164809661
+ ],
+ "share_resamples_b_not_better": 0.0005
+}

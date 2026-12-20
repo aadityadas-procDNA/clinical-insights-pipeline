@@ -1,0 +1,11 @@
+{
+ "split": "test",
+ "a": "context",
+ "b": "context_extended",
+ "macro_f1_diff_b_minus_a": 0.06084131372978119,
+ "diff_95ci": [
+  0.011114689062893923,
+  0.11515406604607947
+ ],
+ "share_resamples_b_not_better": 0.0055
+}

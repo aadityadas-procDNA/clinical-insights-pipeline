@@ -39,7 +39,7 @@ def _run_id(key: str, sha: str) -> str:
 
 def payloads(results_dir: Path) -> list[dict]:
     """One W&B run description per results file that was not logged live."""
-    from clinical_insights.tracking import _sources
+    from clinical_insights.tracking import MODEL_METHODS, _sources
 
     out = []
     for path, _ in _sources(results_dir):
@@ -66,8 +66,9 @@ def payloads(results_dir: Path) -> list[dict]:
                         "summary": wandb_summary(r["dev"], "dev") | {
                             "best_epoch": r["best_epoch"], "n_train": r["n_train"]}})
         else:  # a rule baseline (results/<split>/<method>.json)
-            out.append({**common, "name": f"{r['method']} [{r['split']}]", "group": "rules",
-                        "job_type": "rules", "tags": ["rules", r["split"], "backfill"],
+            kind = "model_eval" if r["method"] in MODEL_METHODS else "rules"
+            out.append({**common, "name": f"{r['method']} [{r['split']}]", "group": kind,
+                        "job_type": kind, "tags": [kind, r["split"], "backfill"],
                         "config": {"method": r["method"], "split": r["split"],
                                    "description": r.get("description", ""), "n_eval": r["n"]},
                         "history": [],

@@ -20,6 +20,7 @@ skipped, changed files replace their run, so syncing is safe to repeat.
 
 Kinds of runs (tag `kind`):
   rules        results/<split>/<method>.json from evaluate.py
+  model_eval   the same, for a trained model scored by evaluate.py (pubmedbert)
   transformer  results/curve/<model>/n<size>_seed<seed>.json from train.py,
                with per-epoch dev macro-F1 and training loss as step metrics
 """
@@ -37,6 +38,8 @@ import mlflow
 from clinical_insights.paths import REPO_ROOT
 
 EXPERIMENT = "context-detection"
+# evaluate.py methods that are trained models rather than rules (tag kind=model_eval)
+MODEL_METHODS = {"pubmedbert"}
 
 
 def _per_label(report: dict) -> dict[str, float]:
@@ -57,7 +60,8 @@ def _rule_run(r: dict) -> tuple[str, dict, dict, dict]:
                 metrics[f"{name}.{k}"] = v
     params = {"method": r["method"], "description": r.get("description", ""),
               "split": r["split"], "n_eval": r["n"]}
-    return f"{r['method']} [{r['split']}]", params, metrics, {"kind": "rules"}
+    kind = "model_eval" if r["method"] in MODEL_METHODS else "rules"
+    return f"{r['method']} [{r['split']}]", params, metrics, {"kind": kind}
 
 
 def _curve_run(r: dict) -> tuple[str, dict, dict, dict]:
