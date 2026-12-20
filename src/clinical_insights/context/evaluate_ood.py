@@ -92,12 +92,12 @@ def _count(xs):
     return sorted(Counter(xs).items(), key=lambda kv: LABELS.index(kv[0]))
 
 
-def main() -> dict:
+def main(predict_only: Sequence[str] | None = None) -> dict:
     with (OUT / "bioscope_silver_audit.csv").open(encoding="utf-8", newline="") as f:
         audit = {row["id"]: row for row in csv.DictReader(f)}
     data = {"negex": load("negex"), "bioscope": load("bioscope")}
     preds: dict[str, dict[str, list[str]]] = {d: {} for d in data}
-    for name in EVAL_METHODS:
+    for name in predict_only or EVAL_METHODS:
         # Predictions are cached per (dataset, method), so an interrupted run resumes
         # instead of starting over (the cache holds ids and labels only, under outputs/).
         todo = [d for d in data if not _cached(d, name).exists()]
@@ -115,6 +115,8 @@ def main() -> dict:
             preds[d][name] = [saved[x["id"]] for x in xs]
             print(f"{d:8} {name:17} {'done' if d in todo else 'cached'}", flush=True)
         del model
+    if predict_only:  # e.g. the rules locally while PubMedBERT runs on a Kaggle GPU
+        return {}
     result = {"negex": score_negex(data["negex"], preds["negex"]),
               "bioscope": score_bioscope(data["bioscope"], preds["bioscope"], audit)}
     OUT.mkdir(parents=True, exist_ok=True)
@@ -127,4 +129,10 @@ def main() -> dict:
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--predict-only", help="comma-separated methods: cache predictions, no scoring "
+                    "(PubMedBERT's can come from kaggle/kernel_ood instead)")
+    args = ap.parse_args()
+    main(args.predict_only.split(",") if args.predict_only else None)

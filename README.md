@@ -26,7 +26,7 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 | 1 | Dataset: (sentence, entity) → present / absent / uncertain; document-level 140/30/30 split; EDA | done |
 | 2 | Baselines: majority class, medspaCy ConText (default rules, then rules extended from train errors); macro-F1 with document-level bootstrap CIs; paired comparisons; subset scores | done |
 | 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against extended ConText; final test evaluation | done |
-| 4 | Error analysis; boundary-shift robustness (NER spans ≠ gold spans); out-of-domain check on BioScope | error analysis done |
+| 4 | Error analysis; boundary-shift robustness (NER spans ≠ gold spans); out-of-domain checks (NegEx, BioScope) | done |
 | 5 | FastAPI service (`POST /context`), tests, Docker | |
 
 ### Decisions so far
@@ -159,6 +159,56 @@ What the error analysis shows:
 - **The model fixes about 3 rule errors for every one it introduces** (dev 66 vs 19, test 92 vs 31). About half of its own errors are also rule errors.
 - **It is overconfident.** 59 of 96 errors were made with confidence ≥ 0.99, and the median confidence of an error is 0.995. Below 0.9 it is right only about half the time, but few predictions fall there. The API should return scores, but they are not calibrated probabilities.
 
+## Robustness and out-of-domain (phase 4)
+
+Both experiments describe the frozen methods; nothing is tuned. Notebook: `notebooks/04_robustness_ood.ipynb`.
+
+### Boundary shift: what if the NER span is wrong?
+
+In the pipeline an NER model supplies entity spans, and they rarely match the gold annotation exactly. `clinical_insights.context.robustness` re-scores both methods with every span moved by whole words (`results/robustness/{dev,test}.json`). Test macro-F1:
+
+| Span | Extended ConText | PubMedBERT |
+|---|---|---|
+| gold | 0.638 | **0.826** |
+| extend left +1 / +2 words | 0.558 / 0.550 | **0.799 / 0.727** |
+| extend right +1 / +2 words | 0.636 / 0.644 | **0.836 / 0.834** |
+| extend both sides +1 | 0.554 | **0.788** |
+| drop first / last word | 0.637 / 0.638 | **0.829 / 0.832** |
+
+- **Extending right or trimming barely matters** for either method, on dev and test.
+- **Extending left is the danger:** the span can swallow the negation word ("[no chest pain]"). On test examples where that happens (n = 25), ConText's absent recall drops from 0.96 to **0.00**, because a trigger inside the target is ignored. PubMedBERT keeps **0.64**.
+- PubMedBERT stays ahead under every perturbation, on both splits.
+- For the API this means: flag spans that begin with a negation or hedge word.
+
+### Out of domain
+
+`clinical_insights.data.ood` builds the sets and `clinical_insights.context.evaluate_ood` scores them (`results/ood/scores.json`). PubMedBERT's predictions came from a Kaggle GPU job (`kaggle/kernel_ood`, outputs in `results/ood/kaggle/`).
+
+**NegEx: clinical discharge summaries, gold concepts** (n = 2,365; 1,874 present, 491 absent). There are no *uncertain* labels, so the score is macro-F1 over present/absent, with a predicted *uncertain* counted as not negated.
+
+| Method | Binary macro-F1 [95% CI] | Absent P / R / F1 | Predicted *uncertain* |
+|---|---|---|---|
+| Majority | 0.442 | 0 / 0 / 0 | 0% |
+| ConText, default | 0.955 [0.944–0.965] | 0.901 / 0.959 / 0.929 | 3.5% |
+| ConText, extended | 0.951 [0.940–0.961] | 0.883 / 0.967 / 0.923 | 3.5% |
+| **PubMedBERT** | **0.972 [0.964–0.980]** | 0.931 / 0.984 / 0.956 | 2.6% |
+
+- **PubMedBERT minus extended ConText: +0.021, 95% CI [+0.009, +0.034].** The model still wins on clinical notes it never saw.
+- The margin is much smaller than on MACCROBAT. NegEx sentences are short (median 9 words), and **91% of the negations (448/491) have a textbook negation word within 6 tokens**, against 54% (86/158) on the MACCROBAT test split. That is the setting ConText was built for, and where the model's vocabulary advantage matters least.
+- The extended rules add nothing here: their type rule cannot fire without entity types, and the extra triggers add false positives.
+
+**BioScope abstracts: biology, silver labels** (29,765 scispaCy entities in 400 abstracts). Labels come from gold scopes: inside a speculation scope → uncertain, inside a negation scope → absent. A hand audit of 60 entities (`results/ood/bioscope_silver_audit.csv`) shows the silver *absent* and *uncertain* labels agree with entity-level judgement only **5/20** and **7/20** times. BioScope scopes mark the negated relation or event ("Tax does **not bind** directly to [DNA]"), not the entities inside them.
+
+| Method | Macro-F1 vs silver [95% CI] | Agrees with the 60 judged labels | Agrees with the same 60 silver labels | Predicted absent |
+|---|---|---|---|---|
+| Majority | 0.303 | 47/60 | 20/60 | 0 |
+| ConText, extended | **0.585** [0.563–0.607] | 36/60 | 42/60 | 2,387 |
+| PubMedBERT | 0.511 [0.497–0.526] | **51/60** | 26/60 | 573 |
+
+- **Against the silver labels the rules win** (−0.074 for PubMedBERT, 95% CI [−0.100, −0.047]), because ConText also marks everything inside a scope.
+- **Against entity-level judgement PubMedBERT does better.** But the audit sample is small and stratified, and always "present" already scores 47/60, so this is a hint, not a result.
+- The honest reading: BioScope measures **which annotation convention** a method follows, not whether it is correct. PubMedBERT learned MACCROBAT's entity-level convention.
+
 ## Model on Hugging Face
 
 The full-data model (seed 0) is public at [`intrinsicvardhan/clinical-context-pubmedbert`](https://huggingface.co/intrinsicvardhan/clinical-context-pubmedbert). Its card shows both dev and test results.
@@ -225,7 +275,9 @@ The committed `results/` files are the source of truth and MLflow is a local vie
 | Corpus | Use | Licence | Source |
 |---|---|---|---|
 | MACCROBAT2020 | train / dev / test | CC BY 4.0 | figshare, DOI [10.6084/m9.figshare.9764942.v2](https://doi.org/10.6084/m9.figshare.9764942.v2) |
-| BioScope | out-of-domain test (phase 4) | CC BY 2.0 (as tagged on `bigbio/bioscope`) | to be added |
+| NegEx evaluation set (Chapman et al.) | out-of-domain test (phase 4): de-identified discharge-summary sentences, gold concepts | **no licence**: downloaded at run time, never committed or re-hosted; only aggregate scores are published | [chapmanbe/negex](https://github.com/chapmanbe/negex), `rsAnnotations-1-120-random.txt` |
+| BioScope (abstracts) | out-of-domain test (phase 4): biology abstracts, silver labels | CC BY 2.0 | [rgai.inf.u-szeged.hu](https://rgai.inf.u-szeged.hu/node/105); the clinical part is masked in the public release, so it is not used |
+| scispaCy `en_core_sci_sm` 0.5.4 | NER for BioScope entities | Apache 2.0 | [allenai/scispacy](https://github.com/allenai/scispacy) |
 
 MACCROBAT's context labels are `POLARITY` attributes on events: `NEG` → absent; `UNCERTAIN`, `MAYBE_POS`, `MAYBE_NEG` → uncertain; everything else → present.
 
@@ -234,6 +286,7 @@ MACCROBAT's context labels are `POLARITY` attributes on events: `NEG` → absent
 - **Code:** MIT (`LICENSE`).
 - **Data:** MACCROBAT2020 is CC BY 4.0 and is not redistributed here (`data/raw/` and `data/processed/` are not committed). Committed results, notebooks and `results/error_analysis/categories.csv` quote short excerpts from it, with attribution under that licence.
 - **Model weights** on Hugging Face: CC BY 4.0, following the training data.
+- **NegEx:** no licence. Its text stays in `data/` and is never committed; `results/ood/kaggle/` holds only ids and predicted labels. BioScope (CC BY 2.0) is redistributable with attribution.
 
 ## Setup
 
