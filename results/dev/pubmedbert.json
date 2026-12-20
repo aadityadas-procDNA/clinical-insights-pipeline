@@ -1,0 +1,71 @@
+{
+ "method": "pubmedbert",
+ "description": "intrinsicvardhan/clinical-context-pubmedbert@2b1879d",
+ "split": "dev",
+ "n": 1748,
+ "accuracy": 0.9788329519450801,
+ "macro_f1": 0.8605653189922853,
+ "per_label": {
+  "present": {
+   "precision": 0.9912445278298937,
+   "recall": 0.9875389408099688,
+   "f1": 0.9893882646691636,
+   "support": 1605
+  },
+  "absent": {
+   "precision": 0.8780487804878049,
+   "recall": 0.9230769230769231,
+   "f1": 0.9,
+   "support": 117
+  },
+  "uncertain": {
+   "precision": 0.6923076923076923,
+   "recall": 0.6923076923076923,
+   "f1": 0.6923076923076923,
+   "support": 26
+  }
+ },
+ "macro_f1_95ci": [
+  0.8140508004109052,
+  0.9084082580419287
+ ],
+ "confusion_gold_by_pred": {
+  "present": {
+   "present": 1585,
+   "absent": 13,
+   "uncertain": 7
+  },
+  "absent": {
+   "present": 8,
+   "absent": 108,
+   "uncertain": 1
+  },
+  "uncertain": {
+   "present": 6,
+   "absent": 2,
+   "uncertain": 18
+  }
+ },
+ "subsets": {
+  "mixed_sentence": {
+   "n": 332,
+   "macro_f1": 0.8742149901997275,
+   "absent_recall": 0.9111111111111111,
+   "absent_support": 90
+  },
+  "single_label_sentence": {
+   "n": 1416,
+   "macro_f1": 0.7592404358886816,
+   "absent_recall": 0.9629629629629629,
+   "absent_support": 27
+  },
+  "absent_with_standard_cue": {
+   "n": 82,
+   "absent_recall": 0.9512195121951219
+  },
+  "absent_without_standard_cue": {
+   "n": 35,
+   "absent_recall": 0.8571428571428571
+  }
+ }
+}

@@ -23,8 +23,25 @@ from clinical_insights.context.rules import ConTextBaseline, ExtendedConText, Ma
 from clinical_insights.data.maccrobat import OUT as DATASET
 from clinical_insights.paths import REPO_ROOT
 
+HUB_MODEL = "intrinsicvardhan/clinical-context-pubmedbert"
+HUB_REVISION = "2b1879d193b688d0ea8013bb6ea04de99a8cf789"  # the uploaded commit; never "main"
+
+
+class PubMedBERTClassifier:
+    """The fine-tuned model (full data, seed 0) exactly as published on the Hub."""
+
+    def __init__(self, source: str = HUB_MODEL, revision: str | None = HUB_REVISION):
+        from clinical_insights.context.model import ContextClassifier  # torch only when used
+        self.clf = ContextClassifier.load(source, revision=revision)
+        self.name = f"{source}@{revision[:7]}" if revision else str(source)
+
+    def predict(self, examples: Sequence[dict]) -> list[str]:
+        return [p["label"] for p in self.clf.predict(list(examples))]
+
+
 METHODS = {
     "majority": MajorityBaseline,
+    "pubmedbert": PubMedBERTClassifier,
     "context": lambda: ConTextBaseline(hypothetical_as="uncertain"),
     "context_hyp_present": lambda: ConTextBaseline(hypothetical_as="present"),
     "context_extended": ExtendedConText,

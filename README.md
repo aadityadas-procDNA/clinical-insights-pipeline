@@ -81,6 +81,25 @@ PubMedBERT (BERT-base, ~110M parameters, pretrained on PubMed) with entity marke
 - **Vocabulary, not only scope.** With all data, absent recall for negations *without* a textbook cue is 0.867, against 0.514 for extended ConText. In mixed-label sentences it is 0.926 against 0.767.
 - **The low end is limited by data, not by early stopping (tested).** Every run first predicts "present" for everything for a few epochs, and early stopping (patience 5) ended two small runs while they were still in that phase: seed 1 at n=50 and at n=100, whose samples held 1 and 2 absent examples. All 12 runs at n ≤ 500 were rerun without early stopping (`--patience 0`, every planned epoch, logged live to W&B; `results/curve/pubmedbert_patience0/`). Those two runs stay at "present" for all 30 epochs. 9 of 12 runs reach the same best score at the same epoch. The per-size means move by at most 0.0013, and no clearly better/worse verdict changes. The few differences of up to 0.004 come from non-deterministic GPU arithmetic: same-seed runs agree closely but not bit for bit.
 
+## Final test evaluation: plan (fixed before scoring)
+
+This plan was committed before any method was scored on test. Results will be reported against it, whatever they show.
+
+- **Split:** test, 30 documents, 1,786 in-scope examples (1,599 present, 158 absent, 29 uncertain). Scored once, with `--final`.
+- **Methods, frozen as of this commit:**
+  - `majority`
+  - `context` (medspaCy defaults)
+  - `context_hyp_present`
+  - `context_extended` and its two ablations
+  - `pubmedbert`: the full-data model, seed 0, loaded from the Hub at revision `2b1879d`
+- **Primary comparison:** `pubmedbert` against `context_extended`, as the macro-F1 difference with a paired document-level bootstrap (2,000 resamples). "Clearly better" means the 95% CI excludes 0.
+- **Secondary comparison:** `context_extended` against `context`. Do rules written from training-split errors carry over to unseen documents?
+- **Also reported:** per-label F1, the confusion matrix, and the scope/vocabulary subsets, as on dev.
+- **Known limits, stated in advance:**
+  - Only one fine-tuned model is scored. The 3 seeds ranged 0.846–0.861 on dev, and only seed 0's weights were kept.
+  - The EDA found test has a smaller share of absent/uncertain examples in mixed-label sentences (63%, against 76–80% in train and dev), so test may be slightly easier for both kinds of method.
+- **No changes afterwards.** No method, threshold or rule changes after scoring; any later idea needs new data to evaluate.
+
 ## Model on Hugging Face
 
 The full-data model (seed 0) is at [`intrinsicvardhan/clinical-context-pubmedbert`](https://huggingface.co/intrinsicvardhan/clinical-context-pubmedbert). The repo is **private** and its card shows dev results only.
