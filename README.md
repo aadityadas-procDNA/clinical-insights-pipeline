@@ -153,7 +153,7 @@ All 96 errors of the final model were read: 37 of 1,748 on dev and 59 of 1,786 o
 
 What the error analysis shows:
 
-- **57 of 96 errors fall where the gold labels are inconsistent.** These are the first three rows: the same wording is labelled differently in different documents, so no model can match both conventions. The gold label itself looks debatable or doubtful for 12 errors.
+- **57 of 96 errors fall where the gold labels are inconsistent.** These are the first three rows: the same wording is labelled differently in different documents, so no model can match both conventions. The gold label itself looks debatable or doubtful for 11 errors.
 - **Real model misses remain.** Negation spreading over lists and long distances, and lexical negation, cause 11 errors; extended ConText gets 5 of those 11 right. Scope also goes wrong the other way: when the negation targets an action ("not relieved"), the model marks the entity absent.
 - **Scope is still the hard part.** Mixed-label sentences have about 5× the error rate of single-label ones: dev 6.6% vs 1.1%, test 9.6% vs 2.0%.
 - **The model fixes about 3 rule errors for every one it introduces** (dev 66 vs 19, test 92 vs 31). About half of its own errors are also rule errors.
