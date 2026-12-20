@@ -14,12 +14,24 @@ dev = [
     "pytest==9.0.3",
     "ruff==0.17.8",
 ]
+eda = [
+    "ipykernel==7.3.0",
+    "jupyterlab==4.6.7",
+    "matplotlib==3.10.9",
+    "nbconvert==7.17.2",
+    "nbformat==5.11.1",
+    "numpy==2.2.6",
+    "pandas==2.3.3",
+]
 
 # An installable package (src layout) so the FastAPI app, notebooks and tests
 # all import the same `clinical_insights` code, with no sys.path tricks.
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14"]
 build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev", "eda"]
 
 [tool.uv.build-backend]
 module-name = "clinical_insights"
@@ -34,3 +46,8 @@ target-version = "py312"
 [tool.ruff.lint]
 # pycodestyle errors, pyflakes, import order, pyupgrade, bugbear
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Exploratory notebooks: allow long lines, one-line statements, compact
+# imports. Bug-finding rules (pyflakes F, most of bugbear B) still apply.
+"notebooks/*.ipynb" = ["E401", "E501", "E702", "E741", "I001", "B905", "B007"]
