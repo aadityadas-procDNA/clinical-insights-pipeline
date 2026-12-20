@@ -25,6 +25,9 @@ eda = [
     "numpy==2.2.6",
     "pandas==2.3.3",
 ]
+tracking = [
+    "mlflow==3.18.2",
+]
 train = [
     "torch==2.16.0",
     "transformers==5.20.2",
@@ -37,7 +40,7 @@ requires = ["uv_build>=0.13.7,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv]
-default-groups = ["dev", "eda", "train"]
+default-groups = ["dev", "eda", "train", "tracking"]
 
 [tool.uv.build-backend]
 module-name = "clinical_insights"

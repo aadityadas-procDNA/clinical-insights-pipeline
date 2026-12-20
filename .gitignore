@@ -8,3 +8,6 @@ outputs/
 .claude/settings.local.json
 .ipynb_checkpoints/
 dist/
+mlflow.db
+mlartifacts/
+mlruns/

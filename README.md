@@ -60,6 +60,15 @@ Source: `results/dev/*.json`. ConText's HYPOTHETICAL category maps to *uncertain
 
 Dev was looked at while checking these results, so its extended-ConText number is somewhat optimistic; the test split is the clean measure. Rule tuning stops here. The remaining dev errors are mostly backward triggers whose scope runs to the start of the sentence ("...was treated by [antibiotics], we removed the mass") and annotation choices ("the [tumor] was removed" is *present*). Both go to the phase 4 error analysis.
 
+## Experiment tracking (MLflow)
+
+```bash
+uv run python -m clinical_insights.tracking                 # results/*.json -> mlflow.db (repeatable)
+uv run mlflow ui --backend-store-uri sqlite:///mlflow.db    # http://127.0.0.1:5000
+```
+
+The committed `results/` files are the source of truth and MLflow is a local view rebuilt from them (`mlflow.db` and `mlartifacts/` are not committed). Training runs on temporary Kaggle sessions, so a tracking database that lived only there would be lost. Each MLflow run stores its source file's path and SHA-256: unchanged files are skipped and changed files replace their run. Rule baselines (`kind=rules`) and transformer runs (`kind=transformer`, with per-epoch dev macro-F1 and training loss) sit in one experiment, `context-detection`, so they can be compared side by side.
+
 ## Data
 
 | Corpus | Use | Licence | Source |
@@ -91,6 +100,7 @@ src/clinical_insights/   installable package: data/ (corpora), context/ (methods
 tests/                   pytest
 data/manifest.json       SHA-256 of every raw file (data/raw/ is not committed)
 data/splits/             document ids per split and the scope rule (committed)
-results/                 metrics JSON per split and method (committed)
+results/                 metrics JSON per split and method (committed); results/curve/<model>/ for training runs
+kaggle/kernel/           Kaggle entry point for GPU training
 notebooks/               EDA and analysis
 ```
