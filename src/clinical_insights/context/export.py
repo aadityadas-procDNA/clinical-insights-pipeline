@@ -32,6 +32,7 @@ from clinical_insights.context.model import (
 from clinical_insights.paths import REPO_ROOT
 
 RESULTS = REPO_ROOT / "results"
+GITHUB = "https://github.com/aadityadas-procDNA/clinical-insights-pipeline"
 
 
 def convert(src: Path, out: Path, run: dict, build: dict) -> None:
@@ -184,8 +185,12 @@ Outputs of this model on three made-up sentences (entity in brackets):
 The classifier is a small custom PyTorch module (encoder, then the hidden state at the `[E]`
 marker, then a linear layer), so it loads through the project's package
 (`clinical_insights.context.model`, about 100 lines of PyTorch) rather than
-`transformers.AutoModel`. The project's code repository is private for now and will be linked
-here when it is published.
+`transformers.AutoModel`. Code, experiments and evaluation:
+[github.com/aadityadas-procDNA/clinical-insights-pipeline]({GITHUB}) (MIT).
+
+```bash
+pip install "clinical-insights-pipeline[model] @ git+{GITHUB}"
+```
 
 ```python
 from clinical_insights.context.model import ContextClassifier

@@ -161,7 +161,11 @@ What the error analysis shows:
 
 ## Model on Hugging Face
 
-The full-data model (seed 0) is at [`intrinsicvardhan/clinical-context-pubmedbert`](https://huggingface.co/intrinsicvardhan/clinical-context-pubmedbert). The repo is **private** and its card shows dev results only.
+The full-data model (seed 0) is public at [`intrinsicvardhan/clinical-context-pubmedbert`](https://huggingface.co/intrinsicvardhan/clinical-context-pubmedbert). Its card shows both dev and test results.
+
+```bash
+pip install "clinical-insights-pipeline[model] @ git+https://github.com/aadityadas-procDNA/clinical-insights-pipeline"
+```
 
 ```python
 from clinical_insights.context.model import ContextClassifier
@@ -171,7 +175,7 @@ clf.predict([{"sentence": "No fever.", "start": 3, "end": 8}])
 
 - **Format.** `model.safetensors` (plain tensors; a pickled `.pt` can run code when loaded), `config.json` (labels, `max_length`, the encoder's architecture config) and the tokenizer. Loading builds the encoder from that config, so the base model's weights are never downloaded. `train.py --save-model` writes this format directly.
 - **Export.** `uv run python -m clinical_insights.context.export --src <checkpoint> --out outputs/hub/context-pubmedbert` converts an older `.pt` checkpoint and writes the model card from `results/`. It then reloads the exported files and re-predicts the dev split. Result: the same prediction as the Kaggle run for all 1,748 examples (`results/curve/pubmedbert/export_check.json`).
-- **Publish.** `hf upload intrinsicvardhan/clinical-context-pubmedbert outputs/hub/context-pubmedbert . --private`
+- **Publish.** `hf upload intrinsicvardhan/clinical-context-pubmedbert outputs/hub/context-pubmedbert .` The repo was first uploaded private, then made public after review.
 - **Licence.** The weights are CC BY 4.0, inherited from the MACCROBAT training data. PubMedBERT itself is MIT.
 
 ## Experiment tracking (MLflow and W&B)
@@ -224,6 +228,12 @@ The committed `results/` files are the source of truth and MLflow is a local vie
 | BioScope | out-of-domain test (phase 4) | CC BY 2.0 (as tagged on `bigbio/bioscope`) | to be added |
 
 MACCROBAT's context labels are `POLARITY` attributes on events: `NEG` → absent; `UNCERTAIN`, `MAYBE_POS`, `MAYBE_NEG` → uncertain; everything else → present.
+
+## Licence
+
+- **Code:** MIT (`LICENSE`).
+- **Data:** MACCROBAT2020 is CC BY 4.0 and is not redistributed here (`data/raw/` and `data/processed/` are not committed). Committed results, notebooks and `results/error_analysis/categories.csv` quote short excerpts from it, with attribution under that licence.
+- **Model weights** on Hugging Face: CC BY 4.0, following the training data.
 
 ## Setup
 
