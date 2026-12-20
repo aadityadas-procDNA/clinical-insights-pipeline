@@ -1,0 +1,538 @@
+{
+ "model": "pubmedbert_patience0",
+ "split": "dev",
+ "baseline": "context_extended",
+ "baseline_macro_f1": 0.6821516963599255,
+ "by_size": [
+  {
+   "n_train": 50,
+   "mean_macro_f1": 0.41113253691178153,
+   "min": 0.3290452146460808,
+   "max": 0.4576446390237196,
+   "seeds": 3,
+   "seeds_clearly_better": 0,
+   "seeds_clearly_worse": 3
+  },
+  {
+   "n_train": 100,
+   "mean_macro_f1": 0.4594353553873643,
+   "min": 0.31911720847002684,
+   "max": 0.5774999064989464,
+   "seeds": 3,
+   "seeds_clearly_better": 0,
+   "seeds_clearly_worse": 3
+  },
+  {
+   "n_train": 200,
+   "mean_macro_f1": 0.5780733042530977,
+   "min": 0.542982517844449,
+   "max": 0.6250478722789259,
+   "seeds": 3,
+   "seeds_clearly_better": 0,
+   "seeds_clearly_worse": 2
+  },
+  {
+   "n_train": 500,
+   "mean_macro_f1": 0.7228043996644821,
+   "min": 0.6748896848267204,
+   "max": 0.7487582006457285,
+   "seeds": 3,
+   "seeds_clearly_better": 0,
+   "seeds_clearly_worse": 0
+  }
+ ],
+ "runs": [
+  {
+   "n_train": 50,
+   "seed": 0,
+   "macro_f1": 0.4467077570655442,
+   "absent_f1": 0.375,
+   "uncertain_f1": 0.0,
+   "train_label_counts": {
+    "present": 46,
+    "absent": 4,
+    "uncertain": 0
+   },
+   "best_epoch": 9,
+   "epochs_run": 30,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.3608878683505549,
+     "absent_recall": 0.15555555555555556,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.5480884109916367,
+     "absent_recall": 0.48148148148148145,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.3048780487804878
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.05714285714285714
+    }
+   },
+   "diff_vs_context_extended": -0.23544393929438123,
+   "diff_95ci": [
+    -0.3088387057993097,
+    -0.15750008324737835
+   ]
+  },
+  {
+   "n_train": 50,
+   "seed": 1,
+   "macro_f1": 0.3290452146460808,
+   "absent_f1": 0.16289592760180996,
+   "uncertain_f1": 0.031746031746031744,
+   "train_label_counts": {
+    "present": 48,
+    "absent": 1,
+    "uncertain": 1
+   },
+   "best_epoch": 2,
+   "epochs_run": 30,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.35302749969713987,
+     "absent_recall": 0.13333333333333333,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.3064440297861402,
+     "absent_recall": 0.2222222222222222,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.2073170731707317
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.02857142857142857
+    }
+   },
+   "diff_vs_context_extended": -0.3531064817138447,
+   "diff_95ci": [
+    -0.42696315515295236,
+    -0.2802173132114959
+   ]
+  },
+  {
+   "n_train": 50,
+   "seed": 2,
+   "macro_f1": 0.4576446390237196,
+   "absent_f1": 0.4078947368421053,
+   "uncertain_f1": 0.0,
+   "train_label_counts": {
+    "present": 41,
+    "absent": 7,
+    "uncertain": 2
+   },
+   "best_epoch": 11,
+   "epochs_run": 30,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.38810748999428246,
+     "absent_recall": 0.2111111111111111,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.5214183234269317,
+     "absent_recall": 0.4444444444444444,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.3048780487804878
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.17142857142857143
+    }
+   },
+   "diff_vs_context_extended": -0.22450705733620585,
+   "diff_95ci": [
+    -0.3034462677522059,
+    -0.14393624158866708
+   ]
+  },
+  {
+   "n_train": 100,
+   "seed": 0,
+   "macro_f1": 0.48168895119311966,
+   "absent_f1": 0.47798742138364775,
+   "uncertain_f1": 0.0,
+   "train_label_counts": {
+    "present": 91,
+    "absent": 8,
+    "uncertain": 1
+   },
+   "best_epoch": 15,
+   "epochs_run": 30,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.3828091327881424,
+     "absent_recall": 0.2111111111111111,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.6074983341662502,
+     "absent_recall": 0.7037037037037037,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.4024390243902439
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.14285714285714285
+    }
+   },
+   "diff_vs_context_extended": -0.2004627451668058,
+   "diff_95ci": [
+    -0.27505015315589115,
+    -0.12321330064732278
+   ]
+  },
+  {
+   "n_train": 100,
+   "seed": 1,
+   "macro_f1": 0.31911720847002684,
+   "absent_f1": 0.0,
+   "uncertain_f1": 0.0,
+   "train_label_counts": {
+    "present": 97,
+    "absent": 2,
+    "uncertain": 1
+   },
+   "best_epoch": 2,
+   "epochs_run": 30,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.2642424242424242,
+     "absent_recall": 0.0,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.32988464740159357,
+     "absent_recall": 0.0,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.0
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.0
+    }
+   },
+   "diff_vs_context_extended": -0.3630344878898986,
+   "diff_95ci": [
+    -0.42693239390976867,
+    -0.2952089038114953
+   ]
+  },
+  {
+   "n_train": 100,
+   "seed": 2,
+   "macro_f1": 0.5774999064989464,
+   "absent_f1": 0.7551020408163264,
+   "uncertain_f1": 0.0,
+   "train_label_counts": {
+    "present": 87,
+    "absent": 11,
+    "uncertain": 2
+   },
+   "best_epoch": 8,
+   "epochs_run": 30,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.5214972820606624,
+     "absent_recall": 0.5555555555555556,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.6343798905202891,
+     "absent_recall": 0.8888888888888888,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.7682926829268293
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.3142857142857143
+    }
+   },
+   "diff_vs_context_extended": -0.104651789860979,
+   "diff_95ci": [
+    -0.17954074948827436,
+    -0.027992829516699902
+   ]
+  },
+  {
+   "n_train": 200,
+   "seed": 0,
+   "macro_f1": 0.5661895226359182,
+   "absent_f1": 0.7232142857142857,
+   "uncertain_f1": 0.0,
+   "train_label_counts": {
+    "present": 181,
+    "absent": 16,
+    "uncertain": 3
+   },
+   "best_epoch": 5,
+   "epochs_run": 30,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.5323458865136473,
+     "absent_recall": 0.6333333333333333,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.5733456124194185,
+     "absent_recall": 0.8888888888888888,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.8292682926829268
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.37142857142857144
+    }
+   },
+   "diff_vs_context_extended": -0.1159621737240073,
+   "diff_95ci": [
+    -0.18029010108042698,
+    -0.044852057286970615
+   ]
+  },
+  {
+   "n_train": 200,
+   "seed": 1,
+   "macro_f1": 0.542982517844449,
+   "absent_f1": 0.655367231638418,
+   "uncertain_f1": 0.0,
+   "train_label_counts": {
+    "present": 189,
+    "absent": 8,
+    "uncertain": 3
+   },
+   "best_epoch": 12,
+   "epochs_run": 30,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.4772247360482654,
+     "absent_recall": 0.4222222222222222,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.6159433031857554,
+     "absent_recall": 0.7407407407407407,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.5975609756097561
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.2571428571428571
+    }
+   },
+   "diff_vs_context_extended": -0.1391691785154765,
+   "diff_95ci": [
+    -0.21601685473357912,
+    -0.06006381270140726
+   ]
+  },
+  {
+   "n_train": 200,
+   "seed": 2,
+   "macro_f1": 0.6250478722789259,
+   "absent_f1": 0.8273092369477911,
+   "uncertain_f1": 0.06896551724137931,
+   "train_label_counts": {
+    "present": 168,
+    "absent": 27,
+    "uncertain": 5
+   },
+   "best_epoch": 7,
+   "epochs_run": 30,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.5881661442006271,
+     "absent_recall": 0.8444444444444444,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.7105792156199534,
+     "absent_recall": 1.0,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.9634146341463414
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.6857142857142857
+    }
+   },
+   "diff_vs_context_extended": -0.057103824080999566,
+   "diff_95ci": [
+    -0.13694669108762159,
+    0.034286770220684826
+   ]
+  },
+  {
+   "n_train": 500,
+   "seed": 0,
+   "macro_f1": 0.6748896848267204,
+   "absent_f1": 0.8468468468468467,
+   "uncertain_f1": 0.1935483870967742,
+   "train_label_counts": {
+    "present": 451,
+    "absent": 41,
+    "uncertain": 8
+   },
+   "best_epoch": 5,
+   "epochs_run": 13,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.6488458059869802,
+     "absent_recall": 0.7666666666666667,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.6299910735743469,
+     "absent_recall": 0.9259259259259259,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.9390243902439024
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.4857142857142857
+    }
+   },
+   "diff_vs_context_extended": -0.007262011533205048,
+   "diff_95ci": [
+    -0.1235020462785934,
+    0.10353805678962891
+   ]
+  },
+  {
+   "n_train": 500,
+   "seed": 1,
+   "macro_f1": 0.7447653135209974,
+   "absent_f1": 0.8497854077253219,
+   "uncertain_f1": 0.39999999999999997,
+   "train_label_counts": {
+    "present": 461,
+    "absent": 31,
+    "uncertain": 8
+   },
+   "best_epoch": 4,
+   "epochs_run": 13,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.7038491224537736,
+     "absent_recall": 0.8222222222222222,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.8717779121178716,
+     "absent_recall": 0.9259259259259259,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.926829268292683
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.6571428571428571
+    }
+   },
+   "diff_vs_context_extended": 0.06261361716107194,
+   "diff_95ci": [
+    -0.023282318370896005,
+    0.15109801412629842
+   ]
+  },
+  {
+   "n_train": 500,
+   "seed": 2,
+   "macro_f1": 0.7487582006457285,
+   "absent_f1": 0.8620689655172413,
+   "uncertain_f1": 0.39999999999999997,
+   "train_label_counts": {
+    "present": 445,
+    "absent": 43,
+    "uncertain": 12
+   },
+   "best_epoch": 11,
+   "epochs_run": 13,
+   "subsets": {
+    "mixed_sentence": {
+     "n": 332,
+     "macro_f1": 0.7444420126863224,
+     "absent_recall": 0.8222222222222222,
+     "absent_support": 90
+    },
+    "single_label_sentence": {
+     "n": 1416,
+     "macro_f1": 0.6067784549346371,
+     "absent_recall": 0.9629629629629629,
+     "absent_support": 27
+    },
+    "absent_with_standard_cue": {
+     "n": 82,
+     "absent_recall": 0.9512195121951219
+    },
+    "absent_without_standard_cue": {
+     "n": 35,
+     "absent_recall": 0.6285714285714286
+    }
+   },
+   "diff_vs_context_extended": 0.06660650428580306,
+   "diff_95ci": [
+    -0.01557046142134566,
+    0.13858560578794898
+   ]
+  }
+ ]
+}

@@ -1,0 +1,214 @@
+{
+ "n_train": 200,
+ "seed": 2,
+ "model": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+ "train_label_counts": {
+  "present": 168,
+  "absent": 27,
+  "uncertain": 5
+ },
+ "config": {
+  "model": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+  "sizes": "50,100,200,500",
+  "seeds": "0,1,2",
+  "batch_size": 16,
+  "lr": 3e-05,
+  "max_length": 192,
+  "max_epochs": 30,
+  "patience": 0,
+  "limit_dev": 0,
+  "wandb_project": "clinical-insights-pipeline",
+  "wandb_entity": "intrinsicvar-thapar-university",
+  "save_model": false
+ },
+ "epochs_planned": 30,
+ "best_epoch": 7,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9605263157894737,
+  "macro_f1": 0.6250478722789259,
+  "per_label": {
+   "present": {
+    "precision": 0.9764414135151891,
+    "recall": 0.9813084112149533,
+    "f1": 0.9788688626476072,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.7803030303030303,
+    "recall": 0.8803418803418803,
+    "f1": 0.8273092369477911,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.3333333333333333,
+    "recall": 0.038461538461538464,
+    "f1": 0.06896551724137931,
+    "support": 26
+   }
+  }
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 1.20218017578125,
+   "dev_macro_f1": 0.2776067971380471
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.7518487548828126,
+   "dev_macro_f1": 0.31911720847002684
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.4165980529785156,
+   "dev_macro_f1": 0.3917020454540258
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.20502761840820313,
+   "dev_macro_f1": 0.5981578274229408
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.04790970802307129,
+   "dev_macro_f1": 0.6107358567090883
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.013242733478546143,
+   "dev_macro_f1": 0.6060105755338022
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.0047136878967285155,
+   "dev_macro_f1": 0.6250478722789259
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.0016605234146118164,
+   "dev_macro_f1": 0.6088931161574129
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.0009097766876220703,
+   "dev_macro_f1": 0.6098839584483301
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.0007113182544708252,
+   "dev_macro_f1": 0.6098839584483301
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.0006374657154083252,
+   "dev_macro_f1": 0.6085599880726714
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.0005093175172805786,
+   "dev_macro_f1": 0.6076928979359181
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.0005064308643341064,
+   "dev_macro_f1": 0.6063977722573365
+  },
+  {
+   "epoch": 14,
+   "train_loss": 0.0004418689012527466,
+   "dev_macro_f1": 0.6063977722573365
+  },
+  {
+   "epoch": 15,
+   "train_loss": 0.0004285997152328491,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 16,
+   "train_loss": 0.00037491321563720703,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 17,
+   "train_loss": 0.00037192046642303467,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 18,
+   "train_loss": 0.0003586387634277344,
+   "dev_macro_f1": 0.6059431115055343
+  },
+  {
+   "epoch": 19,
+   "train_loss": 0.00035054564476013185,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 20,
+   "train_loss": 0.0003106033802032471,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 21,
+   "train_loss": 0.0002981668710708618,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 22,
+   "train_loss": 0.00030639708042144774,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 23,
+   "train_loss": 0.00032483935356140135,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 24,
+   "train_loss": 0.00027313828468322754,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 25,
+   "train_loss": 0.0002773559093475342,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 26,
+   "train_loss": 0.0002799135446548462,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 27,
+   "train_loss": 0.000283781886100769,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 28,
+   "train_loss": 0.000263327956199646,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 29,
+   "train_loss": 0.0002881723642349243,
+   "dev_macro_f1": 0.6046499391627479
+  },
+  {
+   "epoch": 30,
+   "train_loss": 0.00025320708751678465,
+   "dev_macro_f1": 0.6046499391627479
+  }
+ ],
+ "seconds": 96.5,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "0fpnindm",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/0fpnindm"
+ }
+}
