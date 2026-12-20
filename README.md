@@ -81,6 +81,21 @@ PubMedBERT (BERT-base, ~110M parameters, pretrained on PubMed) with entity marke
 - **Vocabulary, not only scope.** With all data, absent recall for negations *without* a textbook cue is 0.867, against 0.514 for extended ConText. In mixed-label sentences it is 0.926 against 0.767.
 - **Caveat at the low end.** Every run first predicts "present" for everything for a few epochs. Early stopping (patience 5) ended two small runs (seed 1 at n=50 and n=100, whose samples held 1 and 2 absent examples) while they were still in that phase.
 
+## Model on Hugging Face
+
+The full-data model (seed 0) is at [`intrinsicvardhan/clinical-context-pubmedbert`](https://huggingface.co/intrinsicvardhan/clinical-context-pubmedbert). The repo is **private** and its card shows dev results only.
+
+```python
+from clinical_insights.context.model import ContextClassifier
+clf = ContextClassifier.load("intrinsicvardhan/clinical-context-pubmedbert")   # or a local folder
+clf.predict([{"sentence": "No fever.", "start": 3, "end": 8}])
+```
+
+- **Format.** `model.safetensors` (plain tensors; a pickled `.pt` can run code when loaded), `config.json` (labels, `max_length`, the encoder's architecture config) and the tokenizer. Loading builds the encoder from that config, so the base model's weights are never downloaded. `train.py --save-model` writes this format directly.
+- **Export.** `uv run python -m clinical_insights.context.export --src <checkpoint> --out outputs/hub/context-pubmedbert` converts an older `.pt` checkpoint and writes the model card from `results/`. It then reloads the exported files and re-predicts the dev split. Result: the same prediction as the Kaggle run for all 1,748 examples (`results/curve/pubmedbert/export_check.json`).
+- **Publish.** `hf upload intrinsicvardhan/clinical-context-pubmedbert outputs/hub/context-pubmedbert . --private`
+- **Licence.** The weights are CC BY 4.0, inherited from the MACCROBAT training data. PubMedBERT itself is MIT.
+
 ## Experiment tracking (MLflow)
 
 **Tracking server (recommended).** One process owns the database and the artifact store, and every client (this laptop now, a training job later) talks to it over HTTP:
@@ -129,7 +144,8 @@ On Colab or Kaggle, set `CLINICAL_INSIGHTS_DATA` to a writable folder.
 ## Layout
 
 ```
-src/clinical_insights/   installable package: data/ (corpora), context/ (methods, metrics, evaluation), later api/
+src/clinical_insights/   installable package: data/ (corpora), context/ (rules, model.py classifier,
+                         train, export, metrics, evaluation), tracking.py (MLflow), later api/
 tests/                   pytest
 data/manifest.json       SHA-256 of every raw file (data/raw/ is not committed)
 data/splits/             document ids per split and the scope rule (committed)

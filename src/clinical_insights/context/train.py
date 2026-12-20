@@ -11,7 +11,7 @@ epoch with the best dev macro-F1, and writes
 Finished runs are skipped on a rerun, so an interrupted session resumes at
 the next run. The test split is never read here.
 
-Model: encoder -> hidden state at the [E] marker -> dropout -> linear (3 labels).
+Model: MarkerClassifier in model.py (encoder -> [E] hidden state -> linear, 3 labels).
 """
 from __future__ import annotations
 
@@ -27,11 +27,16 @@ from pathlib import Path
 import torch
 import transformers
 from torch import nn
-from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
 from clinical_insights.context import LABELS
 from clinical_insights.context.inputs import E_END, E_START, encode, learning_curve_subset
 from clinical_insights.context.metrics import report
+from clinical_insights.context.model import (
+    MarkerClassifier,
+    classifier_from_state,
+    save_classifier,
+)
 
 DEFAULT_MODEL = "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext"
 LABEL2ID = {lab: i for i, lab in enumerate(LABELS)}
@@ -43,20 +48,6 @@ def load_split(data_dir: Path, split: str) -> list[dict]:
     with (data_dir / "maccrobat_context.jsonl").open(encoding="utf-8") as f:
         rows = [json.loads(line) for line in f]
     return [x for x in rows if x["split"] == split and x["in_scope"]]
-
-
-class MarkerClassifier(nn.Module):
-    def __init__(self, model_name: str, vocab_size: int):
-        super().__init__()
-        self.encoder = AutoModel.from_pretrained(model_name)
-        self.encoder.resize_token_embeddings(vocab_size)  # room for [E], [/E]
-        self.dropout = nn.Dropout(0.1)
-        self.head = nn.Linear(self.encoder.config.hidden_size, len(LABELS))
-
-    def forward(self, input_ids, attention_mask, e_index):
-        hidden = self.encoder(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
-        marker = hidden[torch.arange(hidden.size(0), device=hidden.device), e_index]
-        return self.head(self.dropout(marker))
 
 
 def encode_all(tokenizer, examples, max_length):
@@ -106,7 +97,7 @@ def train_one(train_ex, dev_ex, dev_enc, tokenizer, args, seed, device):
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
     train_enc = encode_all(tokenizer, train_ex, args.max_length)
-    model = MarkerClassifier(args.model, len(tokenizer)).to(device)
+    model = MarkerClassifier.from_base(args.model, len(tokenizer)).to(device)
     no_decay = ("bias", "LayerNorm.weight")
     params = [
         {"params": [p for n, p in model.named_parameters() if not n.endswith(no_decay)],
@@ -223,13 +214,12 @@ def main(argv=None) -> None:
             print(f"{tag}: dev macro-F1 {best['macro_f1']:.3f} (epoch {result['best_epoch']}/"
                   f"{epochs}, {result['seconds']}s)", flush=True)
             if state is not None and n == len(train_all) and seed == seeds[0]:
-                model_dir = args.out / "model"
-                model_dir.mkdir(parents=True, exist_ok=True)
-                torch.save(state, model_dir / "marker_classifier.pt")
-                tokenizer.save_pretrained(model_dir)
-                (model_dir / "config.json").write_text(json.dumps(
-                    {"base_model": args.model, "labels": list(LABELS),
-                     "max_length": args.max_length, "dev_macro_f1": best["macro_f1"]}, indent=1))
+                # safetensors + config (see model.py), loadable by ContextClassifier.
+                save_classifier(classifier_from_state(args.model, len(tokenizer), state),
+                                tokenizer, args.out / "model", base_model=args.model,
+                                max_length=args.max_length,
+                                extra={"dev_macro_f1": best["macro_f1"], "n_train": n,
+                                       "seed": seed, "best_epoch": result["best_epoch"]})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+{
+ "run": "n8979_seed0",
+ "n": 1748,
+ "device": "cpu",
+ "torch": "2.16.0+cpu",
+ "agreement_with_training_run": 1.0,
+ "disagreements": 0,
+ "macro_f1_exported": 0.8605653189922853,
+ "macro_f1_training_run": 0.8605653189922853
+}
