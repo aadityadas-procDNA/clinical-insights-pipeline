@@ -83,10 +83,22 @@ PubMedBERT (BERT-base, ~110M parameters, pretrained on PubMed) with entity marke
 
 ## Experiment tracking (MLflow)
 
-```bash
-uv run python -m clinical_insights.tracking                 # results/*.json -> mlflow.db (repeatable)
-uv run mlflow ui --backend-store-uri sqlite:///mlflow.db    # http://127.0.0.1:5000
+**Tracking server (recommended).** One process owns the database and the artifact store, and every client (this laptop now, a training job later) talks to it over HTTP:
+
+```powershell
+# terminal 1: start the server and leave it running (UI at http://127.0.0.1:5000)
+uv run mlflow server --backend-store-uri sqlite:///mlflow.db --artifacts-destination ./mlartifacts --host 127.0.0.1 --port 5000 --workers 1
+
+# terminal 2: sync results/*.json into it (repeatable)
+$env:MLFLOW_TRACKING_URI = "http://127.0.0.1:5000"
+uv run python -m clinical_insights.tracking
 ```
+
+- `--backend-store-uri` is where run metadata (params, metrics, tags) lives.
+- `--artifacts-destination` is where files live. The server proxies uploads and downloads (experiment artifact location `mlflow-artifacts:/…`), so clients never need access to its disk.
+- `--host 127.0.0.1` keeps it reachable from this machine only. It has no login, so don't bind it to `0.0.0.0`.
+
+**Without a server.** Run `uv run python -m clinical_insights.tracking` with `MLFLOW_TRACKING_URI` unset; it writes straight to `mlflow.db`. Then view it with `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db`. Don't mix the two modes on the same `mlflow.db`: a server-created experiment stores artifacts at `mlflow-artifacts:/`, which only resolves through a server.
 
 The committed `results/` files are the source of truth and MLflow is a local view rebuilt from them (`mlflow.db` and `mlartifacts/` are not committed). Training runs on temporary Kaggle sessions, so a tracking database that lived only there would be lost. Each MLflow run stores its source file's path and SHA-256: unchanged files are skipped and changed files replace their run. Rule baselines (`kind=rules`) and transformer runs (`kind=transformer`, with per-epoch dev macro-F1 and training loss) sit in one experiment, `context-detection`, so they can be compared side by side.
 

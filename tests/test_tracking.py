@@ -5,7 +5,7 @@ import pytest
 
 mlflow = pytest.importorskip("mlflow")
 
-from clinical_insights.tracking import sync  # noqa: E402
+from clinical_insights.tracking import is_server, sync  # noqa: E402
 
 RULE = {"method": "context", "description": "context_default", "split": "dev", "n": 10,
         "accuracy": 0.9, "macro_f1": 0.6, "macro_f1_95ci": [0.5, 0.7],
@@ -63,3 +63,9 @@ def test_a_changed_result_file_replaces_its_run(results):
     exp = client.get_experiment_by_name("context-detection")
     rules = [r for r in client.search_runs([exp.experiment_id]) if r.data.tags["kind"] == "rules"]
     assert [r.data.metrics["macro_f1"] for r in rules] == [0.65]
+
+
+def test_server_uris_let_the_server_choose_the_artifact_location():
+    assert is_server("http://127.0.0.1:5000") and is_server("https://dagshub.com/u/r.mlflow")
+    assert is_server("databricks")
+    assert not is_server("sqlite:///C:/repo/mlflow.db") and not is_server("file:///tmp/mlruns")

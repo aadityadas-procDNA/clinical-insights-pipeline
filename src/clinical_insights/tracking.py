@@ -1,7 +1,16 @@
-"""Mirror results/*.json into a local MLflow store, to browse and compare runs.
+"""Mirror results/*.json into an MLflow tracking store, to browse and compare runs.
 
     uv run python -m clinical_insights.tracking          # sync results/ -> mlflow.db
     uv run mlflow ui --backend-store-uri sqlite:///mlflow.db
+
+With a tracking server running (see README, "MLflow"), point the sync at it:
+
+    $env:MLFLOW_TRACKING_URI = "http://127.0.0.1:5000"
+    uv run python -m clinical_insights.tracking
+
+Against a server (http/https URI) the experiment is created without an
+artifact location, so the server picks one and proxies artifact uploads;
+a remote client then never needs access to the server's disk.
 
 Design: the committed results JSON files are the source of truth; MLflow is a
 view rebuilt from them. Kaggle sessions are temporary and the tracking DB is
@@ -19,6 +28,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import mlflow
@@ -71,12 +81,19 @@ def _sources(results_dir: Path):
         yield path, _curve_run
 
 
-def sync(results_dir: Path, tracking_uri: str, artifact_dir: Path) -> dict[str, int]:
+def is_server(tracking_uri: str) -> bool:
+    return tracking_uri.startswith(("http://", "https://", "databricks"))
+
+
+def sync(results_dir: Path, tracking_uri: str, artifact_dir: Path | None) -> dict[str, int]:
+    """artifact_dir: local folder for artifacts with a file/sqlite store; None lets the
+    tracking server choose (required for a remote server)."""
     mlflow.set_tracking_uri(tracking_uri)
     client = mlflow.MlflowClient(tracking_uri)
     exp = client.get_experiment_by_name(EXPERIMENT)
+    location = None if artifact_dir is None else (artifact_dir / EXPERIMENT).resolve().as_uri()
     exp_id = exp.experiment_id if exp else client.create_experiment(
-        EXPERIMENT, artifact_location=(artifact_dir / EXPERIMENT).resolve().as_uri())
+        EXPERIMENT, artifact_location=location)
     existing = {r.data.tags.get("source_file"): r
                 for r in client.search_runs([exp_id], max_results=10_000)}
     counts = {"logged": 0, "skipped": 0}
@@ -110,7 +127,11 @@ def sync(results_dir: Path, tracking_uri: str, artifact_dir: Path) -> dict[str, 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--results", type=Path, default=REPO_ROOT / "results")
-    ap.add_argument("--uri", default=f"sqlite:///{(REPO_ROOT / 'mlflow.db').as_posix()}")
-    ap.add_argument("--artifacts", type=Path, default=REPO_ROOT / "mlartifacts")
+    ap.add_argument("--uri", default=os.environ.get(
+        "MLFLOW_TRACKING_URI", f"sqlite:///{(REPO_ROOT / 'mlflow.db').as_posix()}"),
+        help="tracking store; default $MLFLOW_TRACKING_URI, else the local mlflow.db")
+    ap.add_argument("--artifacts", type=Path, default=REPO_ROOT / "mlartifacts",
+                    help="artifact folder for a local store (ignored for a server)")
     args = ap.parse_args()
-    print(sync(args.results, args.uri, args.artifacts))
+    print(f"syncing {args.results} -> {args.uri}")
+    print(sync(args.results, args.uri, None if is_server(args.uri) else args.artifacts))
