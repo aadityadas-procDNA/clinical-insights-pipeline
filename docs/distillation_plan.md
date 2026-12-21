@@ -63,13 +63,29 @@ label probabilities, so different tokenizers are fine.
 |---|---|---|
 | 0 | Teacher outputs on train: in-sample and 5-fold out-of-fold; Step 0 diagnostics | 1 inference pass + 5 teacher trainings |
 | A | Out-of-fold vs in-sample signal, one student, fixed T and α | 2 × 3 seeds |
-| B | T ∈ {1, 2, 4} × α ∈ {0.5, 0.9}, one student, winning signal | 6 |
+| B | T ∈ {1, 2, 4} × α ∈ {0.5, 0.9}, one student, winning signal | 6 × 3 seeds + gold-only × 3 |
 | C | 3 students × {gold-only, distilled} × 3 seeds | 18 |
 | D | *Optional:* add teacher-labelled span-perturbed copies; boundary robustness | 3–6 |
 | E | int8 dynamic quantisation of the teacher and best student (CPU) | no training |
 
 Speed is measured on CPU with a fixed thread count, at batch 1 and 32, after warm-up, as the
 median of repeated runs: ms per entity, entities per second, size on disk, peak memory.
+
+## Decisions recorded as the experiments ran
+
+- **Step 0** (results/distill/teacher_signal.json): in-sample and out-of-fold outputs are
+  equally peaked (median other-label mass about 6.6e-5 to 7.4e-5); they differ in *which*
+  label on 274 training examples, mostly the hard ones (gold *uncertain* accuracy 0.963
+  in-sample vs 0.396 out-of-fold).
+- **A** (results/distill/A_pubmedbert6l): dev macro-F1 means over 3 seeds: gold-only 0.833,
+  in-sample 0.859, out-of-fold 0.834. In-sample beat gold-only in all 3 seeds (+0.025 to
+  +0.028; each seed's CI crosses 0), all of it in *uncertain* F1 (26 dev examples).
+  The winning signal for B is therefore **in-sample**. Several runs kept their last epoch,
+  so B uses 8 epochs.
+- **B rule, fixed before the runs:** PubMedBERT-6L, in-sample signal, 8 epochs, best dev
+  epoch, seeds 0-2; plus gold-only at 8 epochs so the effect of epochs is separated from
+  the effect of the teacher. The (T, alpha) with the highest mean dev macro-F1 over the 3
+  seeds is carried forward to C; all settings are reported with their seed spread.
 
 ## Evaluation discipline
 

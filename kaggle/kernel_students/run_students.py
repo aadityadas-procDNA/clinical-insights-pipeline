@@ -17,12 +17,15 @@ import subprocess
 import sys
 
 # What this job runs. Edit here; the kernel file is pushed as is.
-# Experiment A: does the teacher signal matter? PubMedBERT with every other layer kept,
-# gold-only vs in-sample vs out-of-fold teacher logits, T = 2, alpha = 0.5, 3 seeds.
-STUDENT_ARGS = ["--student", "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
-                "--keep-layers", "0,2,4,6,8,10", "--arms", "gold,insample,oof",
-                "--seeds", "0,1,2", "--temperature", "2", "--alpha", "0.5", "--epochs", "6",
-                "--tag", "A_pubmedbert6l"]
+# Experiment A (done, results/distill/A_pubmedbert6l) ran one call: arms gold,insample,oof,
+# T = 2, alpha = 0.5, 6 epochs, tag A_pubmedbert6l.
+# Experiment B: temperature x alpha for the in-sample signal, PubMedBERT-6L, 8 epochs,
+# 3 seeds each, plus gold-only at 8 epochs. One train-student call per setting.
+COMMON = ["--student", "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+          "--keep-layers", "0,2,4,6,8,10", "--seeds", "0,1,2", "--epochs", "8"]
+RUNS = [["--arms", "gold", "--tag", "B/gold"]] + [
+    ["--arms", "insample", "--temperature", str(t), "--alpha", str(a), "--tag", f"B/T{t}_a{a}"]
+    for t in (1, 2, 4) for a in (0.5, 0.9)]
 WANDB = {"project": "clinical-insights-pipeline", "entity": "intrinsicvar-thapar-university",
          "base_url": "https://api.forge.coreweave.com"}
 REQUIRE_WANDB = True  # fail in seconds, not after a full run, if the secret is not attached
@@ -54,6 +57,7 @@ else:
 
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--no-deps",
                        "--ignore-requires-python", wheel])
-subprocess.check_call([sys.executable, "-m", "clinical_insights.context.distill", "train-student",
-                       "--data", data_dir, "--out", "/kaggle/working", "--teacher-dir", data_dir,
-                       *STUDENT_ARGS, *wandb_args])
+for run in RUNS:
+    subprocess.check_call([sys.executable, "-m", "clinical_insights.context.distill",
+                           "train-student", "--data", data_dir, "--out", "/kaggle/working",
+                           "--teacher-dir", data_dir, *COMMON, *run, *wandb_args])

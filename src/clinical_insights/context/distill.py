@@ -596,7 +596,9 @@ def train_students(data: Path, out: Path, *, student: str, keep_layers: Sequence
             if wandb_project:
                 import wandb
                 live = wandb.init(project=wandb_project, entity=wandb_entity,
-                                  name=f"{tag}/{name}", group=f"distill-{tag}",
+                                  # "B/T2_a0.5" -> group distill-B: one W&B group per
+                                  # experiment, one run per (setting, arm, seed)
+                                  name=f"{tag}/{name}", group=f"distill-{tag.split('/')[0]}",
                                   job_type="distill", tags=["distill", tag, arm],
                                   config={**config, "params": n_params(model), "env": env,
                                           "git_commit": os.environ.get("GIT_COMMIT")},
