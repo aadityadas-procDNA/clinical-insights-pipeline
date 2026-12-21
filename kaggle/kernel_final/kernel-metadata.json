@@ -1,0 +1,16 @@
+{
+  "id": "aadityavardhan/clinical-insights-distill-final",
+  "title": "clinical-insights-distill-final",
+  "code_file": "run_final.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "machine_shape": "",
+  "dataset_sources": ["aadityavardhan/clinical-insights-context"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

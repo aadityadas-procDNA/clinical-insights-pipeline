@@ -306,6 +306,38 @@ def test_train_students_writes_results_and_resumes(tok, tmp_path):
     assert len(built) == 2
 
 
+def test_train_students_saves_a_loadable_model_without_the_pooler(tok, tmp_path):
+    import json
+
+    from clinical_insights.context.distill import train_students
+    from clinical_insights.context.train import load_split
+    data = _data_dir(tmp_path)
+
+    def make_model(vocab_size):
+        torch.manual_seed(0)
+        enc = BertModel(BertConfig(vocab_size=vocab_size, hidden_size=32, num_hidden_layers=2,
+                                   num_attention_heads=2, intermediate_size=64,
+                                   max_position_embeddings=64))  # with a pooler
+        return MarkerClassifier(enc)
+
+    (res,) = train_students(data, tmp_path / "out", student="tiny", keep_layers=None,
+                            arms=["gold"], seeds=[0], teacher_dir=tmp_path, temperature=2.0,
+                            alpha=0.5, epochs=2, tag="t", lr=5e-3, batch_size=8,
+                            max_length=32, make_model=make_model, make_tokenizer=lambda: tok,
+                            device=torch.device("cpu"), save_model=True)
+    folder = tmp_path / "out/distill/t/model/gold_seed0"
+    config = json.loads((folder / "config.json").read_text())
+    assert config["kept_epoch"] == res["kept_epoch"] and config["distillation"]["arm"] == "gold"
+    clf = ContextClassifier.load(folder, device="cpu")
+    assert clf.model.encoder.pooler is None
+    pooler = sum(p.numel() for p in make_model(len(tok)).encoder.pooler.parameters())
+    assert res["params"] == sum(p.numel() for p in clf.model.parameters()) + pooler
+    dev = load_split(data, "dev")
+    saved = [json.loads(line)["pred"] for line in
+             (tmp_path / "out/distill/t/predictions/gold_seed0.jsonl").read_text().splitlines()]
+    assert [r["label"] for r in clf.predict(dev)] == saved  # the kept epoch was saved
+
+
 def test_train_students_refuses_incomplete_teacher_logits(tok, tmp_path):
     from clinical_insights.context.distill import train_students
     data = _data_dir(tmp_path)

@@ -8,6 +8,7 @@ training loop shared by fold teachers and students, and teacher-signal checks.
     # students (Kaggle GPU): one per (arm, seed); arms gold / insample / oof
     python -m clinical_insights.context.distill train-student --data DIR --out DIR
         --teacher-dir DIR --student HUB_ID [--keep-layers 0,2,4,6,8,10] --tag NAME
+        [--save-model]   # also save the kept weights: OUT/distill/<tag>/model/<arm>_seed<s>/
 
 Distillation loss, for one batch (see docs/distillation_plan.md):
 
@@ -532,13 +533,15 @@ def train_students(data: Path, out: Path, *, student: str, keep_layers: Sequence
                    temperature: float, alpha: float, epochs: int, tag: str, lr: float = 3e-5,
                    batch_size: int = 16, max_length: int = 192, wandb_project: str | None = None,
                    wandb_entity: str | None = None, make_model=None, make_tokenizer=None,
-                   device=None) -> list[dict]:
+                   device=None, save_model: bool = False) -> list[dict]:
     """Train one student per (arm, seed); select the best dev epoch.
 
     Writes OUT/distill/<tag>/<arm>_seed<seed>.json (+ predictions/<arm>_seed<seed>.jsonl,
     dev predictions). Finished runs are skipped, so a rerun resumes. teacher_dir holds
     the flat teacher files (write_teacher_files). make_model(vocab_size) and
-    make_tokenizer() exist so tests can pass a tiny model.
+    make_tokenizer() exist so tests can pass a tiny model. save_model also writes the
+    kept weights to OUT/distill/<tag>/model/<arm>_seed<seed>/ in the model.py layout
+    (loadable with ContextClassifier), without the unused pooler.
     """
     import os
     import platform
@@ -609,7 +612,18 @@ def train_students(data: Path, out: Path, *, student: str, keep_layers: Sequence
                       teacher=teachers.get(arm), temperature=temperature, alpha=arm_alpha,
                       select="best_dev", live=live)
             preds = res.pop("dev_preds")
-            result = {**config, "params": n_params(model), "n_train": len(train), **res,
+            params = n_params(model)  # counted as in A-C, pooler included
+            if save_model:
+                from clinical_insights.context.model import save_classifier
+                # The pooler (a sentence-level layer) is never read by the classifier:
+                # dropping it saves 0.6M parameters; ContextClassifier.load handles both.
+                if getattr(model.encoder, "pooler", None) is not None:
+                    model.encoder.pooler = None
+                save_classifier(model, tokenizer, rdir / "model" / name, base_model=student,
+                                max_length=max_length,
+                                extra={"distillation": config, "dev_macro_f1":
+                                       res["dev"]["macro_f1"], "kept_epoch": res["kept_epoch"]})
+            result = {**config, "params": params, "n_train": len(train), **res,
                       "seconds": round(time.time() - t0, 1), "env": env}
             if live is not None:
                 from clinical_insights.tracking_wandb import wandb_summary
@@ -661,6 +675,8 @@ def main(argv=None) -> None:
     st.add_argument("--tag", required=True, help="results go to OUT/distill/<tag>/")
     st.add_argument("--wandb-project")
     st.add_argument("--wandb-entity")
+    st.add_argument("--save-model", action="store_true",
+                    help="also save the kept weights (model/<arm>_seed<s>/)")
     args = ap.parse_args(argv)
     if args.cmd == "teacher-signal":
         teacher_signal(args.data, args.out, k=args.folds, limit=args.limit)
@@ -670,7 +686,8 @@ def main(argv=None) -> None:
                        arms=args.arms.split(","), seeds=[int(s) for s in args.seeds.split(",")],
                        teacher_dir=args.teacher_dir, temperature=args.temperature,
                        alpha=args.alpha, epochs=args.epochs, lr=args.lr, tag=args.tag,
-                       wandb_project=args.wandb_project, wandb_entity=args.wandb_entity)
+                       wandb_project=args.wandb_project, wandb_entity=args.wandb_entity,
+                       save_model=args.save_model)
     else:
         r = report_signal(args.teacher_dir, args.data, args.out)
         for name in ("train_insample", "train_out_of_fold", "dev_published_teacher"):

@@ -137,6 +137,19 @@ median of repeated runs: ms per entity, entities per second, size on disk, peak 
   tuned on PubMedBERT-6L, not on these students. GPU training time fell only about 2x for
   4-19x less layer compute: training at batch 16 is dominated by overhead, so it says
   nothing about inference speed, which E measures on CPU.
+- **E rule, fixed before the run** (kaggle/kernel_final, `context/bench.py`):
+  1. The final student is retrained once with its weights saved: PubMedBERT-6L, in-sample,
+     T = 2, alpha = 0.9, 8 epochs, best dev epoch, **seed 0** (chosen now, not after
+     seeing results). GPU training is not bit-for-bit repeatable, so its dev score is
+     reported next to B's seed 0 (0.884).
+  2. int8 dynamic quantisation of that student and of the published teacher, scored on
+     dev on CPU: macro-F1, label agreement with fp32, size.
+  3. CPU speed of the teacher and all three students, fp32 and int8: random weights
+     (speed depends on the architecture only), each model with its own tokenizer, 256 dev
+     examples spread evenly, a fixed thread count, one warm-up pass, median of 5 passes,
+     batch 1 and 32; one process per measurement for peak memory.
+  4. The final test then scores the fp32 student (primary non-inferiority claim against
+     the teacher) and its int8 version (secondary), whatever the int8 dev result is.
 
 ## Evaluation discipline
 
