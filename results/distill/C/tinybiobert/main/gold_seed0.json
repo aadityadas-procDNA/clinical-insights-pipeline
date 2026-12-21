@@ -1,0 +1,95 @@
+{
+ "student": "nlpie/tiny-biobert",
+ "keep_layers": [],
+ "arm": "gold",
+ "seed": 0,
+ "temperature": 2.0,
+ "alpha": 0.0,
+ "epochs": 8,
+ "lr": 0.0001,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/tinybiobert/main",
+ "params": 13875699,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.3127235320108062,
+   "dev_macro_f1": 0.7469852360132451
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.1254253604442901,
+   "dev_macro_f1": 0.7353092452102353
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.0758937927853324,
+   "dev_macro_f1": 0.7877960427059058
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.040670512668355495,
+   "dev_macro_f1": 0.7946069016293734
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.024311761779796014,
+   "dev_macro_f1": 0.7857927426079372
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.01242911945814803,
+   "dev_macro_f1": 0.7754979117048083
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.0047173470072761365,
+   "dev_macro_f1": 0.8112416140730577
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.003536466674411198,
+   "dev_macro_f1": 0.798856296494276
+  }
+ ],
+ "kept_epoch": 7,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9702517162471396,
+  "macro_f1": 0.8112416140730577,
+  "per_label": {
+   "present": {
+    "precision": 0.9844236760124611,
+    "recall": 0.9844236760124611,
+    "f1": 0.9844236760124611,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8360655737704918,
+    "recall": 0.8717948717948718,
+    "f1": 0.8535564853556485,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.6666666666666666,
+    "recall": 0.5384615384615384,
+    "f1": 0.5957446808510638,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 121.7,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "f4xt9r9p",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/f4xt9r9p"
+ }
+}

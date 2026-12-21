@@ -1,0 +1,95 @@
+{
+ "student": "nlpie/tiny-biobert",
+ "keep_layers": [],
+ "arm": "gold",
+ "seed": 2,
+ "temperature": 2.0,
+ "alpha": 0.0,
+ "epochs": 8,
+ "lr": 0.0001,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/tinybiobert/main",
+ "params": 13875699,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.3091116842732575,
+   "dev_macro_f1": 0.7383615120581678
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.12847308849524103,
+   "dev_macro_f1": 0.7893695153668108
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.08019797554767603,
+   "dev_macro_f1": 0.7050904627077784
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.048595405657017386,
+   "dev_macro_f1": 0.8262435014843633
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.021716591764748865,
+   "dev_macro_f1": 0.7945316015650494
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.013991278512103612,
+   "dev_macro_f1": 0.7949166998470211
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.0065849188533368365,
+   "dev_macro_f1": 0.7842417949135915
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.005484862980636467,
+   "dev_macro_f1": 0.7911510098270678
+  }
+ ],
+ "kept_epoch": 4,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9719679633867276,
+  "macro_f1": 0.8262435014843633,
+  "per_label": {
+   "present": {
+    "precision": 0.9862757330006239,
+    "recall": 0.9850467289719627,
+    "f1": 0.9856608478802993,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8306451612903226,
+    "recall": 0.8803418803418803,
+    "f1": 0.8547717842323652,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.7142857142857143,
+    "recall": 0.5769230769230769,
+    "f1": 0.6382978723404256,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 121.4,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "hkapm8ac",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/hkapm8ac"
+ }
+}

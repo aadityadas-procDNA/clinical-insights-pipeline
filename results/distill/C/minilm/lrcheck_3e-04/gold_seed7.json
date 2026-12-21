@@ -1,0 +1,95 @@
+{
+ "student": "nreimers/MiniLM-L6-H384-uncased",
+ "keep_layers": [],
+ "arm": "gold",
+ "seed": 7,
+ "temperature": 2.0,
+ "alpha": 0.0,
+ "epochs": 8,
+ "lr": 0.0003,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/minilm/lrcheck_3e-04",
+ "params": 22715139,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.28998835632161196,
+   "dev_macro_f1": 0.5160024615125679
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.28108248886611736,
+   "dev_macro_f1": 0.5052407319516954
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.27192203596488235,
+   "dev_macro_f1": 0.33606965174129355
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.2625858279592108,
+   "dev_macro_f1": 0.5226961316276979
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.23896710914027047,
+   "dev_macro_f1": 0.5502809921703644
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.21454965733203288,
+   "dev_macro_f1": 0.5736460811343389
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.17897614251761246,
+   "dev_macro_f1": 0.6003022972111295
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.14345081377948107,
+   "dev_macro_f1": 0.669189225950852
+  }
+ ],
+ "kept_epoch": 8,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9525171624713958,
+  "macro_f1": 0.669189225950852,
+  "per_label": {
+   "present": {
+    "precision": 0.96875,
+    "recall": 0.9850467289719627,
+    "f1": 0.9768303985171455,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.7938144329896907,
+    "recall": 0.6581196581196581,
+    "f1": 0.719626168224299,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.3684210526315789,
+    "recall": 0.2692307692307692,
+    "f1": 0.3111111111111111,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 142.7,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "uwi3hpld",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/uwi3hpld"
+ }
+}

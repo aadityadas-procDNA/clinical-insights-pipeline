@@ -1,0 +1,95 @@
+{
+ "student": "nlpie/tiny-biobert",
+ "keep_layers": [],
+ "arm": "insample",
+ "seed": 1,
+ "temperature": 2.0,
+ "alpha": 0.9,
+ "epochs": 8,
+ "lr": 0.0001,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/tinybiobert/main",
+ "params": 13875699,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 1.0635528192044412,
+   "dev_macro_f1": 0.7016913754308013
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.39620833076932976,
+   "dev_macro_f1": 0.7418151652516783
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.23607021689851312,
+   "dev_macro_f1": 0.7743267911672082
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.1394348963977391,
+   "dev_macro_f1": 0.760958918629083
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.08354561798033777,
+   "dev_macro_f1": 0.7861872298454572
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.05799590226652207,
+   "dev_macro_f1": 0.7597043879990667
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.03855090158861241,
+   "dev_macro_f1": 0.7826630183480972
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.024317757967473503,
+   "dev_macro_f1": 0.7798757351480429
+  }
+ ],
+ "kept_epoch": 5,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9628146453089245,
+  "macro_f1": 0.7861872298454572,
+  "per_label": {
+   "present": {
+    "precision": 0.9873737373737373,
+    "recall": 0.9744548286604361,
+    "f1": 0.9808717466290373,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.7647058823529411,
+    "recall": 0.8888888888888888,
+    "f1": 0.8221343873517786,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.5357142857142857,
+    "recall": 0.5769230769230769,
+    "f1": 0.5555555555555555,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 123.0,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "ko3qk7dy",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/ko3qk7dy"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "student": "nreimers/MiniLM-L6-H384-uncased",
+ "keep_layers": [],
+ "arm": "gold",
+ "seed": 0,
+ "temperature": 2.0,
+ "alpha": 0.0,
+ "epochs": 8,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/minilm/main",
+ "params": 22715139,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.3032020623241292,
+   "dev_macro_f1": 0.6307821095723688
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.1471812078180944,
+   "dev_macro_f1": 0.6806585520298318
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.09189569804290944,
+   "dev_macro_f1": 0.7613927411120395
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.06199082558621345,
+   "dev_macro_f1": 0.7884384176176628
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.03794751954173922,
+   "dev_macro_f1": 0.7800433821377307
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.02260972168716035,
+   "dev_macro_f1": 0.7964740602671637
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.017610427396497232,
+   "dev_macro_f1": 0.7663924228921525
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.009994004689639084,
+   "dev_macro_f1": 0.7964525305066688
+  }
+ ],
+ "kept_epoch": 6,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9719679633867276,
+  "macro_f1": 0.7964740602671637,
+  "per_label": {
+   "present": {
+    "precision": 0.9826517967781908,
+    "recall": 0.9881619937694704,
+    "f1": 0.985399192295744,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8782608695652174,
+    "recall": 0.8632478632478633,
+    "f1": 0.8706896551724138,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.631578947368421,
+    "recall": 0.46153846153846156,
+    "f1": 0.5333333333333333,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 143.2,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "6zu851if",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/6zu851if"
+ }
+}

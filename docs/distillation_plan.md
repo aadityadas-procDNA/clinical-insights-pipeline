@@ -119,6 +119,24 @@ median of repeated runs: ms per entity, entities per second, size on disk, peak 
   3. Carried to E (quantisation, speed) and the final test: PubMedBERT-6L distilled, plus
      the smallest student whose better arm has mean dev macro-F1 >= 0.831 (the published
      teacher's dev 0.861 minus the 0.03 margin), in that better arm.
+- **C** (results/distill/C, summary in results/distill/C_summary.json; built from `6134e46`;
+  T4 GPU). Learning rates chosen: MiniLM 3e-5 (gold-only means 0.787 / 0.784 / 0.605 at
+  3e-5 / 1e-4 / 3e-4; 3e-4 collapsed, uncertain F1 0 in one seed), tiny-biobert 1e-4
+  (0.795 / 0.803 / 0.762). Dev macro-F1, seeds 0-2:
+
+  | Student | Params | s / run | Gold-only | Distilled | Uncertain F1 (gold / dist.) | Distilled − gold, per seed |
+  |---|---|---|---|---|---|---|
+  | PubMedBERT-6L (from B) | 66,958,851 | 283 | 0.852 (0.826-0.875) | 0.870 (0.857-0.885) | 0.690 / 0.725 | +0.010, +0.004, +0.041 |
+  | MiniLM-L6-H384 | 22,715,139 | 143 | 0.785 (0.768-0.797) | 0.799 (0.790-0.810) | 0.517 / 0.555 | +0.013, +0.005, +0.022 |
+  | tiny-biobert | 13,875,699 | 122 | 0.802 (0.769-0.826) | 0.793 (0.777-0.816) | 0.578 / 0.556 | +0.005, +0.017, −0.049 |
+
+  No small student reaches 0.831, so by the rule **only PubMedBERT-6L distilled** goes to E
+  and the final test. The drop from 67M to 23M or 14M parameters is about 0.07 macro-F1,
+  almost all in *uncertain* and *absent*. Distillation nudged MiniLM up in every seed (no CI
+  excludes 0) and was mixed for tiny-biobert (one seed significantly worse); T and alpha were
+  tuned on PubMedBERT-6L, not on these students. GPU training time fell only about 2x for
+  4-19x less layer compute: training at batch 16 is dominated by overhead, so it says
+  nothing about inference speed, which E measures on CPU.
 
 ## Evaluation discipline
 

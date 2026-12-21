@@ -1,0 +1,95 @@
+{
+ "student": "nreimers/MiniLM-L6-H384-uncased",
+ "keep_layers": [],
+ "arm": "gold",
+ "seed": 7,
+ "temperature": 2.0,
+ "alpha": 0.0,
+ "epochs": 8,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/minilm/lrcheck_3e-05",
+ "params": 22715139,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.31907661910571167,
+   "dev_macro_f1": 0.7004643123830618
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.15107216795416648,
+   "dev_macro_f1": 0.7561320344400951
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.09430588372996626,
+   "dev_macro_f1": 0.7466051332830378
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.06029492362326351,
+   "dev_macro_f1": 0.7648021402221454
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.03579688533186381,
+   "dev_macro_f1": 0.7693083774592587
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.025601118457110404,
+   "dev_macro_f1": 0.7855400898774643
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.016269560199551697,
+   "dev_macro_f1": 0.7733609820101187
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.014222074888995706,
+   "dev_macro_f1": 0.7795004925846047
+  }
+ ],
+ "kept_epoch": 6,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9691075514874142,
+  "macro_f1": 0.7855400898774643,
+  "per_label": {
+   "present": {
+    "precision": 0.9826302729528535,
+    "recall": 0.9869158878504672,
+    "f1": 0.9847684177805409,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8888888888888888,
+    "recall": 0.8205128205128205,
+    "f1": 0.8533333333333333,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.5,
+    "recall": 0.5384615384615384,
+    "f1": 0.5185185185185186,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 142.6,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "2kwh8o7l",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/2kwh8o7l"
+ }
+}

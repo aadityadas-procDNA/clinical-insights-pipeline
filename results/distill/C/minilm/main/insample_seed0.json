@@ -1,0 +1,95 @@
+{
+ "student": "nreimers/MiniLM-L6-H384-uncased",
+ "keep_layers": [],
+ "arm": "insample",
+ "seed": 0,
+ "temperature": 2.0,
+ "alpha": 0.9,
+ "epochs": 8,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/minilm/main",
+ "params": 22715139,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 1.0592078840693409,
+   "dev_macro_f1": 0.5814658385093168
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.46281348865443755,
+   "dev_macro_f1": 0.7642642867859731
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.2841796801363387,
+   "dev_macro_f1": 0.7493564344062951
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.19271802231994076,
+   "dev_macro_f1": 0.7825010079663458
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.13207549194067392,
+   "dev_macro_f1": 0.7913322867086651
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.08827754255943114,
+   "dev_macro_f1": 0.8095317899239468
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.07145574312732031,
+   "dev_macro_f1": 0.7768546639951958
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.054638203689780805,
+   "dev_macro_f1": 0.7834754803623869
+  }
+ ],
+ "kept_epoch": 6,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9719679633867276,
+  "macro_f1": 0.8095317899239468,
+  "per_label": {
+   "present": {
+    "precision": 0.9844527363184079,
+    "recall": 0.9862928348909658,
+    "f1": 0.9853719265483971,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8717948717948718,
+    "recall": 0.8717948717948718,
+    "f1": 0.8717948717948718,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.6086956521739131,
+    "recall": 0.5384615384615384,
+    "f1": 0.5714285714285715,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 144.7,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "yyp4rvtl",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/yyp4rvtl"
+ }
+}

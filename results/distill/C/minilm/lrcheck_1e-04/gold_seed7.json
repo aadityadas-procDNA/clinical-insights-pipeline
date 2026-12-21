@@ -1,0 +1,95 @@
+{
+ "student": "nreimers/MiniLM-L6-H384-uncased",
+ "keep_layers": [],
+ "arm": "gold",
+ "seed": 7,
+ "temperature": 2.0,
+ "alpha": 0.0,
+ "epochs": 8,
+ "lr": 0.0001,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/minilm/lrcheck_1e-04",
+ "params": 22715139,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.27497321220185567,
+   "dev_macro_f1": 0.6957055918146137
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.15586296748185824,
+   "dev_macro_f1": 0.768496200640648
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.09105196067561777,
+   "dev_macro_f1": 0.7545171896833867
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.04963773647583983,
+   "dev_macro_f1": 0.7586995580862292
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.025040397007026857,
+   "dev_macro_f1": 0.7966273471128188
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.014085560764591587,
+   "dev_macro_f1": 0.791856452726018
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.00533808904166894,
+   "dev_macro_f1": 0.7883770256350737
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.0018762494592769298,
+   "dev_macro_f1": 0.7923202022417027
+  }
+ ],
+ "kept_epoch": 5,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9731121281464531,
+  "macro_f1": 0.7966273471128188,
+  "per_label": {
+   "present": {
+    "precision": 0.9826839826839827,
+    "recall": 0.990031152647975,
+    "f1": 0.9863438857852267,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8706896551724138,
+    "recall": 0.8632478632478633,
+    "f1": 0.8669527896995709,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.7333333333333333,
+    "recall": 0.4230769230769231,
+    "f1": 0.5365853658536585,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 142.8,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "rn3nt075",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/rn3nt075"
+ }
+}

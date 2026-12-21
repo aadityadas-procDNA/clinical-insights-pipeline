@@ -1,0 +1,95 @@
+{
+ "student": "nlpie/tiny-biobert",
+ "keep_layers": [],
+ "arm": "gold",
+ "seed": 1,
+ "temperature": 2.0,
+ "alpha": 0.0,
+ "epochs": 8,
+ "lr": 0.0001,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/tinybiobert/main",
+ "params": 13875699,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.30473471046786876,
+   "dev_macro_f1": 0.7088470043560012
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.133621882158692,
+   "dev_macro_f1": 0.7601490791468234
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.07792641306544536,
+   "dev_macro_f1": 0.7488682192048252
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.04555730077331274,
+   "dev_macro_f1": 0.7344433111414669
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.023684069138384965,
+   "dev_macro_f1": 0.768973399833749
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.012017053534084677,
+   "dev_macro_f1": 0.7483578574598306
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.006229456164021669,
+   "dev_macro_f1": 0.7511518628256368
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.003814110579630675,
+   "dev_macro_f1": 0.7598051806582299
+  }
+ ],
+ "kept_epoch": 5,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9645308924485125,
+  "macro_f1": 0.768973399833749,
+  "per_label": {
+   "present": {
+    "precision": 0.982532751091703,
+    "recall": 0.9813084112149533,
+    "f1": 0.9819201995012469,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8048780487804879,
+    "recall": 0.8461538461538461,
+    "f1": 0.8250000000000001,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.5454545454545454,
+    "recall": 0.46153846153846156,
+    "f1": 0.4999999999999999,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 121.4,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "46rsuspo",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/46rsuspo"
+ }
+}

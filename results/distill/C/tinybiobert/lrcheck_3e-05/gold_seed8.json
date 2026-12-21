@@ -1,0 +1,95 @@
+{
+ "student": "nlpie/tiny-biobert",
+ "keep_layers": [],
+ "arm": "gold",
+ "seed": 8,
+ "temperature": 2.0,
+ "alpha": 0.0,
+ "epochs": 8,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/tinybiobert/lrcheck_3e-05",
+ "params": 13875699,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.4423373396475101,
+   "dev_macro_f1": 0.5941588598590076
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.1526416517746005,
+   "dev_macro_f1": 0.7402857627618356
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.11393851006590473,
+   "dev_macro_f1": 0.74875744580071
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.07860475885896642,
+   "dev_macro_f1": 0.7782766609626798
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.06700618779766976,
+   "dev_macro_f1": 0.7898420164139862
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.05093347852903154,
+   "dev_macro_f1": 0.789037720504636
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.03982339878424334,
+   "dev_macro_f1": 0.8110511536285337
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.033125419956223034,
+   "dev_macro_f1": 0.7887096064378222
+  }
+ ],
+ "kept_epoch": 7,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9696796338672768,
+  "macro_f1": 0.8110511536285337,
+  "per_label": {
+   "present": {
+    "precision": 0.9850280723643169,
+    "recall": 0.9838006230529595,
+    "f1": 0.9844139650872817,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8347107438016529,
+    "recall": 0.8632478632478633,
+    "f1": 0.8487394957983193,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.625,
+    "recall": 0.5769230769230769,
+    "f1": 0.6,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 120.8,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "6lg1d8kj",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/6lg1d8kj"
+ }
+}

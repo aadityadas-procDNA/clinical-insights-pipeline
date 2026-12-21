@@ -1,0 +1,95 @@
+{
+ "student": "nreimers/MiniLM-L6-H384-uncased",
+ "keep_layers": [],
+ "arm": "insample",
+ "seed": 1,
+ "temperature": 2.0,
+ "alpha": 0.9,
+ "epochs": 8,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/minilm/main",
+ "params": 22715139,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 1.1266989888794914,
+   "dev_macro_f1": 0.5798796950355247
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.5324192994044662,
+   "dev_macro_f1": 0.7544214149682466
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.347430610987921,
+   "dev_macro_f1": 0.7751449267461173
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.2181163055764869,
+   "dev_macro_f1": 0.7967844630673512
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.1395577363869434,
+   "dev_macro_f1": 0.7699745364643538
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.09498305939769242,
+   "dev_macro_f1": 0.7639482206948475
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.08355423527082999,
+   "dev_macro_f1": 0.7924548245906075
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.05580227277650313,
+   "dev_macro_f1": 0.7898885402280574
+  }
+ ],
+ "kept_epoch": 4,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9662471395881007,
+  "macro_f1": 0.7967844630673512,
+  "per_label": {
+   "present": {
+    "precision": 0.989281210592686,
+    "recall": 0.9775700934579439,
+    "f1": 0.9833907865872767,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.7720588235294118,
+    "recall": 0.8974358974358975,
+    "f1": 0.8300395256916997,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.5769230769230769,
+    "recall": 0.5769230769230769,
+    "f1": 0.5769230769230769,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 144.6,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "6sacrh3v",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/6sacrh3v"
+ }
+}

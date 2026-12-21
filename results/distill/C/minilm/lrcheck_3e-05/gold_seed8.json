@@ -1,0 +1,95 @@
+{
+ "student": "nreimers/MiniLM-L6-H384-uncased",
+ "keep_layers": [],
+ "arm": "gold",
+ "seed": 8,
+ "temperature": 2.0,
+ "alpha": 0.0,
+ "epochs": 8,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "C/minilm/lrcheck_3e-05",
+ "params": 22715139,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.37137666643176176,
+   "dev_macro_f1": 0.593881272215298
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.14951466902200955,
+   "dev_macro_f1": 0.7774236412676032
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.09799828293758918,
+   "dev_macro_f1": 0.7326787617724508
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.06641471696072536,
+   "dev_macro_f1": 0.7459124483126583
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.03916400290584897,
+   "dev_macro_f1": 0.7567733315811376
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.028805780075816162,
+   "dev_macro_f1": 0.7742445010568678
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.01769776942106256,
+   "dev_macro_f1": 0.7864943908959678
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.011970684877422023,
+   "dev_macro_f1": 0.7877891990013742
+  }
+ ],
+ "kept_epoch": 8,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9691075514874142,
+  "macro_f1": 0.7877891990013742,
+  "per_label": {
+   "present": {
+    "precision": 0.9868667917448405,
+    "recall": 0.983177570093458,
+    "f1": 0.9850187265917602,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8174603174603174,
+    "recall": 0.8803418803418803,
+    "f1": 0.8477366255144033,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.5652173913043478,
+    "recall": 0.5,
+    "f1": 0.5306122448979592,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 142.5,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "gngb4v58",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/gngb4v58"
+ }
+}
