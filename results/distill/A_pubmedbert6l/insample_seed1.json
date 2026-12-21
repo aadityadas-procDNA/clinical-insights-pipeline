@@ -1,0 +1,92 @@
+{
+ "student": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+ "keep_layers": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  10
+ ],
+ "arm": "insample",
+ "seed": 1,
+ "temperature": 2.0,
+ "alpha": 0.5,
+ "epochs": 6,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "A_pubmedbert6l",
+ "params": 66958851,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.6367413964875713,
+   "dev_macro_f1": 0.7923555387067108
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.21797033080747466,
+   "dev_macro_f1": 0.7994065705609379
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.09294827038263843,
+   "dev_macro_f1": 0.8526812266000899
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.043616080008778715,
+   "dev_macro_f1": 0.7845563567332791
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.025561960214827394,
+   "dev_macro_f1": 0.8512285951101068
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.012891307218907449,
+   "dev_macro_f1": 0.8580488528683409
+  }
+ ],
+ "kept_epoch": 6,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.977116704805492,
+  "macro_f1": 0.8580488528683409,
+  "per_label": {
+   "present": {
+    "precision": 0.9906191369606003,
+    "recall": 0.9869158878504672,
+    "f1": 0.9887640449438202,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.84251968503937,
+    "recall": 0.9145299145299145,
+    "f1": 0.8770491803278688,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.7727272727272727,
+    "recall": 0.6538461538461539,
+    "f1": 0.7083333333333333,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 213.6,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "10bbx01n",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/10bbx01n"
+ }
+}
