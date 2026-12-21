@@ -187,6 +187,58 @@ median of repeated runs: ms per entity, entities per second, size on disk, peak 
        model and its copy while quantising, so its peak is higher than fp32's.
   4. Unchanged by these results: the final test scores the fp32 student (primary) and int8
      (secondary).
+- **Final test plan, fixed before any test prediction exists** (committed before the kernel
+  `kaggle/kernel_final_test` is pushed; scorer `context/distill_final.py`):
+  - *Models.* The teacher (Hub, revision 2b1879d) and the final student from E
+    (`distill/E/pubmedbert6l_final/model/insample_seed0`, read from E's Kaggle output),
+    each in fp32 and int8 (`bench.quantize_int8`). Nothing is retrained, re-selected or
+    re-quantised after this point.
+  - *Where.* One Kaggle run on CPU (4 threads), the teacher and the student in the same
+    environment, so the comparison is paired on equal terms. int8 runs only on CPU anyway.
+  - *Integrity check, before test is read.* All four models first predict dev and are
+    compared with E's dev predictions. If fp32 changes more than 2 of 1,748 dev labels,
+    the run stops and no test prediction is made. int8 drift is recorded but does not
+    stop the run, since different CPUs may run int8 kernels slightly differently.
+  - *Data.* MACCROBAT test, in scope (1,786 examples, 30 documents). NegEx: the phase 4
+    file and parser, checked by SHA-256, downloaded inside the job. Only ids, labels and
+    logits leave it.
+  - *Metric and interval.* MACCROBAT: 3-label macro-F1. NegEx: binary macro-F1 (present /
+    absent, a predicted uncertain counts as present), as in phase 4. Paired bootstrap, 2,000
+    resamples, seed 0, 95% percentile interval; resampling by document on MACCROBAT and
+    by sentence on NegEx.
+  - *Comparisons, all as (model - teacher fp32), margin 0.03:*
+    - **H1 (primary, the one claim):** student fp32 on MACCROBAT test.
+    - H2: student int8 on MACCROBAT test.
+    - H3: student fp32 on NegEx.
+    - H4: student int8 on NegEx.
+
+    H2-H4 are secondary. They are reported with their intervals and no multiplicity
+    correction, and support or qualify H1 rather than stand as claims of their own.
+  - *Verdict rule* (`distill_final.verdict`), from the interval (lo, hi):
+    - lo > 0: non-inferior and better.
+    - lo > -0.03 and hi < 0: non-inferior, but worse.
+    - lo > -0.03: non-inferior.
+    - hi < -0.03: inferior.
+    - Otherwise: inconclusive.
+
+    Calling a result "better" after it passes non-inferiority is a fixed sequence and
+    needs no correction.
+  - *Expectation, from dev* (the same student and teacher, so optimistic): the student
+    agrees with the teacher on 1,731 of 1,748 labels, yet the paired interval is about
+    0.09 wide (student fp32 +0.024 [-0.019, +0.073]; int8 -0.002 [-0.046, +0.051]). Almost
+    all of the width comes from the 26 uncertain examples. Test has 29, so H1 passes only
+    if the student roughly matches the teacher; inconclusive is a real outcome. The
+    margin stays at 0.03: it was set before any of these numbers were seen.
+  - *Also reported, descriptive only:*
+    - per-label F1;
+    - teacher int8;
+    - label agreement with the teacher;
+    - the fresh CPU teacher against its published test (0.826) and NegEx (0.972) predictions.
+    The comparisons use the fresh teacher, since it shares the student's environment.
+  - *Caveats fixed now:* one student seed (dev seeds of this setting ranged 0.857-0.885),
+    chosen on dev; test was already used once, for the teacher in phase 3, and is not used
+    to choose anything here. Whatever the result, it is reported as it comes: no other
+    seed, student, margin or metric afterwards.
 
 ## Evaluation discipline
 
