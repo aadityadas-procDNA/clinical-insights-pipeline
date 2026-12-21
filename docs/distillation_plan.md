@@ -64,7 +64,7 @@ label probabilities, so different tokenizers are fine.
 | 0 | Teacher outputs on train: in-sample and 5-fold out-of-fold; Step 0 diagnostics | 1 inference pass + 5 teacher trainings |
 | A | Out-of-fold vs in-sample signal, one student, fixed T and α | 2 × 3 seeds |
 | B | T ∈ {1, 2, 4} × α ∈ {0.5, 0.9}, one student, winning signal | 6 × 3 seeds + gold-only × 3 |
-| C | 3 students × {gold-only, distilled} × 3 seeds | 18 |
+| C | 3 students × {gold-only, distilled} × 3 seeds (PubMedBERT-6L reused from B) + lr check | 12 + 12 |
 | D | *Optional:* add teacher-labelled span-perturbed copies; boundary robustness | 3–6 |
 | E | int8 dynamic quantisation of the teacher and best student (CPU) | no training |
 
@@ -105,6 +105,20 @@ median of repeated runs: ms per entity, entities per second, size on disk, peak 
   the same dev set, so it is optimistic; only one seed's 95% CI excludes 0. The steadiest
   effect is a narrower seed range (lowest seed 0.857 vs 0.826), not a higher best seed.
   Gold-only in C therefore also trains for 8 epochs.
+- **C rule, fixed before the runs:** students MiniLM-L6 (`nreimers/MiniLM-L6-H384-uncased`;
+  6 layers, hidden 384, uncased) and tiny-biobert (`nlpie/tiny-biobert`; config: 4 layers,
+  hidden 312, cased vocabulary of 28,996; its README's "768" contradicts its config).
+  PubMedBERT-6L is not rerun: B's gold-only and T2_a0.9 runs are its two arms.
+  1. Learning rate per small student (3e-5 was tuned for BERT-base): lr in {3e-5, 1e-4,
+     3e-4}, gold-only, 8 epochs, seeds 7 and 8; the highest mean dev macro-F1 wins (ties:
+     the smaller lr). Gold-only so the choice cannot favour distillation; seeds 7-8 so the
+     main runs are not the runs the lr was picked on.
+  2. Main runs at that lr: gold-only vs distilled (in-sample, T = 2, alpha = 0.9),
+     8 epochs, best dev epoch, seeds 0-2. Reported per student: params, mean and range,
+     per-label F1, paired difference per seed.
+  3. Carried to E (quantisation, speed) and the final test: PubMedBERT-6L distilled, plus
+     the smallest student whose better arm has mean dev macro-F1 >= 0.831 (the published
+     teacher's dev 0.861 minus the 0.03 margin), in that better arm.
 
 ## Evaluation discipline
 
