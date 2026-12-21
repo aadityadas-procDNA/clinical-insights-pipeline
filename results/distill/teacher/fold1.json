@@ -1,0 +1,66 @@
+{
+ "fold": 1,
+ "n_fit": 7249,
+ "n_held_out": 1730,
+ "epochs": 4,
+ "base_model": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+ "seed": 0,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.2520762903395721,
+   "dev_macro_f1": 0.8026514267312873
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.07798429443360255,
+   "dev_macro_f1": 0.8298763345909307
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.033972183839572616,
+   "dev_macro_f1": 0.8382247960563417
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.010025242484017415,
+   "dev_macro_f1": 0.8167761616177209
+  }
+ ],
+ "kept_epoch": 4,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.971395881006865,
+  "macro_f1": 0.8167761616177209,
+  "per_label": {
+   "present": {
+    "precision": 0.9887076537013801,
+    "recall": 0.9819314641744549,
+    "f1": 0.9853079087214754,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8412698412698413,
+    "recall": 0.905982905982906,
+    "f1": 0.8724279835390947,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.5714285714285714,
+    "recall": 0.6153846153846154,
+    "f1": 0.5925925925925927,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 224.8,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ }
+}
