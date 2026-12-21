@@ -5,6 +5,9 @@ training loop shared by fold teachers and students, and teacher-signal checks.
     python -m clinical_insights.context.distill teacher-signal --data DIR --out DIR
     # locally: diagnostics of those logits -> results/distill/teacher_signal.json
     python -m clinical_insights.context.distill report-signal --teacher-dir DIR
+    # students (Kaggle GPU): one per (arm, seed); arms gold / insample / oof
+    python -m clinical_insights.context.distill train-student --data DIR --out DIR
+        --teacher-dir DIR --student HUB_ID [--keep-layers 0,2,4,6,8,10] --tag NAME
 
 Distillation loss, for one batch (see docs/distillation_plan.md):
 
@@ -488,6 +491,144 @@ def report_signal(teacher_dir: Path, data: Path, out_file: Path) -> dict:
     return result
 
 
+# ---------------------------------------------------------------- student runs
+
+ARMS = ("gold", "insample", "oof")  # gold = fine-tuning on gold labels only (alpha 0)
+TEACHER_FILES = {"insample": "teacher_insample_train.jsonl", "oof": "teacher_oof_train.jsonl"}
+
+
+def merged_teacher(teacher_dir: Path, signal: str) -> dict[str, list[float]]:
+    """Train-split teacher logits from the step-0 folder: 'insample' or 'oof'."""
+    if signal == "insample":
+        return _read_logits(teacher_dir / "insample_train.jsonl")
+    if signal == "oof":
+        k = json.loads((teacher_dir / "folds.json").read_text())["k"]
+        out: dict[str, list[float]] = {}
+        for f in range(k):
+            part = _read_logits(teacher_dir / f"fold{f}_oof.jsonl")
+            if set(part) & set(out):
+                raise ValueError(f"fold {f} repeats examples of an earlier fold")
+            out |= part
+        return out
+    raise ValueError(f"unknown teacher signal {signal!r}")
+
+
+def write_teacher_files(teacher_dir: Path, out_dir: Path) -> list[Path]:
+    """One flat file per signal (Kaggle datasets are flat): id + logits per line."""
+    paths = []
+    for signal, name in TEACHER_FILES.items():
+        logits = merged_teacher(teacher_dir, signal)
+        _write_jsonl(out_dir / name, ({"id": i, "logits": v} for i, v in sorted(logits.items())))
+        paths.append(out_dir / name)
+    return paths
+
+
+def n_params(model) -> int:
+    return sum(p.numel() for p in model.parameters())
+
+
+def train_students(data: Path, out: Path, *, student: str, keep_layers: Sequence[int] | None,
+                   arms: Sequence[str], seeds: Sequence[int], teacher_dir: Path,
+                   temperature: float, alpha: float, epochs: int, tag: str, lr: float = 3e-5,
+                   batch_size: int = 16, max_length: int = 192, wandb_project: str | None = None,
+                   wandb_entity: str | None = None, make_model=None, make_tokenizer=None,
+                   device=None) -> list[dict]:
+    """Train one student per (arm, seed); select the best dev epoch.
+
+    Writes OUT/distill/<tag>/<arm>_seed<seed>.json (+ predictions/<arm>_seed<seed>.jsonl,
+    dev predictions). Finished runs are skipped, so a rerun resumes. teacher_dir holds
+    the flat teacher files (write_teacher_files). make_model(vocab_size) and
+    make_tokenizer() exist so tests can pass a tiny model.
+    """
+    import os
+    import platform
+
+    import torch
+    import transformers
+
+    from clinical_insights.context.inputs import E_END, E_START
+    from clinical_insights.context.train import load_split
+
+    if unknown := set(arms) - set(ARMS):
+        raise ValueError(f"unknown arms {sorted(unknown)}; choose from {ARMS}")
+    device = device or torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+    if make_tokenizer is None:
+        def make_tokenizer():
+            from transformers import AutoTokenizer
+            tok = AutoTokenizer.from_pretrained(student)
+            tok.add_special_tokens({"additional_special_tokens": [E_START, E_END]})
+            return tok
+    if make_model is None:
+        def make_model(vocab_size):
+            return build_student(student, vocab_size, keep_layers)
+
+    train, dev = load_split(data, "train"), load_split(data, "dev")
+    tokenizer = make_tokenizer()
+    teachers = {}
+    for arm in arms:
+        if arm != "gold":
+            teachers[arm] = _read_logits(teacher_dir / TEACHER_FILES[arm])
+            if missing := {x["id"] for x in train} - set(teachers[arm]):
+                raise ValueError(f"{arm} teacher has no logits for {len(missing)} training "
+                                 "examples")
+    env = {"torch": torch.__version__, "transformers": transformers.__version__,
+           "python": platform.python_version(),
+           "device": torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu"}
+    rdir = out / "distill" / tag
+    results = []
+    for arm in arms:
+        for seed in seeds:
+            name = f"{arm}_seed{seed}"
+            res_path = rdir / f"{name}.json"
+            if res_path.exists():
+                print(f"skip {tag}/{name} (done)", flush=True)
+                results.append(json.loads(res_path.read_text()))
+                continue
+            arm_alpha = 0.0 if arm == "gold" else alpha
+            config = {"student": student, "keep_layers": list(keep_layers or []), "arm": arm,
+                      "seed": seed, "temperature": temperature, "alpha": arm_alpha,
+                      "epochs": epochs, "lr": lr, "batch_size": batch_size,
+                      "max_length": max_length, "select": "best_dev", "tag": tag}
+            random.seed(seed)
+            torch.manual_seed(seed)
+            model = make_model(len(tokenizer)).to(device)
+            live = None
+            if wandb_project:
+                import wandb
+                live = wandb.init(project=wandb_project, entity=wandb_entity,
+                                  name=f"{tag}/{name}", group=f"distill-{tag}",
+                                  job_type="distill", tags=["distill", tag, arm],
+                                  config={**config, "params": n_params(model), "env": env,
+                                          "git_commit": os.environ.get("GIT_COMMIT")},
+                                  reinit="finish_previous")
+            t0 = time.time()
+            res = fit(model, tokenizer, train, dev, epochs=epochs, lr=lr, batch_size=batch_size,
+                      max_length=max_length, seed=seed, device=device,
+                      teacher=teachers.get(arm), temperature=temperature, alpha=arm_alpha,
+                      select="best_dev", live=live)
+            preds = res.pop("dev_preds")
+            result = {**config, "params": n_params(model), "n_train": len(train), **res,
+                      "seconds": round(time.time() - t0, 1), "env": env}
+            if live is not None:
+                from clinical_insights.tracking_wandb import wandb_summary
+                live.summary.update(wandb_summary(res["dev"], "dev") | {
+                    "kept_epoch": res["kept_epoch"], "params": result["params"]})
+                result["wandb"] = {"run_id": live.id, "url": live.url}
+                live.finish()
+            _write_jsonl(rdir / "predictions" / f"{name}.jsonl",
+                         ({"id": x["id"], "pred": p} for x, p in zip(dev, preds, strict=True)))
+            res_path.write_text(json.dumps(result, indent=1) + "\n")  # last: marks run done
+            per = res["dev"]["per_label"]
+            print(f"{tag}/{name}: dev macro-F1 {res['dev']['macro_f1']:.3f} (uncertain F1 "
+                  f"{per['uncertain']['f1']:.3f}; epoch {res['kept_epoch']}/{epochs}, "
+                  f"{result['seconds']}s)", flush=True)
+            results.append(result)
+            del model
+            if device.type == "cuda":
+                torch.cuda.empty_cache()
+    return results
+
+
 def main(argv=None) -> None:
     from clinical_insights.paths import PROCESSED_DIR, REPO_ROOT
 
@@ -502,9 +643,32 @@ def main(argv=None) -> None:
     rs.add_argument("--teacher-dir", type=Path, default=REPO_ROOT / "results/distill/teacher")
     rs.add_argument("--data", type=Path, default=PROCESSED_DIR)
     rs.add_argument("--out", type=Path, default=REPO_ROOT / "results/distill/teacher_signal.json")
+    st = sub.add_parser("train-student", help="students per (arm, seed), best dev epoch")
+    st.add_argument("--data", type=Path, required=True)
+    st.add_argument("--out", type=Path, required=True)
+    st.add_argument("--teacher-dir", type=Path, required=True,
+                    help="folder with teacher_{insample,oof}_train.jsonl")
+    st.add_argument("--student", required=True, help="pretrained encoder (Hub id)")
+    st.add_argument("--keep-layers", help="e.g. 0,2,4,6,8,10 to truncate the encoder")
+    st.add_argument("--arms", default="gold,insample,oof")
+    st.add_argument("--seeds", default="0,1,2")
+    st.add_argument("--temperature", type=float, default=2.0)
+    st.add_argument("--alpha", type=float, default=0.5)
+    st.add_argument("--epochs", type=int, default=6)
+    st.add_argument("--lr", type=float, default=3e-5)
+    st.add_argument("--tag", required=True, help="results go to OUT/distill/<tag>/")
+    st.add_argument("--wandb-project")
+    st.add_argument("--wandb-entity")
     args = ap.parse_args(argv)
     if args.cmd == "teacher-signal":
         teacher_signal(args.data, args.out, k=args.folds, limit=args.limit)
+    elif args.cmd == "train-student":
+        keep = [int(i) for i in args.keep_layers.split(",")] if args.keep_layers else None
+        train_students(args.data, args.out, student=args.student, keep_layers=keep,
+                       arms=args.arms.split(","), seeds=[int(s) for s in args.seeds.split(",")],
+                       teacher_dir=args.teacher_dir, temperature=args.temperature,
+                       alpha=args.alpha, epochs=args.epochs, lr=args.lr, tag=args.tag,
+                       wandb_project=args.wandb_project, wandb_entity=args.wandb_entity)
     else:
         r = report_signal(args.teacher_dir, args.data, args.out)
         for name in ("train_insample", "train_out_of_fold", "dev_published_teacher"):

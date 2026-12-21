@@ -20,6 +20,9 @@ DATA = REPO / "data" / "processed" / "maccrobat_context.jsonl"
 # BioScope-derived OOD examples (CC BY 2.0; redistributable with attribution).
 # NegEx is NOT included: its source has no licence, so the Kaggle job downloads it itself.
 OOD = REPO / "data" / "processed" / "ood_bioscope.jsonl"
+# Distillation step-0 teacher logits (results/distill/teacher), flattened to one file
+# per signal because Kaggle datasets are flat.
+TEACHER = REPO / "results" / "distill" / "teacher"
 METADATA = {
     "title": "clinical-insights-context",
     "id": "aadityavardhan/clinical-insights-context",
@@ -47,6 +50,9 @@ def main() -> None:
     shutil.copy(DATA, OUT)
     if OOD.exists():
         shutil.copy(OOD, OUT)
+    if (TEACHER / "folds.json").exists():
+        from clinical_insights.context.distill import write_teacher_files
+        write_teacher_files(TEACHER, OUT)
     built = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     (OUT / "BUILD_INFO.json").write_text(json.dumps({"git_commit": commit, "built": built}))
     (OUT / "dataset-metadata.json").write_text(json.dumps(METADATA, indent=2))

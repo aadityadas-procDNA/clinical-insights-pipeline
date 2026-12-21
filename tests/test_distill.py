@@ -253,3 +253,87 @@ def test_overconfident_teacher_gets_a_temperature_above_one():
     gold = ["present"] * 9 + ["absent"]
     logits = [[10.0, 0.0, 0.0]] * 10
     assert signal_report(gold, logits)["calibration_temperature"]["t"] > 1.0
+
+
+# ------------------------------------------------------------------ student runs
+
+
+def _data_dir(tmp_path):
+    import json
+    rows = []
+    for split, n in (("train", 24), ("dev", 8)):
+        for x in _examples(n):
+            rows.append({**x, "id": f"{split}-{x['id']}", "split": split, "in_scope": True})
+    rows.append({**rows[0], "id": "test-x0", "split": "test"})  # must never be read
+    (tmp_path / "maccrobat_context.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return tmp_path
+
+
+def _teacher_dir(tmp_path, ids, drop=0):
+    import json
+    d = tmp_path / "teacher"
+    d.mkdir()
+    for name in ("teacher_insample_train.jsonl", "teacher_oof_train.jsonl"):
+        (d / name).write_text("".join(json.dumps({"id": i, "logits": [1.0, 0.0, -1.0]}) + "\n"
+                                      for i in ids[drop:]))
+    return d
+
+
+def test_train_students_writes_results_and_resumes(tok, tmp_path):
+    import json
+
+    from clinical_insights.context.distill import train_students
+    data = _data_dir(tmp_path)
+    train_ids = [f"train-x{i}" for i in range(24)]
+    built = []
+
+    def make_model(vocab_size):
+        built.append(vocab_size)
+        return _tiny(tok, layers=2)
+
+    kw = dict(student="tiny", keep_layers=None, arms=["gold", "oof"], seeds=[0],
+              teacher_dir=_teacher_dir(tmp_path, train_ids), temperature=2.0, alpha=0.5,
+              epochs=2, tag="t", lr=5e-3, batch_size=8, max_length=32,
+              make_model=make_model, make_tokenizer=lambda: tok, device=torch.device("cpu"))
+    res = train_students(data, tmp_path / "out", **kw)
+    assert [r["arm"] for r in res] == ["gold", "oof"]
+    assert [r["alpha"] for r in res] == [0.0, 0.5]  # gold arm never uses the teacher
+    saved = json.loads((tmp_path / "out/distill/t/oof_seed0.json").read_text())
+    assert saved["select"] == "best_dev" and saved["params"] > 0 and len(saved["history"]) == 2
+    preds = (tmp_path / "out/distill/t/predictions/gold_seed0.jsonl").read_text().splitlines()
+    assert len(preds) == 8
+    train_students(data, tmp_path / "out", **kw)  # rerun: both runs already done
+    assert len(built) == 2
+
+
+def test_train_students_refuses_incomplete_teacher_logits(tok, tmp_path):
+    from clinical_insights.context.distill import train_students
+    data = _data_dir(tmp_path)
+    with pytest.raises(ValueError, match="no logits"):
+        train_students(data, tmp_path / "out", student="tiny", keep_layers=None,
+                       arms=["insample"], seeds=[0],
+                       teacher_dir=_teacher_dir(tmp_path, [f"train-x{i}" for i in range(24)],
+                                                drop=1),
+                       temperature=2.0, alpha=0.5, epochs=1, tag="t",
+                       make_model=lambda v: _tiny(tok, layers=2), make_tokenizer=lambda: tok,
+                       device=torch.device("cpu"))
+
+
+def test_merged_teacher_unions_folds_and_flat_files_round_trip(tmp_path):
+    import json
+
+    from clinical_insights.context.distill import merged_teacher, write_teacher_files
+    d = tmp_path / "step0"
+    d.mkdir()
+    (d / "folds.json").write_text(json.dumps({"k": 2}))
+    (d / "fold0_oof.jsonl").write_text('{"id": "a", "logits": [1, 0, 0]}\n')
+    (d / "fold1_oof.jsonl").write_text('{"id": "b", "logits": [0, 1, 0]}\n')
+    (d / "insample_train.jsonl").write_text('{"id": "a", "logits": [2, 0, 0]}\n'
+                                            '{"id": "b", "logits": [0, 2, 0]}\n')
+    assert merged_teacher(d, "oof") == {"a": [1, 0, 0], "b": [0, 1, 0]}
+    write_teacher_files(d, tmp_path / "flat")
+    oof = (tmp_path / "flat/teacher_oof_train.jsonl").read_text().splitlines()
+    assert [json.loads(r)["id"] for r in oof] == ["a", "b"]
+    (d / "fold1_oof.jsonl").write_text('{"id": "a", "logits": [0, 1, 0]}\n')
+    with pytest.raises(ValueError, match="repeats"):
+        merged_teacher(d, "oof")
