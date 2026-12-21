@@ -239,6 +239,45 @@ median of repeated runs: ms per entity, entities per second, size on disk, peak 
     chosen on dev; test was already used once, for the teacher in phase 3, and is not used
     to choose anything here. Whatever the result, it is reported as it comes: no other
     seed, student, margin or metric afterwards.
+- **Final test results** (scored once, 2026-12-22, by the plan committed in 03d9911; kernel
+  aadityavardhan/clinical-insights-distill-test v1, CPU Intel Xeon @ 2.00GHz, 4 threads;
+  `results/distill/final/scores.json`). **The test split is now spent for distillation too.**
+  - *Integrity check:* all four models reproduced E's dev predictions exactly (0 labels
+    changed, max logit difference 0.0). The fresh CPU teacher also matched its published
+    test and NegEx predictions on every label.
+  - *Scores* (95% bootstrap interval):
+
+    | model | MACCROBAT test, 3-label macro-F1 | NegEx, binary macro-F1 |
+    |---|---|---|
+    | teacher fp32 | 0.826 [0.758, 0.885] | 0.972 [0.964, 0.980] |
+    | teacher int8 | 0.828 [0.759, 0.887] | 0.977 [0.969, 0.984] |
+    | student fp32 | 0.799 [0.732, 0.866] | 0.965 [0.955, 0.973] |
+    | student int8 | 0.776 [0.709, 0.849] | 0.967 [0.958, 0.976] |
+
+  - *Comparisons* (model - teacher fp32, paired):
+
+    | | model | data | difference [95% CI] | verdict |
+    |---|---|---|---|---|
+    | **H1** | student fp32 | test | -0.027 [-0.105, +0.046] | **inconclusive** |
+    | H2 | student int8 | test | -0.049 [-0.129, +0.030] | inconclusive |
+    | H3 | student fp32 | NegEx | -0.008 [-0.016, +0.000] | non-inferior |
+    | H4 | student int8 | NegEx | -0.005 [-0.013, +0.003] | non-inferior |
+
+    H3's upper bound is +0.0002, so it only just misses "non-inferior, but worse".
+  - *Reading* (descriptive, not new claims):
+    - On test the student lands below the teacher, where on dev it was above (+0.024). That
+      fits the warning written beforehand: the student's setting and epoch were picked on
+      dev, so its dev score was optimistic.
+    - The gap is mostly in uncertain recall (student 14 of 29, teacher 20 of 29; int8 12)
+      and partly in absent recall (135 vs 142 of 158). The student predicts uncertain less
+      often (1.2% vs 2.0% of test). Present is the same (F1 0.983 for both).
+    - The test interval is wider than dev's (0.15 vs 0.09), so H1 cannot separate "about
+      the same" from "clearly worse". This test set cannot settle the question, for the
+      reason given in the plan.
+    - On NegEx (2,365 sentences, binary), both students are within 0.03 of the teacher,
+      with narrow intervals: on plain negation, half the layers loses less than 0.02.
+    - int8 does not hurt the teacher on either set (0.828 / 0.977, descriptive), unlike
+      on dev (-0.015).
 
 ## Evaluation discipline
 

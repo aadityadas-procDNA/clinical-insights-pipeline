@@ -1,0 +1,348 @@
+{
+ "margin": 0.03,
+ "reference": "teacher_fp32",
+ "datasets": {
+  "test": {
+   "n": 1786,
+   "clusters": 30,
+   "metric": "3-label macro-F1",
+   "labels": {
+    "absent": 158,
+    "present": 1599,
+    "uncertain": 29
+   },
+   "models": {
+    "teacher_fp32": {
+     "macro_f1": 0.8258939274446376,
+     "macro_f1_95ci": [
+      0.7577680977132024,
+      0.8854871422505459
+     ],
+     "accuracy": 0.9669652855543113,
+     "per_label": {
+      "present": {
+       "precision": 0.9873817034700315,
+       "recall": 0.9787367104440275,
+       "f1": 0.9830402010050251,
+       "support": 1599
+      },
+      "absent": {
+       "precision": 0.8606060606060606,
+       "recall": 0.8987341772151899,
+       "f1": 0.8792569659442724,
+       "support": 158
+      },
+      "uncertain": {
+       "precision": 0.5555555555555556,
+       "recall": 0.6896551724137931,
+       "f1": 0.6153846153846154,
+       "support": 29
+      }
+     },
+     "same_label_as_reference": 1786,
+     "share_predicted_uncertain": 0.020156774916013438
+    },
+    "teacher_int8": {
+     "macro_f1": 0.8276637970970615,
+     "macro_f1_95ci": [
+      0.7587299809250005,
+      0.8867592141778071
+     ],
+     "accuracy": 0.9686450167973124,
+     "per_label": {
+      "present": {
+       "precision": 0.9868007542426147,
+       "recall": 0.981863664790494,
+       "f1": 0.9843260188087775,
+       "support": 1599
+      },
+      "absent": {
+       "precision": 0.8805031446540881,
+       "recall": 0.8860759493670886,
+       "f1": 0.8832807570977917,
+       "support": 158
+      },
+      "uncertain": {
+       "precision": 0.5555555555555556,
+       "recall": 0.6896551724137931,
+       "f1": 0.6153846153846154,
+       "support": 29
+      }
+     },
+     "same_label_as_reference": 1771,
+     "share_predicted_uncertain": 0.020156774916013438
+    },
+    "student_fp32": {
+     "macro_f1": 0.7992960582048259,
+     "macro_f1_95ci": [
+      0.7324269388702785,
+      0.866107095021758
+     ],
+     "accuracy": 0.9669652855543113,
+     "per_label": {
+      "present": {
+       "precision": 0.9801242236024845,
+       "recall": 0.9868667917448405,
+       "f1": 0.983483951386725,
+       "support": 1599
+      },
+      "absent": {
+       "precision": 0.8766233766233766,
+       "recall": 0.8544303797468354,
+       "f1": 0.8653846153846154,
+       "support": 158
+      },
+      "uncertain": {
+       "precision": 0.6363636363636364,
+       "recall": 0.4827586206896552,
+       "f1": 0.5490196078431373,
+       "support": 29
+      }
+     },
+     "same_label_as_reference": 1745,
+     "share_predicted_uncertain": 0.012318029115341545
+    },
+    "student_int8": {
+     "macro_f1": 0.7764991779268459,
+     "macro_f1_95ci": [
+      0.7088364020947872,
+      0.8487967128709291
+     ],
+     "accuracy": 0.9641657334826428,
+     "per_label": {
+      "present": {
+       "precision": 0.9770755885997522,
+       "recall": 0.9862414008755472,
+       "f1": 0.9816370992841582,
+       "support": 1599
+      },
+      "absent": {
+       "precision": 0.875,
+       "recall": 0.8417721518987342,
+       "f1": 0.8580645161290322,
+       "support": 158
+      },
+      "uncertain": {
+       "precision": 0.6,
+       "recall": 0.41379310344827586,
+       "f1": 0.4897959183673469,
+       "support": 29
+      }
+     },
+     "same_label_as_reference": 1742,
+     "share_predicted_uncertain": 0.011198208286674132
+    }
+   }
+  },
+  "negex": {
+   "n": 2365,
+   "clusters": 2365,
+   "metric": "binary macro-F1",
+   "labels": {
+    "absent": 491,
+    "present": 1874
+   },
+   "models": {
+    "teacher_fp32": {
+     "macro_f1": 0.9723038432875546,
+     "macro_f1_95ci": [
+      0.9641982715417889,
+      0.9798863344013846
+     ],
+     "accuracy": 0.9813953488372092,
+     "per_label": {
+      "present": {
+       "precision": 0.9956663055254604,
+       "recall": 0.9807897545357525,
+       "f1": 0.9881720430107527,
+       "support": 1874
+      },
+      "absent": {
+       "precision": 0.930635838150289,
+       "recall": 0.9837067209775967,
+       "f1": 0.9564356435643564,
+       "support": 491
+      }
+     },
+     "same_label_as_reference": 2365,
+     "share_predicted_uncertain": 0.025792811839323467
+    },
+    "teacher_int8": {
+     "macro_f1": 0.976557365937897,
+     "macro_f1_95ci": [
+      0.968954349485323,
+      0.9835966778745118
+     ],
+     "accuracy": 0.9843551797040169,
+     "per_label": {
+      "present": {
+       "precision": 0.9951482479784367,
+       "recall": 0.9850586979722519,
+       "f1": 0.9900777688388308,
+       "support": 1874
+      },
+      "absent": {
+       "precision": 0.9450980392156862,
+       "recall": 0.9816700610997964,
+       "f1": 0.9630369630369631,
+       "support": 491
+      }
+     },
+     "same_label_as_reference": 2333,
+     "share_predicted_uncertain": 0.02536997885835095
+    },
+    "student_fp32": {
+     "macro_f1": 0.964596792646911,
+     "macro_f1_95ci": [
+      0.9552216117731321,
+      0.9732214212830388
+     ],
+     "accuracy": 0.9763213530655391,
+     "per_label": {
+      "present": {
+       "precision": 0.9908207343412527,
+       "recall": 0.9791889007470651,
+       "f1": 0.984970477724101,
+       "support": 1874
+      },
+      "absent": {
+       "precision": 0.9239766081871345,
+       "recall": 0.9653767820773931,
+       "f1": 0.944223107569721,
+       "support": 491
+      }
+     },
+     "same_label_as_reference": 2286,
+     "share_predicted_uncertain": 0.016067653276955602
+    },
+    "student_int8": {
+     "macro_f1": 0.9670776472805462,
+     "macro_f1_95ci": [
+      0.958048129350123,
+      0.975655436798946
+     ],
+     "accuracy": 0.9780126849894292,
+     "per_label": {
+      "present": {
+       "precision": 0.9913700107874865,
+       "recall": 0.9807897545357525,
+       "f1": 0.9860515021459229,
+       "support": 1874
+      },
+      "absent": {
+       "precision": 0.9295499021526419,
+       "recall": 0.9674134419551935,
+       "f1": 0.9481037924151696,
+       "support": 491
+      }
+     },
+     "same_label_as_reference": 2288,
+     "share_predicted_uncertain": 0.016067653276955602
+    }
+   }
+  }
+ },
+ "comparisons": {
+  "H1": {
+   "dataset": "test",
+   "model": "student_fp32",
+   "minus": "teacher_fp32",
+   "diff": -0.026597869239811778,
+   "diff_95ci": [
+    -0.10481604252989873,
+    0.04602832414771019
+   ],
+   "verdict": "inconclusive",
+   "primary": true
+  },
+  "H2": {
+   "dataset": "test",
+   "model": "student_int8",
+   "minus": "teacher_fp32",
+   "diff": -0.04939474951779177,
+   "diff_95ci": [
+    -0.1289946571265439,
+    0.029742099046158654
+   ],
+   "verdict": "inconclusive",
+   "primary": false
+  },
+  "H3": {
+   "dataset": "negex",
+   "model": "student_fp32",
+   "minus": "teacher_fp32",
+   "diff": -0.007707050640643587,
+   "diff_95ci": [
+    -0.016049110002450018,
+    0.00018443108256960272
+   ],
+   "verdict": "non-inferior",
+   "primary": false
+  },
+  "H4": {
+   "dataset": "negex",
+   "model": "student_int8",
+   "minus": "teacher_fp32",
+   "diff": -0.005226196007008355,
+   "diff_95ci": [
+    -0.012846984032061748,
+    0.0027876373382735853
+   ],
+   "verdict": "non-inferior",
+   "primary": false
+  }
+ },
+ "teacher_vs_published": {
+  "test": {
+   "labels_changed": 0,
+   "n": 1786
+  },
+  "negex": {
+   "labels_changed": 0,
+   "n": 2365
+  }
+ },
+ "kaggle": {
+  "checks.json": {
+   "teacher_fp32": {
+    "dev_n": 1748,
+    "dev_labels_changed_vs_E": 0,
+    "max_abs_logit_diff_vs_E": 0.0
+   },
+   "teacher_int8": {
+    "dev_n": 1748,
+    "dev_labels_changed_vs_E": 0,
+    "max_abs_logit_diff_vs_E": 0.0
+   },
+   "student_fp32": {
+    "dev_n": 1748,
+    "dev_labels_changed_vs_E": 0,
+    "max_abs_logit_diff_vs_E": 0.0
+   },
+   "student_int8": {
+    "dev_n": 1748,
+    "dev_labels_changed_vs_E": 0,
+    "max_abs_logit_diff_vs_E": 0.0
+   }
+  },
+  "env.json": {
+   "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+   "logical_cpus": 4,
+   "threads": 4,
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "python": "3.13.16",
+   "quantized_engine": "x86",
+   "teacher": "intrinsicvardhan/clinical-context-pubmedbert@2b1879d193b688d0ea8013bb6ea04de99a8cf789",
+   "student": "distill/E/pubmedbert6l_final/model/insample_seed0"
+  },
+  "BUILD_INFO.json": {
+   "git_commit": "355815054086765dfd33911e0f8c270b8fa3bd6b",
+   "built": "2026-12-21T16:11:04Z"
+  },
+  "BUILD_INFO_E.json": {
+   "git_commit": "355815054086765dfd33911e0f8c270b8fa3bd6b",
+   "built": "2026-12-21T16:11:04Z"
+  }
+ }
+}
