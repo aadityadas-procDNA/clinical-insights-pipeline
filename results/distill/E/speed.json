@@ -1,0 +1,305 @@
+{
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "logical_cpus": 4,
+  "threads": 4,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "quantized_engine": "x86"
+ },
+ "n_examples": 256,
+ "repeats": 5,
+ "warmup": 1,
+ "note": "random weights: speed depends on architecture only",
+ "rows": [
+  {
+   "arch": "teacher",
+   "hub_id": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+   "layers": 12,
+   "hidden": 768,
+   "precision": "fp32",
+   "params": 108895491,
+   "weights_mb": 415.4788064956665,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 104.39540694140615,
+    "entities_per_s": 9.57896548610868,
+    "pass_seconds": [
+     26.863917375000028,
+     26.724306429999956,
+     26.725224176999973,
+     26.7569002219999,
+     26.600511416000018
+    ]
+   },
+   "mean_tokens": 37.43359375,
+   "batch32": {
+    "ms_per_entity": 85.74636107031264,
+    "entities_per_s": 11.662302487448917,
+    "pass_seconds": [
+     21.92147355299994,
+     22.660587899999882,
+     22.192259319000186,
+     21.9010036950001,
+     21.951068434000035
+    ]
+   },
+   "rss_before_model_mb": 807.73046875,
+   "peak_rss_mb": 1679.23046875,
+   "peak_minus_before_mb": 871.5
+  },
+  {
+   "arch": "teacher",
+   "hub_id": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+   "layers": 12,
+   "hidden": 768,
+   "precision": "int8",
+   "params": 108895491,
+   "weights_mb": 172.5273561477661,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 43.499022140625065,
+    "entities_per_s": 22.989022529452896,
+    "pass_seconds": [
+     10.921511188000068,
+     11.08998262,
+     11.135749668000017,
+     11.2449932049999,
+     11.301356937000037
+    ]
+   },
+   "mean_tokens": 37.43359375,
+   "batch32": {
+    "ms_per_entity": 71.20410344921879,
+    "entities_per_s": 14.044134418645944,
+    "pass_seconds": [
+     18.22825048300001,
+     18.410229309999977,
+     17.943368420999832,
+     18.177700421000054,
+     18.30324101799988
+    ]
+   },
+   "rss_before_model_mb": 808.07421875,
+   "peak_rss_mb": 2189.8671875,
+   "peak_minus_before_mb": 1381.79296875
+  },
+  {
+   "arch": "pubmedbert6l",
+   "hub_id": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+   "layers": 6,
+   "hidden": 768,
+   "precision": "fp32",
+   "params": 66368259,
+   "weights_mb": 253.21373081207275,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 52.455256113280946,
+    "entities_per_s": 19.063866504443848,
+    "pass_seconds": [
+     13.460322182000027,
+     13.428545564999922,
+     13.441163434000146,
+     13.308860193999863,
+     13.363401664999856
+    ]
+   },
+   "mean_tokens": 37.43359375,
+   "batch32": {
+    "ms_per_entity": 44.25570046875027,
+    "entities_per_s": 22.5959591512085,
+    "pass_seconds": [
+     11.336183763999998,
+     11.343803598000022,
+     11.046891512000002,
+     11.17273847599995,
+     11.329459320000069
+    ]
+   },
+   "rss_before_model_mb": 808.33203125,
+   "peak_rss_mb": 1361.00390625,
+   "peak_minus_before_mb": 552.671875
+  },
+  {
+   "arch": "pubmedbert6l",
+   "hub_id": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+   "layers": 6,
+   "hidden": 768,
+   "precision": "int8",
+   "params": 66368259,
+   "weights_mb": 131.73513507843018,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 22.44670823046846,
+    "entities_per_s": 44.54996205825098,
+    "pass_seconds": [
+     5.870745767000017,
+     5.863044834999982,
+     5.746357306999926,
+     5.623996679999891,
+     5.727701669999988
+    ]
+   },
+   "mean_tokens": 37.43359375,
+   "batch32": {
+    "ms_per_entity": 36.82054240625021,
+    "entities_per_s": 27.158752550865522,
+    "pass_seconds": [
+     9.49872858599997,
+     9.426058856000054,
+     9.446867159000021,
+     9.356388641999956,
+     9.339926233999904
+    ]
+   },
+   "rss_before_model_mb": 807.9453125,
+   "peak_rss_mb": 1648.77734375,
+   "peak_minus_before_mb": 840.83203125
+  },
+  {
+   "arch": "minilm",
+   "hub_id": "nreimers/MiniLM-L6-H384-uncased",
+   "layers": 6,
+   "hidden": 384,
+   "precision": "fp32",
+   "params": 22567299,
+   "weights_mb": 86.12632846832275,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 17.44692916796886,
+    "entities_per_s": 57.316676784354605,
+    "pass_seconds": [
+     4.37886053599982,
+     4.503319721000025,
+     4.466413867000028,
+     4.539445746000183,
+     4.372307471000113
+    ]
+   },
+   "mean_tokens": 44.09375,
+   "batch32": {
+    "ms_per_entity": 15.93302739062441,
+    "entities_per_s": 62.76271140966201,
+    "pass_seconds": [
+     4.0823900640000375,
+     4.078855011999849,
+     4.1179439820000425,
+     3.9925952940000116,
+     4.064472986000055
+    ]
+   },
+   "rss_before_model_mb": 808.44140625,
+   "peak_rss_mb": 1110.390625,
+   "peak_minus_before_mb": 301.94921875
+  },
+  {
+   "arch": "minilm",
+   "hub_id": "nreimers/MiniLM-L6-H384-uncased",
+   "layers": 6,
+   "hidden": 384,
+   "precision": "int8",
+   "params": 22567299,
+   "weights_mb": 55.776028633117676,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 13.015369531250265,
+    "entities_per_s": 76.83224034469188,
+    "pass_seconds": [
+     3.279732757000147,
+     3.337124514999914,
+     3.265605010999934,
+     3.331934600000068,
+     3.384178090999967
+    ]
+   },
+   "mean_tokens": 44.09375,
+   "batch32": {
+    "ms_per_entity": 13.986570601562498,
+    "entities_per_s": 71.49715455540516,
+    "pass_seconds": [
+     3.5661106830000335,
+     3.6074852889998965,
+     3.5256055190000097,
+     3.5805620739999995,
+     3.6137434600000233
+    ]
+   },
+   "rss_before_model_mb": 808.5625,
+   "peak_rss_mb": 1155.94921875,
+   "peak_minus_before_mb": 347.38671875
+  },
+  {
+   "arch": "tinybiobert",
+   "hub_id": "nlpie/tiny-biobert",
+   "layers": 4,
+   "hidden": 312,
+   "precision": "fp32",
+   "params": 13778043,
+   "weights_mb": 52.58491325378418,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 9.218642777343966,
+    "entities_per_s": 108.47583794630076,
+    "pass_seconds": [
+     2.3599725510000553,
+     2.5591979579999133,
+     2.41045681300011,
+     2.3516011340000205,
+     2.3469494099999793
+    ]
+   },
+   "mean_tokens": 46.44140625,
+   "batch32": {
+    "ms_per_entity": 8.703843171875114,
+    "entities_per_s": 114.89177599515098,
+    "pass_seconds": [
+     2.228183852000029,
+     2.181628198999988,
+     2.2368380959999286,
+     2.1761468529998638,
+     2.237054968999928
+    ]
+   },
+   "rss_before_model_mb": 807.75390625,
+   "peak_rss_mb": 1040.9375,
+   "peak_minus_before_mb": 233.18359375
+  },
+  {
+   "arch": "tinybiobert",
+   "hub_id": "nlpie/tiny-biobert",
+   "layers": 4,
+   "hidden": 312,
+   "precision": "int8",
+   "params": 13778043,
+   "weights_mb": 39.57569599151611,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 7.826590933594169,
+    "entities_per_s": 127.76954979308913,
+    "pass_seconds": [
+     2.003607279000107,
+     1.9882503290000386,
+     2.043632177000063,
+     2.087487255000042,
+     1.9855222900000626
+    ]
+   },
+   "mean_tokens": 46.44140625,
+   "batch32": {
+    "ms_per_entity": 8.16734999218749,
+    "entities_per_s": 122.43873483523467,
+    "pass_seconds": [
+     2.030287074999933,
+     2.0959684930001004,
+     2.0485553979999622,
+     2.0985547000000224,
+     2.0908415979999972
+    ]
+   },
+   "rss_before_model_mb": 808.484375,
+   "peak_rss_mb": 1075.5546875,
+   "peak_minus_before_mb": 267.0703125
+  }
+ ]
+}

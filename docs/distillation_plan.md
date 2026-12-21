@@ -150,6 +150,43 @@ median of repeated runs: ms per entity, entities per second, size on disk, peak 
      batch 1 and 32; one process per measurement for peak memory.
   4. The final test then scores the fp32 student (primary non-inferiority claim against
      the teacher) and its int8 version (secondary), whatever the int8 dev result is.
+- **E results** (built from 3558150; `results/distill/E/`; Kaggle, CPU: Intel Xeon @ 2.00GHz,
+  4 logical CPUs, 4 threads, torch 2.11, x86 quantised engine):
+  1. Retrained student: dev macro-F1 0.8841 (kept epoch 5) vs B's seed 0 0.8845 (kept epoch
+     6). Same config and seed, so the gap is GPU non-determinism. Uncertain F1 0.766.
+     Dev-only caveat: this is the best of six B settings and the best epoch, both picked
+     on dev, so 0.884 is optimistic; the published teacher scores 0.861 on the same dev.
+  2. int8 on dev (CPU, n = 1,748):
+
+     | model | fp32 macro-F1 | int8 macro-F1 | int8 - fp32 | labels changed | fp32 MB | int8 MB |
+     |---|---|---|---|---|---|---|
+     | student (PubMedBERT-6L) | 0.884 | 0.859 | -0.025 | 7 | 253 | 132 |
+     | teacher (Hub 2b1879d) | 0.861 | 0.845 | -0.015 | 8 | 418 | 173 |
+
+     The student's drop is almost all in uncertain: recall 18/26 -> 15/26 (F1 0.766 ->
+     0.682). Mean probability shift is small (student 0.003, teacher 0.046), but the
+     student has one example whose probability moves by 0.97. With 26 uncertain examples,
+     three flips move macro-F1 by about 0.03, so this is noisy.
+  3. CPU speed (ms per entity, median of 5 passes over 256 dev examples; random weights):
+
+     | model | params* | MB fp32 / int8 | batch 1 fp32 / int8 | batch 32 fp32 / int8 |
+     |---|---|---|---|---|
+     | teacher 12L-768 | 108.9M | 415 / 173 | 104.4 / 43.5 | 85.7 / 71.2 |
+     | PubMedBERT-6L | 66.4M | 253 / 132 | 52.5 / 22.4 | 44.3 / 36.8 |
+     | MiniLM-L6-H384 | 22.6M | 86 / 56 | 17.4 / 13.0 | 15.9 / 14.0 |
+     | tiny-biobert | 13.8M | 53 / 40 | 9.2 / 7.8 | 8.7 / 8.2 |
+
+     \* without the unused pooler, so slightly below the training counts (66,958,851 for
+     PubMedBERT-6L). Pass-to-pass spread was at most 3.5%.
+     - Halving the layers halves latency: the student is 2.0x faster than the teacher at
+       batch 1 and 1.9x at batch 32 (fp32). With int8 at batch 1 it is 4.7x faster.
+     - int8 helps a lot at batch 1 on the 768-wide models (2.3-2.4x), little on the small
+       ones (1.1-1.3x), and less at batch 32. For int8, batch 32 is *slower* per entity than
+       batch 1. Not measured why; one guess is padding to the longest example in each batch.
+     - Peak memory is not reported as a deployment number: the int8 process holds the fp32
+       model and its copy while quantising, so its peak is higher than fp32's.
+  4. Unchanged by these results: the final test scores the fp32 student (primary) and int8
+     (secondary).
 
 ## Evaluation discipline
 

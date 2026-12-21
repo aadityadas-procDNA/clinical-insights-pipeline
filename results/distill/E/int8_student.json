@@ -1,0 +1,76 @@
+{
+ "model_dir": "/kaggle/working/distill/E/pubmedbert6l_final/model/insample_seed0",
+ "revision": null,
+ "n": 1748,
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "logical_cpus": 4,
+  "threads": 4,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "quantized_engine": "x86"
+ },
+ "fp32": {
+  "dev": {
+   "n": 1748,
+   "accuracy": 0.9805491990846682,
+   "macro_f1": 0.8840826482101155,
+   "per_label": {
+    "present": {
+     "precision": 0.990642545227698,
+     "recall": 0.9894080996884735,
+     "f1": 0.9900249376558604,
+     "support": 1605
+    },
+    "absent": {
+     "precision": 0.8709677419354839,
+     "recall": 0.9230769230769231,
+     "f1": 0.8962655601659751,
+     "support": 117
+    },
+    "uncertain": {
+     "precision": 0.8571428571428571,
+     "recall": 0.6923076923076923,
+     "f1": 0.7659574468085107,
+     "support": 26
+    }
+   }
+  },
+  "weights_mb": 253.21373081207275
+ },
+ "int8": {
+  "dev": {
+   "n": 1748,
+   "accuracy": 0.9799771167048055,
+   "macro_f1": 0.8587017749834622,
+   "per_label": {
+    "present": {
+     "precision": 0.9894146948941469,
+     "recall": 0.990031152647975,
+     "f1": 0.9897228277795079,
+     "support": 1605
+    },
+    "absent": {
+     "precision": 0.8790322580645161,
+     "recall": 0.9316239316239316,
+     "f1": 0.904564315352697,
+     "support": 117
+    },
+    "uncertain": {
+     "precision": 0.8333333333333334,
+     "recall": 0.5769230769230769,
+     "f1": 0.6818181818181818,
+     "support": 26
+    }
+   }
+  },
+  "weights_mb": 131.73513507843018
+ },
+ "agreement": {
+  "same_label": 1741,
+  "max_abs_prob_diff": 0.9723123908042908,
+  "mean_abs_prob_diff": 0.0027786451391875744
+ },
+ "macro_f1_int8_minus_fp32": -0.025380873226653278
+}

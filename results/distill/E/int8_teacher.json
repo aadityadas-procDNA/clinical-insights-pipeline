@@ -1,0 +1,76 @@
+{
+ "model_dir": "intrinsicvardhan/clinical-context-pubmedbert",
+ "revision": "2b1879d193b688d0ea8013bb6ea04de99a8cf789",
+ "n": 1748,
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "logical_cpus": 4,
+  "threads": 4,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "quantized_engine": "x86"
+ },
+ "fp32": {
+  "dev": {
+   "n": 1748,
+   "accuracy": 0.9788329519450801,
+   "macro_f1": 0.8605653189922853,
+   "per_label": {
+    "present": {
+     "precision": 0.9912445278298937,
+     "recall": 0.9875389408099688,
+     "f1": 0.9893882646691636,
+     "support": 1605
+    },
+    "absent": {
+     "precision": 0.8780487804878049,
+     "recall": 0.9230769230769231,
+     "f1": 0.9,
+     "support": 117
+    },
+    "uncertain": {
+     "precision": 0.6923076923076923,
+     "recall": 0.6923076923076923,
+     "f1": 0.6923076923076923,
+     "support": 26
+    }
+   }
+  },
+  "weights_mb": 417.73246479034424
+ },
+ "int8": {
+  "dev": {
+   "n": 1748,
+   "accuracy": 0.9765446224256293,
+   "macro_f1": 0.8454975090655461,
+   "per_label": {
+    "present": {
+     "precision": 0.9887780548628429,
+     "recall": 0.9881619937694704,
+     "f1": 0.9884699283265815,
+     "support": 1605
+    },
+    "absent": {
+     "precision": 0.8739495798319328,
+     "recall": 0.8888888888888888,
+     "f1": 0.8813559322033899,
+     "support": 117
+    },
+    "uncertain": {
+     "precision": 0.68,
+     "recall": 0.6538461538461539,
+     "f1": 0.6666666666666666,
+     "support": 26
+    }
+   }
+  },
+  "weights_mb": 173.09418201446533
+ },
+ "agreement": {
+  "same_label": 1740,
+  "max_abs_prob_diff": 0.7337880730628967,
+  "mean_abs_prob_diff": 0.04553753137588501
+ },
+ "macro_f1_int8_minus_fp32": -0.015067809926739173
+}
