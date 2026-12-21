@@ -1,0 +1,102 @@
+{
+ "student": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+ "keep_layers": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  10
+ ],
+ "arm": "insample",
+ "seed": 0,
+ "temperature": 2.0,
+ "alpha": 0.9,
+ "epochs": 8,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "B/T2_a0.9",
+ "params": 66958851,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.9808639189893691,
+   "dev_macro_f1": 0.7836966058992098
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.28150216963551133,
+   "dev_macro_f1": 0.8027043526783054
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.13258186958285045,
+   "dev_macro_f1": 0.85872024002299
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.07383537996599335,
+   "dev_macro_f1": 0.8379425827782331
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.037244426356171124,
+   "dev_macro_f1": 0.846196057952703
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.016658242191546397,
+   "dev_macro_f1": 0.8844664664175449
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.01445929202822899,
+   "dev_macro_f1": 0.8675358860135224
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.0062846033026507635,
+   "dev_macro_f1": 0.8691476524445956
+  }
+ ],
+ "kept_epoch": 6,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9822654462242563,
+  "macro_f1": 0.8844664664175449,
+  "per_label": {
+   "present": {
+    "precision": 0.9931163954943679,
+    "recall": 0.9887850467289719,
+    "f1": 0.9909459881361223,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.888,
+    "recall": 0.9487179487179487,
+    "f1": 0.9173553719008264,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.76,
+    "recall": 0.7307692307692307,
+    "f1": 0.7450980392156863,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 286.1,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "3r748ndd",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/3r748ndd"
+ }
+}

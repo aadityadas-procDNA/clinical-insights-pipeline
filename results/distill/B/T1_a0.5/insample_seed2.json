@@ -1,0 +1,102 @@
+{
+ "student": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+ "keep_layers": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  10
+ ],
+ "arm": "insample",
+ "seed": 2,
+ "temperature": 1.0,
+ "alpha": 0.5,
+ "epochs": 8,
+ "lr": 3e-05,
+ "batch_size": 16,
+ "max_length": 192,
+ "select": "best_dev",
+ "tag": "B/T1_a0.5",
+ "params": 66958851,
+ "n_train": 8979,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.2939868980497147,
+   "dev_macro_f1": 0.7705833987865889
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.10363209894116168,
+   "dev_macro_f1": 0.792264349116303
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.04853744966862219,
+   "dev_macro_f1": 0.7580912890660274
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.016717058041249986,
+   "dev_macro_f1": 0.8169651286494046
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.009596541085499228,
+   "dev_macro_f1": 0.7919668404654101
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.0056094043764858235,
+   "dev_macro_f1": 0.8010192156685383
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.00444022397406071,
+   "dev_macro_f1": 0.7960185788918673
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.0038518560535375362,
+   "dev_macro_f1": 0.7906121538237086
+  }
+ ],
+ "kept_epoch": 4,
+ "dev": {
+  "n": 1748,
+  "accuracy": 0.9754004576659039,
+  "macro_f1": 0.8169651286494046,
+  "per_label": {
+   "present": {
+    "precision": 0.9857408555486671,
+    "recall": 0.9906542056074766,
+    "f1": 0.988191423244251,
+    "support": 1605
+   },
+   "absent": {
+    "precision": 0.8717948717948718,
+    "recall": 0.8717948717948718,
+    "f1": 0.8717948717948718,
+    "support": 117
+   },
+   "uncertain": {
+    "precision": 0.7222222222222222,
+    "recall": 0.5,
+    "f1": 0.5909090909090908,
+    "support": 26
+   }
+  }
+ },
+ "seconds": 281.6,
+ "env": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16",
+  "device": "Tesla T4"
+ },
+ "wandb": {
+  "run_id": "tolvmwwv",
+  "url": "https://forge.coreweave.com/wandb/intrinsicvar-thapar-university/clinical-insights-pipeline/runs/tolvmwwv"
+ }
+}

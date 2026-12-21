@@ -86,6 +86,25 @@ median of repeated runs: ms per entity, entities per second, size on disk, peak 
   epoch, seeds 0-2; plus gold-only at 8 epochs so the effect of epochs is separated from
   the effect of the teacher. The (T, alpha) with the highest mean dev macro-F1 over the 3
   seeds is carried forward to C; all settings are reported with their seed spread.
+- **B** (results/distill/B, summary in results/distill/B_summary.json; built from `6134e46`):
+  dev macro-F1 mean (min-max) over seeds 0-2:
+
+  | Setting | Mean | Range | Uncertain F1 | vs gold-only, per seed (paired) |
+  |---|---|---|---|---|
+  | gold-only, 8 epochs | 0.852 | 0.826-0.875 | 0.690 | - |
+  | T1, α 0.5 | 0.848 | 0.817-0.867 | 0.679 | -0.016, +0.013, -0.009 |
+  | T1, α 0.9 | 0.859 | 0.815-0.883 | 0.701 | +0.008, +0.024, -0.011 |
+  | T2, α 0.5 | 0.865 | 0.846-0.875 | 0.716 | -0.000, +0.021, +0.020 |
+  | **T2, α 0.9** | **0.870** | **0.857-0.885** | **0.725** | +0.010, +0.004, +0.041 |
+  | T4, α 0.5 | 0.863 | 0.847-0.878 | 0.716 | -0.028, +0.009, +0.052 |
+  | T4, α 0.9 | 0.862 | 0.839-0.874 | 0.708 | -0.036, +0.018, +0.048 |
+
+  By the rule, **T = 2, α = 0.9** goes to C. Caveats: gold-only at 8 epochs (0.852) is
+  well above gold-only at 6 epochs in A (0.833), so about half of A's apparent teacher
+  gain was training length. The winner's +0.018 over gold-only is the best of six on
+  the same dev set, so it is optimistic; only one seed's 95% CI excludes 0. The steadiest
+  effect is a narrower seed range (lowest seed 0.857 vs 0.826), not a higher best seed.
+  Gold-only in C therefore also trains for 8 epochs.
 
 ## Evaluation discipline
 
