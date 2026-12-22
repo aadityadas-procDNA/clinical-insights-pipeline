@@ -300,8 +300,39 @@ def _ece(rows, t, bins=10):
                for v in groups.values())
 
 
+TEMPERATURE_GRID = [round(0.5 + 0.1 * i, 1) for i in range(46)]  # 0.5 .. 5.0
+
+
+def _fit_temperature(rows) -> float:
+    return min(TEMPERATURE_GRID, key=lambda t: _nll(rows, t))
+
+
+def held_out_temperature(rows, doc_ids: Sequence[str], seed: int = 0) -> list[dict]:
+    """Does the fitted temperature carry over to unseen documents?
+
+    The documents are shuffled (seed 0) and cut in half; T is fitted on one half and
+    NLL / ECE are measured on the other at T = 1 and at the fitted T, both ways round.
+    Fitting T on all the rows and scoring the same rows is in-sample; this is not.
+    """
+    docs = sorted(set(doc_ids))
+    random.Random(seed).shuffle(docs)
+    first = set(docs[: len(docs) // 2])
+    halves = {"A": [r for r, d in zip(rows, doc_ids, strict=True) if d in first],
+              "B": [r for r, d in zip(rows, doc_ids, strict=True) if d not in first]}
+    out = []
+    for fit_on, score_on in (("A", "B"), ("B", "A")):
+        t = _fit_temperature(halves[fit_on])
+        held = halves[score_on]
+        out.append({"fit_on": fit_on, "scored_on": score_on, "t": t,
+                    "n_fit": len(halves[fit_on]), "n_scored": len(held),
+                    "nll_at_1": _nll(held, 1.0), "nll_at_t": _nll(held, t),
+                    "ece_10_bins_at_1": _ece(held, 1.0), "ece_10_bins_at_t": _ece(held, t)})
+    return out
+
+
 def signal_report(gold: Sequence[str], logits: Sequence[Sequence[float]],
-                  fit_temperature: bool = True) -> dict:
+                  fit_temperature: bool = True,
+                  doc_ids: Sequence[str] | None = None) -> dict:
     """How much a teacher's outputs could teach, measured against gold labels.
 
     - calibration: accuracy vs confidence (ECE, NLL, confidence bands) and, for a
@@ -311,6 +342,8 @@ def signal_report(gold: Sequence[str], logits: Sequence[Sequence[float]],
       (1 - confidence), by gold label and by right / wrong, and as a student would
       see it after dividing the logits by T = 2 and 4
     - runner-up: when the teacher is wrong, how often its second choice is the gold label
+    - with doc_ids (and fit_temperature): the temperature fitted on half the documents and
+      scored on the other half (held_out_temperature)
     """
     rows = list(zip(gold, logits, strict=True))
     probs = [_softmax(lg) for _, lg in rows]
@@ -355,10 +388,12 @@ def signal_report(gold: Sequence[str], logits: Sequence[Sequence[float]],
                                                                      strict=True)),
     }
     if fit_temperature:
-        grid = [round(0.5 + 0.1 * i, 1) for i in range(46)]
-        best = min(grid, key=lambda t: _nll(rows, t))
+        best = _fit_temperature(rows)
         out["calibration_temperature"] = {"t": best, "nll": _nll(rows, best),
                                           "ece_10_bins": _ece(rows, best), "grid": [0.5, 5.0]}
+        if doc_ids is not None:
+            split = held_out_temperature(rows, doc_ids)
+            out["calibration_temperature"]["two_half_document_split"] = split
     return out
 
 
@@ -459,14 +494,17 @@ def teacher_signal(data: Path, out: Path, *, k: int = 5, seed: int = 0,
 def report_signal(teacher_dir: Path, data: Path, out_file: Path) -> dict:
     """Diagnostics of the step-0 logits (no model needed) -> out_file."""
     rows = [json.loads(line) for line in (data / "maccrobat_context.jsonl").open(encoding="utf-8")]
-    gold = {x["id"]: x["label"] for x in rows if x["in_scope"] and x["split"] in ("train", "dev")}
+    keep = [x for x in rows if x["in_scope"] and x["split"] in ("train", "dev")]
+    gold = {x["id"]: x["label"] for x in keep}
+    doc = {x["id"]: x["doc_id"] for x in keep}
     info = json.loads((teacher_dir / "folds.json").read_text())
     k = info["k"]
 
     def rep(logits: Mapping[str, list], held_out: bool):
         ids = sorted(logits)
         return signal_report([gold[i] for i in ids], [logits[i] for i in ids],
-                             fit_temperature=held_out)
+                             fit_temperature=held_out,
+                             doc_ids=[doc[i] for i in ids] if held_out else None)
 
     oof: dict[str, list] = {}
     for f in range(k):

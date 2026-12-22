@@ -255,6 +255,19 @@ def test_overconfident_teacher_gets_a_temperature_above_one():
     assert signal_report(gold, logits)["calibration_temperature"]["t"] > 1.0
 
 
+def test_two_half_split_fits_on_one_half_and_scores_the_other():
+    gold = ["present"] * 9 + ["absent"]
+    logits = [[10.0, 0.0, 0.0]] * 10
+    docs = [f"d{i // 2}" for i in range(10)]          # 5 documents, 2 examples each
+    r = signal_report(gold, logits, doc_ids=docs)["calibration_temperature"]
+    a, b = r["two_half_document_split"]
+    assert (a["fit_on"], a["scored_on"]) == ("A", "B")
+    assert (b["fit_on"], b["scored_on"]) == ("B", "A")
+    assert a["n_fit"] + a["n_scored"] == 10 and a["n_fit"] == b["n_scored"]
+    assert a["n_fit"] % 2 == 0                         # whole documents, never split
+    assert "two_half_document_split" not in signal_report(gold, logits)["calibration_temperature"]
+
+
 # ------------------------------------------------------------------ student runs
 
 

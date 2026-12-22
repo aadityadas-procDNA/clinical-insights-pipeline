@@ -23,10 +23,13 @@ chosen on dev.
 
 ## Teacher signal: out-of-fold logits (decided), in-sample as the control
 
-Dev diagnostics of the published teacher (cached dev scores, n = 1,748; nothing tuned):
+Dev diagnostics of the published teacher (cached dev scores, n = 1,748; nothing tuned;
+source: `results/distill/teacher_signal.json`, key `dev_published_teacher`):
 
 - Only mildly overconfident: ECE 0.0195, NLL 0.125; temperature scaling fits T ≈ 1.9 and
-  holds up under a 2-fold document split (held-out NLL 0.10 → 0.07 and 0.15 → 0.10).
+  holds up under a 2-fold document split (held-out NLL 0.10 → 0.07 and 0.15 → 0.10; key
+  `calibration_temperature.two_half_document_split`, added after step 0 so the check is
+  reproducible; the out-of-fold train logits give T 2.0 and 2.2 the same way).
 - The non-argmax mass is where the ambiguity is: median 1 − confidence is 6.4e-5 for gold
   *present*, 1.2e-2 for gold *uncertain*, 3.6e-3 on errors. On errors the gold label is the
   runner-up in 30 of 37.
