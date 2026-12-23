@@ -286,6 +286,7 @@ clf.predict([{"sentence": "No fever.", "start": 3, "end": 8}])
 - **Export.** `uv run python -m clinical_insights.context.export --src <checkpoint> --out outputs/hub/context-pubmedbert` converts an older `.pt` checkpoint and writes the model card from `results/`. It then reloads the exported files and re-predicts the dev split. Result: the same prediction as the Kaggle run for all 1,748 examples (`results/curve/pubmedbert/export_check.json`).
 - **Publish.** `hf upload intrinsicvardhan/clinical-context-pubmedbert outputs/hub/context-pubmedbert .` The repo was first uploaded private, then made public after review.
 - **Licence.** The weights are CC BY 4.0, inherited from the MACCROBAT training data. PubMedBERT itself is MIT.
+- **Distilled student** (phase 5): [`intrinsicvardhan/clinical-context-pubmedbert-6l`](https://huggingface.co/intrinsicvardhan/clinical-context-pubmedbert-6l), **private until reviewed**. It loads the same way (`ContextClassifier.load(...)`). `uv run python -m clinical_insights.context.export_student --src <saved model> --out outputs/hub/context-pubmedbert-6l` copies the files, reloads them on CPU and re-predicts dev: 0 of 1,748 labels differ from experiment E (`results/distill/E/export_check.json`). It then writes the card from `results/distill/`.
 
 ## Experiment tracking (MLflow and W&B)
 

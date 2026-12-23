@@ -1,0 +1,7 @@
+{
+ "n": 1748,
+ "device": "cpu",
+ "torch": "2.16.0+cpu",
+ "compared_with": "results/distill/E/int8_student_fp32_dev_predictions.jsonl",
+ "labels_changed": 0
+}
