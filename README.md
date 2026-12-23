@@ -17,6 +17,7 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 **Answer so far:**
 - **On the held-out test split**, PubMedBERT fine-tuned on all 8,979 training examples clearly beats ConText rules extended from training errors: macro-F1 **0.826 against 0.638**. The paired difference is +0.188, 95% CI [+0.080, +0.276]. This was the pre-registered comparison.
 - **On dev, the model needs roughly 500–1,000 labels to get ahead of the rules.** Below about 200 labels the rules win.
+- **A distilled half-size model (6 of 12 layers) runs about 2× faster on a CPU**, but scored 0.799 on test against the full model's 0.826. The pre-registered non-inferiority test was inconclusive: −0.027, 95% CI [−0.105, +0.046].
 
 ## Plan
 
@@ -27,7 +28,8 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 | 2 | Baselines: majority class, medspaCy ConText (default rules, then rules extended from train errors); macro-F1 with document-level bootstrap CIs; paired comparisons; subset scores | done |
 | 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against extended ConText; final test evaluation | done |
 | 4 | Error analysis; boundary-shift robustness (NER spans ≠ gold spans); out-of-domain checks (NegEx, BioScope) | done |
-| 5 | FastAPI service (`POST /context`), tests, Docker | |
+| 5 | Distillation into smaller students; int8 and CPU speed; pre-registered non-inferiority test | done |
+| 6 | FastAPI service (`POST /context`), tests, Docker | |
 
 ### Decisions so far
 
@@ -55,7 +57,7 @@ Paired bootstrap against default ConText (same document resamples for both metho
 | + type rule | +0.039 | [+0.012, +0.069] |
 | extended (both) | +0.088 | [+0.034, +0.147] |
 
-Source: `results/dev/*.json`. ConText's HYPOTHETICAL category maps to *uncertain*, chosen on train (macro-F1 0.586 vs 0.581 for *present*; `results/train/`). Test numbers are not computed yet.
+Source: `results/dev/*.json`. ConText's HYPOTHETICAL category maps to *uncertain*, chosen on train (macro-F1 0.586 vs 0.581 for *present*; `results/train/`). Test numbers are in "Final test results" below.
 
 **Extended ConText** (`context/rules.py`) adds rules found from default ConText's errors on the *train* split only:
 - 15 trigger phrases with at least 4 train misses each (refused, neither, resolved, disappeared, discontinued, suspicion of, ...);
@@ -209,6 +211,63 @@ In the pipeline an NER model supplies entity spans, and they rarely match the go
 - **Against entity-level judgement PubMedBERT does better.** But the audit sample is small and stratified, and always "present" already scores 47/60, so this is a hint, not a result.
 - The honest reading: BioScope measures **which annotation convention** a method follows, not whether it is correct. PubMedBERT learned MACCROBAT's entity-level convention.
 
+## Distillation (phase 5)
+
+**Question:** can a smaller student replace the fine-tuned PubMedBERT (the *teacher*, 109M parameters) without losing accuracy, and how much faster is it on a CPU?
+
+- **Plan:** `docs/distillation_plan.md`, with every decision and its reason.
+- **Notebook:** `notebooks/05_distillation.ipynb`.
+- **Code:**
+  - `clinical_insights.context.distill`: the loss, document folds, layer truncation and student training.
+  - `clinical_insights.context.distill_final`: the final-test scorer.
+- **Hardware:** training ran on Kaggle GPUs, the final test and speed runs on a Kaggle CPU.
+
+The student learns from the gold labels and from the teacher's probabilities, softened by a temperature T:
+
+```
+loss = α · T² · KL(softmax(teacher / T) ‖ softmax(student / T)) + (1 − α) · cross-entropy(student, gold)
+```
+
+Every choice was made on dev, with 3 seeds per setting:
+
+| Step | Finding | Source |
+|---|---|---|
+| 0. Teacher signal on train | The teacher's outputs on its own training data memorise **which** label is right, not how sure to be. On gold-uncertain training examples the teacher that saw them is right 96.3% of the time; teachers that did not see them (out-of-fold) are right 39.6%. The teacher is mildly overconfident: temperature scaling fits T = 1.8–2.2 on unseen documents. | `results/distill/teacher_signal.json` |
+| A. Which teacher signal | PubMedBERT-6L (every other layer, 67M parameters), mean dev macro-F1: gold labels only 0.833, in-sample teacher 0.859, out-of-fold teacher 0.834 (6 epochs) | `results/distill/A_pubmedbert6l/` |
+| B. T, α and epochs | Gold-only at 8 epochs reaches 0.852, so about half of A's gain was training longer. Best setting T = 2, α = 0.9: 0.870. It is the best of six settings on dev, so that number is optimistic. The steadiest effect of distillation is a narrower spread across seeds. | `results/distill/B_summary.json` |
+| C. Much smaller students | MiniLM-L6-H384 (22.7M): 0.785 gold-only, 0.799 distilled. tiny-biobert (13.9M): 0.802, 0.793. Neither reaches the 0.831 bar set beforehand. | `results/distill/C_summary.json` |
+| E. Saved student | PubMedBERT-6L (T = 2, α = 0.9) retrained with its weights saved: dev 0.884. int8 costs it 0.025 on dev; the teacher loses 0.015. | `results/distill/E/` |
+
+CPU speed (Kaggle Xeon, 4 threads; `results/distill/E/speed.json`):
+
+| | Teacher | Student |
+|---|---|---|
+| ms per entity, batch 1 (fp32 / int8) | 104 / 43 | 52 / 22 |
+| ms per entity, batch 32 (fp32 / int8) | 86 / 71 | 44 / 37 |
+| weights, MB (fp32 / int8) | 418 / 173 | 253 / 132 |
+
+**Final test.** The plan was committed (`03d9911`) before any test prediction existed, and the test was scored once (`results/distill/final/scores.json`):
+
+| Model | MACCROBAT test macro-F1 [95% CI] | NegEx binary macro-F1 [95% CI] |
+|---|---|---|
+| teacher fp32 | 0.826 [0.758–0.885] | 0.972 [0.964–0.980] |
+| teacher int8 | 0.828 [0.759–0.887] | 0.977 [0.969–0.984] |
+| student fp32 | 0.799 [0.732–0.866] | 0.965 [0.955–0.973] |
+| student int8 | 0.776 [0.709–0.849] | 0.967 [0.958–0.976] |
+
+- **H1 (primary), student minus teacher on test: −0.027, 95% CI [−0.105, +0.046]. Inconclusive** against the 0.03 non-inferiority margin. The interval cannot separate "about the same" from "clearly worse".
+- **int8 student on test (H2):** −0.049 [−0.129, +0.030], also inconclusive.
+- **NegEx (H3, H4):** both students are non-inferior, fp32 −0.008 [−0.016, +0.000] and int8 −0.005 [−0.013, +0.003].
+- **Why the student lost on test:**
+  - **Tie on disagreements.** The two models disagree on 41 test examples, and each matches gold on 20.
+  - **The student is slower to say *uncertain*.** On dev that only removed false alarms, and uncertain F1 rose from 0.692 to 0.766. On test it also missed six real hedges, and uncertain F1 fell from 0.615 to 0.549. Four of those six are one differential-diagnosis sentence.
+  - **Small numbers.** With 29 uncertain test labels, one sentence can flip the sign of the difference.
+  - **Details:** `results/distill/final/disagreements.json` and the plan's "Test disagreements" section.
+- **For the API:**
+  - The teacher stays the default model.
+  - The student is an option when speed matters more than finding every hedge.
+  - Temperature scaling (T ≈ 1.9, fitted on dev) could make the teacher's scores better calibrated; it is not applied yet.
+
 ## Model on Hugging Face
 
 The full-data model (seed 0) is public at [`intrinsicvardhan/clinical-context-pubmedbert`](https://huggingface.co/intrinsicvardhan/clinical-context-pubmedbert). Its card shows both dev and test results.
@@ -307,12 +366,14 @@ On Colab or Kaggle, set `CLINICAL_INSIGHTS_DATA` to a writable folder.
 
 ```
 src/clinical_insights/   installable package: data/ (corpora), context/ (rules, model.py classifier,
-                         train, export, metrics, evaluation), tracking.py (MLflow), later api/
+                         train, export, metrics, evaluation, distill, bench), tracking.py (MLflow),
+                         later api/
 tests/                   pytest
 data/manifest.json       SHA-256 of every raw file (data/raw/ is not committed)
 data/splits/             document ids per split and the scope rule (committed)
 results/                 metrics JSON per split and method (committed); results/curve/<model>/ for training runs
 kaggle/                  build_dataset.py (wheel + data + commit for the private Kaggle dataset);
-                         kernel/ Kaggle entry point for GPU training
+                         kernel*/ Kaggle entry points (learning curve, OOD, distillation, final test)
+docs/                    distillation_plan.md: phase 5 plan, decisions and results
 notebooks/               EDA and analysis
 ```
