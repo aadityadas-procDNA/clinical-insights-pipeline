@@ -2,7 +2,7 @@
 import pytest
 
 from clinical_insights.context import distill_final
-from clinical_insights.context.distill_final import MODELS, score, verdict
+from clinical_insights.context.distill_final import MODELS, disagreements, score, verdict
 
 
 @pytest.mark.parametrize("ci, expected", [
@@ -66,3 +66,19 @@ def test_a_worse_student_gets_a_negative_difference():
 def test_main_refuses_without_final(tmp_path):
     with pytest.raises(SystemExit, match="--final"):
         distill_final.main(tmp_path, final=False)
+
+
+def test_disagreements_count_who_matches_gold():
+    xs = [{"id": f"t{i}", "doc_id": "d0" if i < 2 else "d1", "label": lab}
+          for i, lab in enumerate(["uncertain", "uncertain", "present", "absent", "present"])]
+    teacher = ["uncertain", "uncertain", "uncertain", "absent", "absent"]
+    student = ["present", "uncertain", "present", "present", "uncertain"]  # last: both wrong
+    d = disagreements(xs, teacher, student, patterns={"t0": "hedge_cue"})
+    assert d["n_disagree"] == 4
+    assert d["right"] == {"teacher": 2, "student": 1, "neither": 1}
+    assert d["by_gold"]["uncertain"] == {"teacher": 1}
+    assert d["by_pattern"] == {"hedge_cue": {"teacher": 1},
+                               "unlabelled": {"student": 1, "teacher": 1, "neither": 1}}
+    assert d["uncertain"]["predicted"] == {"teacher": 3, "student": 2}
+    assert d["uncertain"]["predicted_and_gold"] == {"teacher": 2, "student": 1}
+    assert d["docs_of_uncertain_misses_by_student"] == {"d0": 1}

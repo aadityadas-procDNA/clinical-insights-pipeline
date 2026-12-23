@@ -11,6 +11,14 @@ prediction existed. Every comparison is (model - teacher fp32):
   H3            student fp32, NegEx, binary macro-F1 (uncertain -> present), by sentence
   H4            student int8, NegEx
 
+Descriptive follow-up, from the committed predictions (no Kaggle output needed):
+
+    uv run python -m clinical_insights.context.distill_final --describe --final
+
+writes results/distill/final/disagreements.json: where teacher and student fp32 differ on
+test, who matches gold, by gold label and by the hand-assigned pattern in
+disagreement_patterns.csv (my reading of each sentence, not a measurement).
+
 Writes results/distill/final/scores.json (aggregates only for NegEx, whose text and
 predictions stay out of the repo) and copies the MACCROBAT test and dev predictions
 (ids, labels, logits) to results/distill/final/predictions/.
@@ -18,6 +26,8 @@ predictions stay out of the repo) and copies the MACCROBAT test and dev predicti
 from __future__ import annotations
 
 import argparse
+import collections
+import csv
 import json
 import shutil
 from collections.abc import Sequence
@@ -89,6 +99,63 @@ def score(test: list[dict], negex: list[dict], preds: dict[str, dict[str, list[s
     return result
 
 
+def disagreements(xs: list[dict], teacher: Sequence[str], student: Sequence[str],
+                  patterns: dict[str, str] | None = None) -> dict:
+    """Examples where the two models differ, and which one matches gold."""
+    rows: list[dict] = []
+    by_gold = collections.defaultdict(collections.Counter)
+    by_pattern = collections.defaultdict(collections.Counter)
+    for x, t, s in zip(xs, teacher, student, strict=True):
+        if t == s:
+            continue
+        who = "teacher" if t == x["label"] else "student" if s == x["label"] else "neither"
+        pat = (patterns or {}).get(x["id"])
+        rows.append({"id": x["id"], "doc_id": x["doc_id"], "gold": x["label"],
+                     "teacher": t, "student": s, "right": who, "pattern": pat})
+        by_gold[x["label"]][who] += 1
+        if patterns is not None:
+            by_pattern[pat or "unlabelled"][who] += 1
+    pred_unc = {m: sum(p == "uncertain" for p in ps)
+                for m, ps in (("teacher", teacher), ("student", student))}
+    hit_unc = {m: sum(p == x["label"] == "uncertain" for x, p in zip(xs, ps, strict=True))
+               for m, ps in (("teacher", teacher), ("student", student))}
+    out = {"n": len(xs), "n_disagree": len(rows),
+           "right": dict(collections.Counter(r["right"] for r in rows)),
+           "by_gold": {k: dict(v) for k, v in sorted(by_gold.items())},
+           "uncertain": {"gold": sum(x["label"] == "uncertain" for x in xs),
+                         "predicted": pred_unc, "predicted_and_gold": hit_unc},
+           "docs_of_uncertain_misses_by_student": dict(collections.Counter(
+               r["doc_id"] for r in rows if r["gold"] == "uncertain" and r["right"] == "teacher"))}
+    if patterns is not None:
+        out["by_pattern"] = {k: dict(v) for k, v in sorted(by_pattern.items())}
+    out["examples"] = rows
+    return out
+
+
+def describe() -> dict:
+    """Disagreements on test (and dev, for comparison) from the committed predictions."""
+    from clinical_insights.context.evaluate import load
+
+    pdir = OUT / "predictions"
+    pat_file = OUT / "disagreement_patterns.csv"
+    with pat_file.open(encoding="utf-8", newline="") as f:
+        patterns = {r["id"]: r["pattern"] for r in csv.DictReader(f)}
+    result = {}
+    for split in ("test", "dev"):
+        xs = load(split)
+        t = _aligned(pdir / f"{split}_teacher_fp32.jsonl", xs)
+        s = _aligned(pdir / f"{split}_student_fp32.jsonl", xs)
+        result[split] = disagreements(xs, t, s, patterns if split == "test" else None)
+    (OUT / "disagreements.json").write_text(json.dumps(result, indent=1) + "\n")
+    for split, d in result.items():
+        print(f"{split}: {d['n_disagree']} of {d['n']} differ; right {d['right']}; "
+              f"uncertain predicted {d['uncertain']['predicted']}, "
+              f"correct {d['uncertain']['predicted_and_gold']} of {d['uncertain']['gold']}")
+        for k, v in d.get("by_pattern", {}).items():
+            print(f"  {k:26} {v}")
+    return result
+
+
 def _read(path: Path) -> dict[str, dict]:
     with path.open(encoding="utf-8") as f:
         return {r["id"]: r for r in map(json.loads, f)}
@@ -149,8 +216,17 @@ def main(pred_dir: Path, final: bool) -> dict:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--pred-dir", type=Path, required=True,
+    ap.add_argument("--pred-dir", type=Path,
                     help="downloaded Kaggle output (holds predictions/ and checks.json)")
     ap.add_argument("--final", action="store_true", help="allow scoring the test split")
+    ap.add_argument("--describe", action="store_true",
+                    help="disagreements from the committed predictions (after the final test)")
     args = ap.parse_args()
-    main(args.pred_dir, args.final)
+    if args.describe:
+        if not args.final:
+            raise SystemExit("this reads the test split: pass --final as well")
+        describe()
+    else:
+        if args.pred_dir is None:
+            ap.error("--pred-dir is required unless --describe")
+        main(args.pred_dir, args.final)

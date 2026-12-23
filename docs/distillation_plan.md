@@ -282,6 +282,63 @@ median of repeated runs: ms per entity, entities per second, size on disk, peak 
     - int8 does not hurt the teacher on either set (0.828 / 0.977, descriptive), unlike
       on dev (-0.015).
 
+- **Test disagreements, read one by one** (descriptive, after the final test, 2026-12-23).
+  Counts come from `distill_final --describe --final`, which reads the committed predictions
+  and writes `results/distill/final/disagreements.json`. The pattern of each example is my
+  reading of the sentence, recorded in `results/distill/final/disagreement_patterns.csv`;
+  it is a judgement, not a measurement.
+  - Teacher fp32 and student fp32 give different labels on **41 of 1,786** test examples.
+    The teacher matches gold on 20, the student on 20, neither on 1. Counted one example
+    at a time, the two models tie; the macro-F1 gap comes from *which* labels each gets.
+  - By pattern:
+
+    | pattern | what it looks like | teacher right | student right | neither |
+    |---|---|---|---|---|
+    | hedge cue | "differential diagnosis included ...", "X versus Y", "presumed to be due to" | 6 | 0 | 0 |
+    | hedge word, gold present | "suggested", "inferred", "likely", "suggestive confirmation" | 0 | 4 | 0 |
+    | state change | "discontinued", "removed", "cured", "ameliorated", "improved" | 5 | 7 | 0 |
+    | failed or refused action | "could not be extracted", "refused", "failed", "cancelled" | 6 | 3 | 1 |
+    | negation cue | "negative for", "instead of", "ruling out", "no change ... or expiration" | 3 | 3 | 0 |
+    | minimal quantity | "minimal ventilatory support" | 0 | 2 | 0 |
+    | other | | 0 | 1 | 0 |
+    | total | | 20 | 20 | 1 |
+
+  - **The one systematic difference is the uncertain label, in both directions.** The
+    teacher catches all 6 real hedges the student misses. The student is right on all 4
+    hedge words where gold says present. That is a single behaviour: the student needs more
+    before it says *uncertain*. The same behaviour shows on dev, with the opposite effect:
+
+    | | gold uncertain | predicted uncertain, teacher / student | correct, teacher / student | uncertain F1, teacher / student |
+    |---|---|---|---|---|
+    | dev | 26 | 26 / 21 | 18 / 18 | 0.692 / 0.766 |
+    | test | 29 | 36 / 22 | 20 / 14 | 0.615 / 0.549 |
+
+    On dev, predicting uncertain less often only removed false alarms, so uncertain F1 went
+    up. On test it also lost 6 real hedges, so it went down. Divided over three labels, the
+    uncertain F1 difference is about +0.025 of macro-F1 on dev and -0.022 on test, most of
+    each macro-F1 gap (+0.024 and -0.027).
+  - **Four of the six missed hedges are one sentence:** "The differential diagnosis of
+    subcutaneous cyst included epidermal inclusion cyst, thyroglossal duct cyst, branchial
+    cleft cyst, and dermoid cyst" (document 28151916, 4 of the 29 gold-uncertain labels,
+    which sit in only 16 of the 30 test documents). What-if, not a result: had the student
+    labelled those four uncertain, its test macro-F1 would be 0.835 instead of 0.799, above
+    the teacher's 0.826. A difference that one sentence can flip is the wide H1 interval
+    seen from the inside, and why the bootstrap resamples documents.
+  - **State changes and failed or refused actions (22 of 41) follow no single rule in the
+    gold labels**, so neither model can be consistently right there (teacher 11, student 10,
+    neither 1). In one sentence, "the inflammation ... as well as the fold structure had both
+    clearly ameliorated", *inflammation* is gold absent and *fold structure* gold present. In
+    one document, "the container could not be extracted" is present and "an attempt to remove
+    the object ... was unsuccessful" is absent. A cancelled surgery is present; a refused CT
+    is absent.
+  - **Negation cues split 3-3.** The student wins two "negative for" and one "instead of".
+    The teacher wins "ruling out" and two where a negation word sits nearby but does not
+    cover the entity, so gold is present: "no change during inspiration or expiration" and
+    "not only PAH, but also a thrombus".
+  - So the student is not worse across the board. It differs from the teacher in one
+    direction, a higher bar for *uncertain*, and with 26 to 29 uncertain examples per split
+    the cost of that bar can change sign from one handful of sentences to the next.
+
 ## Evaluation discipline
 
 - The test split is already spent on the teacher, so students, T, α and epochs are all chosen

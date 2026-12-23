@@ -1,0 +1,634 @@
+{
+ "test": {
+  "n": 1786,
+  "n_disagree": 41,
+  "right": {
+   "teacher": 20,
+   "student": 20,
+   "neither": 1
+  },
+  "by_gold": {
+   "absent": {
+    "teacher": 11,
+    "neither": 1,
+    "student": 4
+   },
+   "present": {
+    "student": 16,
+    "teacher": 3
+   },
+   "uncertain": {
+    "teacher": 6
+   }
+  },
+  "uncertain": {
+   "gold": 29,
+   "predicted": {
+    "teacher": 36,
+    "student": 22
+   },
+   "predicted_and_gold": {
+    "teacher": 20,
+    "student": 14
+   }
+  },
+  "docs_of_uncertain_misses_by_student": {
+   "21129213": 1,
+   "22665582": 1,
+   "28151916": 4
+  },
+  "by_pattern": {
+   "failed_or_refused_action": {
+    "student": 3,
+    "teacher": 6,
+    "neither": 1
+   },
+   "hedge_cue": {
+    "teacher": 6
+   },
+   "hedge_word_gold_present": {
+    "student": 4
+   },
+   "minimal_quantity": {
+    "student": 2
+   },
+   "negation_cue": {
+    "student": 3,
+    "teacher": 3
+   },
+   "other": {
+    "student": 1
+   },
+   "state_change": {
+    "teacher": 5,
+    "student": 7
+   }
+  },
+  "examples": [
+   {
+    "id": "18561524-E65",
+    "doc_id": "18561524",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "uncertain",
+    "right": "teacher",
+    "pattern": "state_change"
+   },
+   {
+    "id": "18561524-E76",
+    "doc_id": "18561524",
+    "gold": "present",
+    "teacher": "absent",
+    "student": "present",
+    "right": "student",
+    "pattern": "state_change"
+   },
+   {
+    "id": "18561524-E93",
+    "doc_id": "18561524",
+    "gold": "present",
+    "teacher": "absent",
+    "student": "present",
+    "right": "student",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "18666334-E10",
+    "doc_id": "18666334",
+    "gold": "present",
+    "teacher": "absent",
+    "student": "present",
+    "right": "student",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "18666334-E12",
+    "doc_id": "18666334",
+    "gold": "present",
+    "teacher": "absent",
+    "student": "present",
+    "right": "student",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "18666334-E13",
+    "doc_id": "18666334",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "uncertain",
+    "right": "teacher",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "18666334-E19",
+    "doc_id": "18666334",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "state_change"
+   },
+   {
+    "id": "18787726-E34",
+    "doc_id": "18787726",
+    "gold": "present",
+    "teacher": "absent",
+    "student": "present",
+    "right": "student",
+    "pattern": "minimal_quantity"
+   },
+   {
+    "id": "18787726-E45",
+    "doc_id": "18787726",
+    "gold": "absent",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "neither",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "21129213-E35",
+    "doc_id": "21129213",
+    "gold": "uncertain",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "hedge_cue"
+   },
+   {
+    "id": "21672201-E115",
+    "doc_id": "21672201",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "state_change"
+   },
+   {
+    "id": "21672201-E117",
+    "doc_id": "21672201",
+    "gold": "present",
+    "teacher": "absent",
+    "student": "present",
+    "right": "student",
+    "pattern": "minimal_quantity"
+   },
+   {
+    "id": "22665582-E19",
+    "doc_id": "22665582",
+    "gold": "uncertain",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "hedge_cue"
+   },
+   {
+    "id": "24526194-E50",
+    "doc_id": "24526194",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": "hedge_word_gold_present"
+   },
+   {
+    "id": "24654246-E35",
+    "doc_id": "24654246",
+    "gold": "absent",
+    "teacher": "present",
+    "student": "absent",
+    "right": "student",
+    "pattern": "negation_cue"
+   },
+   {
+    "id": "24654246-E61",
+    "doc_id": "24654246",
+    "gold": "present",
+    "teacher": "present",
+    "student": "absent",
+    "right": "teacher",
+    "pattern": "negation_cue"
+   },
+   {
+    "id": "24898994-E44",
+    "doc_id": "24898994",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "negation_cue"
+   },
+   {
+    "id": "25410034-E36",
+    "doc_id": "25410034",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": "state_change"
+   },
+   {
+    "id": "26629302-E26",
+    "doc_id": "26629302",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": "other"
+   },
+   {
+    "id": "27980272-E70",
+    "doc_id": "27980272",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": "hedge_word_gold_present"
+   },
+   {
+    "id": "27980272-E73",
+    "doc_id": "27980272",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": "hedge_word_gold_present"
+   },
+   {
+    "id": "27980272-E126",
+    "doc_id": "27980272",
+    "gold": "absent",
+    "teacher": "present",
+    "student": "absent",
+    "right": "student",
+    "pattern": "state_change"
+   },
+   {
+    "id": "27980272-E129",
+    "doc_id": "27980272",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "state_change"
+   },
+   {
+    "id": "27980272-E130",
+    "doc_id": "27980272",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": "state_change"
+   },
+   {
+    "id": "28057913-E50",
+    "doc_id": "28057913",
+    "gold": "present",
+    "teacher": "present",
+    "student": "absent",
+    "right": "teacher",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "28151916-E20",
+    "doc_id": "28151916",
+    "gold": "uncertain",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "hedge_cue"
+   },
+   {
+    "id": "28151916-E21",
+    "doc_id": "28151916",
+    "gold": "uncertain",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "hedge_cue"
+   },
+   {
+    "id": "28151916-E22",
+    "doc_id": "28151916",
+    "gold": "uncertain",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "hedge_cue"
+   },
+   {
+    "id": "28151916-E23",
+    "doc_id": "28151916",
+    "gold": "uncertain",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "hedge_cue"
+   },
+   {
+    "id": "28207542-E19",
+    "doc_id": "28207542",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "state_change"
+   },
+   {
+    "id": "28207542-E111",
+    "doc_id": "28207542",
+    "gold": "absent",
+    "teacher": "present",
+    "student": "absent",
+    "right": "student",
+    "pattern": "negation_cue"
+   },
+   {
+    "id": "28207542-E169",
+    "doc_id": "28207542",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "28265107-E11",
+    "doc_id": "28265107",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": "hedge_word_gold_present"
+   },
+   {
+    "id": "28265107-E17",
+    "doc_id": "28265107",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": "state_change"
+   },
+   {
+    "id": "28265107-E18",
+    "doc_id": "28265107",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": "state_change"
+   },
+   {
+    "id": "28265107-E20",
+    "doc_id": "28265107",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "28353604-E15",
+    "doc_id": "28353604",
+    "gold": "present",
+    "teacher": "present",
+    "student": "absent",
+    "right": "teacher",
+    "pattern": "negation_cue"
+   },
+   {
+    "id": "28353604-E86",
+    "doc_id": "28353604",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "28353604-E112",
+    "doc_id": "28353604",
+    "gold": "absent",
+    "teacher": "present",
+    "student": "absent",
+    "right": "student",
+    "pattern": "negation_cue"
+   },
+   {
+    "id": "28383413-E98",
+    "doc_id": "28383413",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": "failed_or_refused_action"
+   },
+   {
+    "id": "28559815-E32",
+    "doc_id": "28559815",
+    "gold": "present",
+    "teacher": "absent",
+    "student": "present",
+    "right": "student",
+    "pattern": "state_change"
+   }
+  ]
+ },
+ "dev": {
+  "n": 1748,
+  "n_disagree": 17,
+  "right": {
+   "student": 9,
+   "teacher": 6,
+   "neither": 2
+  },
+  "by_gold": {
+   "absent": {
+    "student": 2,
+    "teacher": 2,
+    "neither": 1
+   },
+   "present": {
+    "teacher": 2,
+    "student": 5,
+    "neither": 1
+   },
+   "uncertain": {
+    "student": 2,
+    "teacher": 2
+   }
+  },
+  "uncertain": {
+   "gold": 26,
+   "predicted": {
+    "teacher": 26,
+    "student": 21
+   },
+   "predicted_and_gold": {
+    "teacher": 18,
+    "student": 18
+   }
+  },
+  "docs_of_uncertain_misses_by_student": {
+   "22814979": 1,
+   "28151860": 1
+  },
+  "examples": [
+   {
+    "id": "16778410-E22",
+    "doc_id": "16778410",
+    "gold": "absent",
+    "teacher": "present",
+    "student": "absent",
+    "right": "student",
+    "pattern": null
+   },
+   {
+    "id": "19214295-E81",
+    "doc_id": "19214295",
+    "gold": "present",
+    "teacher": "present",
+    "student": "uncertain",
+    "right": "teacher",
+    "pattern": null
+   },
+   {
+    "id": "19860925-E21",
+    "doc_id": "19860925",
+    "gold": "uncertain",
+    "teacher": "present",
+    "student": "uncertain",
+    "right": "student",
+    "pattern": null
+   },
+   {
+    "id": "21308977-E47",
+    "doc_id": "21308977",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": null
+   },
+   {
+    "id": "22218279-E39",
+    "doc_id": "22218279",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": null
+   },
+   {
+    "id": "22814979-E28",
+    "doc_id": "22814979",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": null
+   },
+   {
+    "id": "22814979-E104",
+    "doc_id": "22814979",
+    "gold": "uncertain",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "teacher",
+    "pattern": null
+   },
+   {
+    "id": "23678274-E68",
+    "doc_id": "23678274",
+    "gold": "absent",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "neither",
+    "pattern": null
+   },
+   {
+    "id": "26228535-E70",
+    "doc_id": "26228535",
+    "gold": "present",
+    "teacher": "present",
+    "student": "absent",
+    "right": "teacher",
+    "pattern": null
+   },
+   {
+    "id": "26257516-E36",
+    "doc_id": "26257516",
+    "gold": "absent",
+    "teacher": "absent",
+    "student": "present",
+    "right": "teacher",
+    "pattern": null
+   },
+   {
+    "id": "26264228-E24",
+    "doc_id": "26264228",
+    "gold": "present",
+    "teacher": "absent",
+    "student": "present",
+    "right": "student",
+    "pattern": null
+   },
+   {
+    "id": "26313770-E73",
+    "doc_id": "26313770",
+    "gold": "absent",
+    "teacher": "present",
+    "student": "absent",
+    "right": "student",
+    "pattern": null
+   },
+   {
+    "id": "26361640-E32",
+    "doc_id": "26361640",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": null
+   },
+   {
+    "id": "26361640-E36",
+    "doc_id": "26361640",
+    "gold": "uncertain",
+    "teacher": "present",
+    "student": "uncertain",
+    "right": "student",
+    "pattern": null
+   },
+   {
+    "id": "28151860-E29",
+    "doc_id": "28151860",
+    "gold": "uncertain",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "teacher",
+    "pattern": null
+   },
+   {
+    "id": "28321073-E54",
+    "doc_id": "28321073",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "present",
+    "right": "student",
+    "pattern": null
+   },
+   {
+    "id": "28321073-E70",
+    "doc_id": "28321073",
+    "gold": "present",
+    "teacher": "uncertain",
+    "student": "absent",
+    "right": "neither",
+    "pattern": null
+   }
+  ]
+ }
+}
