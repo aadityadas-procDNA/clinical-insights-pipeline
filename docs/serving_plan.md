@@ -1,6 +1,6 @@
 # Phase 6 plan: serving the context models (FastAPI, then ONNX Runtime)
 
-Status: **draft for review**. Nothing here is built yet.
+Status: **approved 2026-12-24**. Step 1 is built (`src/clinical_insights/serve/`, `tests/test_api.py`).
 
 ## Questions
 
@@ -145,7 +145,9 @@ verification can also run locally for one model at a time.
 
 ## Tests
 
-- **API tests with a fake engine** (FastAPI's dependency override): valid batches, the 422
+- **API tests with a fake engine**: `create_app(load=...)` takes the model loader as an argument,
+  so the tests run the real app, startup included, with fake engines. (Chosen over FastAPI's
+  dependency override, which would skip the startup code.) Valid batches, the 422
   cases (span out of range, empty span, too many items, sentence too long), the unknown-model
   400, warnings, the response schema, `/health` and `/models`. Fast, no model download.
 - **Engine parity test:** a tiny random-weight model (as the existing distillation tests use)

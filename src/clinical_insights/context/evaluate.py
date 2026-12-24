@@ -18,6 +18,7 @@ import re
 from collections.abc import Sequence
 
 from clinical_insights.context import HUB_MODEL, HUB_REVISION, LABELS
+from clinical_insights.context.cues import STANDARD_NEGATION
 from clinical_insights.context.metrics import bootstrap_macro_f1, report
 from clinical_insights.context.rules import ConTextBaseline, ExtendedConText, MajorityBaseline
 from clinical_insights.data.maccrobat import OUT as DATASET
@@ -46,10 +47,8 @@ METHODS = {
     "context_ext_type_rule_only": lambda: ExtendedConText(triggers=False),
 }
 
-# For the "vocabulary" subset: does a textbook negation word sit within 6
-# tokens of the entity? Fixed list, chosen before looking at results.
-STANDARD_NEGATION = {"no", "not", "without", "denies", "denied", "negative", "neither", "nor",
-                     "never"}
+# For the "vocabulary" subset: does a textbook negation word (cues.STANDARD_NEGATION)
+# sit within 6 tokens of the entity?
 _TOKEN = re.compile(r"\w+|[^\w\s]")
 
 
