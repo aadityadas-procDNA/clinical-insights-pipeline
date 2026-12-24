@@ -115,8 +115,8 @@ network or disk.
   Memory is the reason: in experiment E the teacher alone peaked around 1.7 GB in fp32 during
   benchmarking, and this laptop often has under 1.5 GB free. Locally we load one model; the
   Docker image can load both.
-- **Student while it is private:** it loads from a local folder (`CONTEXT_STUDENT_PATH`) until
-  the Hub repo is public; no token goes into code or images.
+- **Student:** public since 2026-12-24, so it loads from the Hub at its pinned commit like the
+  teacher. `CONTEXT_STUDENT_PATH` remains as an option for a local folder (e.g. offline work).
 
 ## ONNX Runtime experiment (step 3), fixed before any ONNX number exists
 
