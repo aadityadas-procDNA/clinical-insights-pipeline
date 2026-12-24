@@ -178,6 +178,44 @@ and a notebook session is not a place to host a service. Hugging Face Docker Spa
 host it properly, but the Hub docs now say compute Spaces need a paid plan, so that is out
 unless the user decides otherwise.
 
+## Step 2 result (Kaggle CPU kernel, 2026-12-24)
+
+Source: `results/serving/http.json` (code `fe50eb8`; Intel Xeon @ 2.20GHz, 4 logical CPUs,
+4 threads, torch 2.11.0+cpu; 256 in-scope dev examples, warm-up 1, median of 5 passes).
+
+| | Teacher | Student |
+|---|---|---|
+| batch 1, ms per entity: direct / HTTP | 89.3 / 109.3 | 46.0 / 58.2 |
+| batch 32, ms per entity: direct / HTTP | 141.6 / 142.6 | 71.4 / 71.6 |
+| HTTP minus direct, batch 1 (ms per request) | 20.0 | 12.3 |
+| server memory once loaded / peak (MB) | 948 / 1,366 | 784 / 1,053 |
+| direct process peak (MB) | 1,343 | 1,017 |
+| startup, process start to ready (s) | 11.5 | 10.9 |
+| labels differing, HTTP vs direct (of 256) | 0 | 0 |
+
+Reading:
+
+- **The API layer costs little memory** (server peak minus direct peak: 23 MB teacher, 36 MB
+  student) and nothing in accuracy (identical labels; largest score difference 0.0).
+- **At batch 1 it adds 20 ms (teacher) and 12 ms (student) per request**, 22% and 27% of the
+  direct time; at batch 32 under 1%. A fixed cost of HTTP, JSON and validation would be the
+  same for both models, so part of the gap probably has another cause (one candidate: the
+  model runs on a worker thread, not the main thread). Not tested yet.
+- **Batch 32 was slower per entity than batch 1** (teacher 141.6 vs 89.3 ms, direct), the
+  opposite of experiment E on a Kaggle GPU machine's CPU (85.7 vs 104.4) with the same 256
+  examples and the same batching. Padding is part of the story: each batch is padded to its
+  longest sentence, so batch 32 computed 2.51x the real token positions (5.25x the
+  attention pairs); sorted by length first it would be 1.3x. Why E's CPU absorbed the waste
+  and this one did not is not known (different CPU, torch build +cu130 vs +cpu).
+  The "batching is where the speed comes from" reason given above held on E's machine only.
+- Startup 11 s is warm: the first server start in the kernel (the smoke run) took 33 s.
+- Student vs teacher through the API at batch 1: 58.2 vs 109.3 ms, 1.9x faster, as in E.
+
+Possible next checks (not done): run E's own `bench speed` in this CPU kernel (is batch 32
+slow because of the machine or because of our path?); sort items by length inside a request
+before batching (predicted to help on both machines; order restored before returning);
+time direct calls from a worker thread.
+
 ## Tests
 
 - **API tests with a fake engine**: `create_app(load=...)` takes the model loader as an argument,
