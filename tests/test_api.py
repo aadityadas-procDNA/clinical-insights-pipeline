@@ -115,6 +115,43 @@ def test_warning_when_the_span_starts_with_a_negation_word(client):
         [], ["span_starts_with_negation"], ["span_starts_with_negation"]]
 
 
+def test_entity_text_instead_of_offsets(client, engines):
+    r = post(client, [{"sentence": SENT, "entity": "Chest Pain"}])
+    assert r.status_code == 200
+    res = r.json()["results"][0]
+    assert (res["start"], res["end"], res["entity"]) == (PAIN["start"], PAIN["end"], "chest pain")
+    assert engines["teacher"].calls == [[PAIN]]  # the engine sees offsets only
+
+
+def test_repeated_entity_needs_an_occurrence(client):
+    s = "No fever on admission, but fever on day 3."
+    r = post(client, [{"sentence": s, "entity": "fever"}])
+    assert r.status_code == 422 and "occurs 2 times" in r.text and "(27, 32)" in r.text
+    second = post(client, [{"sentence": s, "entity": "fever", "occurrence": 2}]).json()
+    assert second["results"][0]["start"] == 27
+
+
+@pytest.mark.parametrize("item,message", [
+    ({"sentence": SENT, "entity": "cough"}, "not found"),
+    ({"sentence": SENT, "entity": "pain", "occurrence": 2}, "occurs 1 time"),
+    ({**PAIN, "entity": "chest pain"}, "not both"),
+    ({**PAIN, "occurrence": 1}, "only applies with entity"),
+    ({"sentence": SENT}, "give start and end, or entity"),
+])
+def test_entity_mode_errors(client, item, message):
+    r = post(client, [item])
+    assert r.status_code == 422 and message in r.text
+
+
+def test_spans_endpoint_needs_no_model():
+    app = create_app(load=lambda settings: Registry({}, "teacher"))
+    c = TestClient(app)  # lifespan not run: no models, /spans still works
+    r = c.post("/spans", json={"sentence": "No fever on admission, but fever on day 3.",
+                               "entity": "fever"})
+    assert r.json() == {"matches": [{"start": 3, "end": 8, "text": "fever"},
+                                    {"start": 27, "end": 32, "text": "fever"}]}
+
+
 def test_models_and_health(client):
     m = client.get("/models").json()
     assert m["default"] == "teacher"

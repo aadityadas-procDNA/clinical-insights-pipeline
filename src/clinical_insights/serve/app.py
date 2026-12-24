@@ -33,8 +33,11 @@ from clinical_insights.serve.schemas import (
     ModelInfo,
     ModelsResponse,
     Result,
+    SpansRequest,
+    SpansResponse,
 )
 from clinical_insights.serve.settings import Settings
+from clinical_insights.serve.spans import find_spans
 
 _WORD = re.compile(r"\w+")
 
@@ -93,13 +96,21 @@ def create_app(load: Callable[[Settings], Registry] = load_registry) -> FastAPI:
         if engine is None:
             raise HTTPException(400, f"model {name!r} is not loaded; loaded: "
                                      f"{sorted(registry.engines)}")
-        items = [it.model_dump() for it in request.items]
+        items = [{"sentence": it.sentence, "start": it.start, "end": it.end}
+                 for it in request.items]
         with registry.lock:
             predictions = engine.predict(items)
         return ContextResponse(
             model=ModelInfo(**engine.info),
-            results=[Result(label=p["label"], scores=p["scores"], warnings=item_warnings(it))
+            results=[Result(start=it.start, end=it.end, entity=it.sentence[it.start:it.end],
+                            label=p["label"], scores=p["scores"], warnings=item_warnings(it))
                      for p, it in zip(predictions, request.items, strict=True)])
+
+    @app.post("/spans", response_model=SpansResponse)
+    def spans(request: SpansRequest) -> SpansResponse:
+        """Every place `entity` occurs in `sentence` (case-insensitive, whole words), with the
+        start and end to send to /context. Needs no model."""
+        return SpansResponse(matches=find_spans(request.sentence, request.entity))
 
     @app.get("/models", response_model=ModelsResponse)
     def models(registry: RegistryDep) -> ModelsResponse:
