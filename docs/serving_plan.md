@@ -162,7 +162,7 @@ the experiments, measurements move to free cloud CPUs, and the laptop keeps the 
 | Work | Where | Why |
 |---|---|---|
 | Unit and API tests, trying `/docs` by hand with the student | laptop | small; no download for tests |
-| HTTP latency and server memory, teacher and student (step 2) | Kaggle CPU kernel | same CPU as experiment E, so numbers are comparable; memory is not the bottleneck |
+| HTTP latency and server memory, teacher and student (step 2) | Kaggle CPU kernel | memory is not the bottleneck; no GPU quota used. Experiment E timed the CPU of a GPU kernel, which may be a different CPU, so the direct-call baseline is re-measured in the same kernel, not borrowed from E |
 | ONNX export check and benchmark (step 3) | Kaggle CPU kernel | as planned |
 | Calling the teacher by hand | Colab notebook | server started in the background, called from notebook cells |
 
