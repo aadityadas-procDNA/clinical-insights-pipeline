@@ -373,6 +373,32 @@ likely reason is that at batch 1 the fixed cost per call, Python dispatching eac
 operation, is a large share, while large batches are dominated by matrix multiplications that
 both engines do at similar speed; this was not tested).
 
+## Step 4: the engine is a setting (2026-12-28)
+
+- `CONTEXT_ENGINE=onnx` (default, the step 3 decision) or `pytorch`. `OnnxEngine` has the same
+  two members as `PyTorchEngine` (`info`, `predict`), so the app code did not change, only
+  the loader. `/models` reports `"engine": "onnxruntime"` and the same parameter count as
+  PyTorch (written into `onnx.json` at export).
+- `CONTEXT_<NAME>_PATH` points at a folder for the chosen engine: an exported ONNX folder, or
+  a PyTorch folder. A PyTorch folder given to the ONNX engine is refused with a clear error.
+- Without a local path, the ONNX engine downloads only the `onnx/` folder of the model's Hub
+  repo at a pinned commit (`settings.ONNX_REVISIONS`). Those files are **not published yet**
+  (that needs the owner's decision), so for now the ONNX engine needs a local folder, and the
+  error message says so. The Colab notebook sets `CONTEXT_ENGINE=pytorch` until then.
+- `CONTEXT_THREADS` goes to ONNX Runtime's intra-op threads; torch is not imported at all on
+  the ONNX path (a test loads the service's engines in a fresh process and checks).
+- `CONTEXT_BATCH_SIZE` (default 32, unchanged): step 3 found batch 1 fastest per entity on the
+  Kaggle CPU and experiment E found 32 fastest on its CPU, so it is a per-machine setting.
+
+**Checked locally (Windows laptop, student, one run each, not a benchmark):**
+- Export from the local PyTorch folder (`outputs/hub/context-pubmedbert-6l`): 66,368,259
+  parameters, 254 MB (graph plus `model.onnx.data`), opset 20, torch 2.16.0+cpu.
+- Verification on all 1,748 dev examples, as on Kaggle: 0 labels changed, largest
+  probability difference 3.0e-5, dev macro-F1 0.8841 for both engines.
+- The real server (uvicorn) started once per engine and given the same 4 items: identical
+  labels, largest score difference 1.2e-7. Ready (until `/health` answered) in 1.7 s with ONNX
+  Runtime and 10.1 s with PyTorch: one measurement each, which includes importing torch.
+
 ## Tests
 
 - **API tests with a fake engine**: `create_app(load=...)` takes the model loader as an argument,
@@ -415,7 +441,7 @@ business-logic layer; the `Engine` interface is where that would plug in.
    engine calls, startup time, server peak memory, teacher and student. A Colab notebook for
    calling the teacher by hand.
 3. ONNX export, dev verification, Kaggle CPU benchmark. Checkpoint: results and the decision.
-4. `OnnxEngine` in the app (configurable engine).
+4. `OnnxEngine` in the app (configurable engine). Done 2026-12-28 (see "Step 4").
 5. Docker images (PyTorch and ONNX Runtime) and their sizes.
 6. README section; Hub cards mention the API.
 

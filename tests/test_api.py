@@ -187,3 +187,14 @@ def test_settings_from_env():
     assert Settings.from_env({"CONTEXT_MODELS": "student"}).default == "student"
     with pytest.raises(ValueError):
         Settings.from_env({"CONTEXT_MODELS": "teacher,large"})
+
+
+def test_settings_engine_and_batch_size():
+    assert Settings.from_env({}).engine == "onnx"  # the step 3 decision
+    assert Settings.from_env({}).batch_size == 32
+    s = Settings.from_env({"CONTEXT_ENGINE": " PyTorch ", "CONTEXT_BATCH_SIZE": "1"})
+    assert s.engine == "pytorch" and s.batch_size == 1
+    with pytest.raises(ValueError, match="CONTEXT_ENGINE"):
+        Settings.from_env({"CONTEXT_ENGINE": "tensorrt"})
+    with pytest.raises(ValueError, match="CONTEXT_BATCH_SIZE"):
+        Settings.from_env({"CONTEXT_BATCH_SIZE": "0"})

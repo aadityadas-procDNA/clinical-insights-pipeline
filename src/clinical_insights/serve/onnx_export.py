@@ -81,6 +81,8 @@ def export_model(clf, out: Path, *, source: dict) -> dict:
     info = {**source, "exporter": "torch.onnx.export(dynamo=True)", "torch": torch.__version__,
             "onnx": onnx.__version__,
             "opset": next(o.version for o in graph.opset_import if o.domain in ("", "ai.onnx")),
+            # the PyTorch model's count, so /models reports the same number for both engines
+            "parameters": sum(p.numel() for p in clf.model.parameters()),
             # the exporter may put the weights in model.onnx.data next to the graph: hash both
             "sha256": {f.name: sha256(f) for f in sorted(out.glob("model.onnx*"))},
             "model_mb": sum(f.stat().st_size for f in out.glob("model.onnx*")) / 2**20,

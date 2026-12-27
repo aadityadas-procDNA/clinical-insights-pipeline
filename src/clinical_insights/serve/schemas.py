@@ -105,7 +105,7 @@ class ModelInfo(BaseModel):
     name: str
     repo: str
     revision: str | None = Field(description="Hub commit; null when loaded from a local folder")
-    engine: str
+    engine: str = Field(description="pytorch or onnxruntime")
     parameters: int
 
 

@@ -7,8 +7,9 @@ Design notes (details in docs/serving_plan.md):
 - Endpoints are plain `def`: inference is CPU-bound, so FastAPI runs each call in a worker
   thread and the event loop stays free. An `async def` endpoint calling the model would
   block the loop, and every other request, /health included, would wait.
-- One lock around inference: PyTorch already spreads one batch over all inference threads,
-  so two batches at once would compete for the same cores and both get slower.
+- One lock around inference: either engine (PyTorch or ONNX Runtime, CONTEXT_ENGINE) already
+  spreads one batch over all inference threads, so two batches at once would compete for
+  the same cores and both get slower.
 - create_app(load=...) takes the loader as an argument, so tests run the real app,
   lifespan included, with fake engines and no model download.
 """

@@ -18,6 +18,8 @@ from clinical_insights.context.model import (  # noqa: E402
     MarkerClassifier,
     save_classifier,
 )
+from clinical_insights.serve import engines  # noqa: E402
+from clinical_insights.serve.engines import OnnxEngine, PyTorchEngine  # noqa: E402
 from clinical_insights.serve.onnx_export import decide, export_model, verify  # noqa: E402
 from clinical_insights.serve.onnx_model import OnnxClassifier, softmax  # noqa: E402
 
@@ -55,6 +57,7 @@ def test_export_writes_the_folder_and_records_how(folders):
     assert {"model.onnx", "config.json", "onnx.json", "tokenizer.json"} <= set(info["files"])
     assert info["exporter"].startswith("torch.onnx.export") and info["opset"] >= 17
     assert "model.onnx" in info["sha256"] and info["model_mb"] > 0
+    assert info["parameters"] > 0
     assert set(info["sha256"]) == {f.name for f in onnx_dir.glob("model.onnx*")}
     assert json.loads((onnx_dir / "onnx.json").read_text())["sha256"] == info["sha256"]
 
@@ -124,3 +127,57 @@ def test_tokenizer_matches_transformers(folders):
             encode(hf, it["sentence"], it["start"], it["end"], 32)
     assert (rt.cls_token_id, rt.sep_token_id, rt.pad_token_id) == \
         (hf.cls_token_id, hf.sep_token_id, hf.pad_token_id)
+
+
+def test_onnx_engine_matches_pytorch_engine_and_describes_itself(folders):
+    pt_dir, onnx_dir, _ = folders
+    pt = PyTorchEngine.load("student", local_path=str(pt_dir), batch_size=3)
+    ox = OnnxEngine.load("student", local_path=str(onnx_dir), threads=1, batch_size=3)
+    assert [p["label"] for p in pt.predict(items())] == [o["label"] for o in ox.predict(items())]
+    assert ox.info == {"name": "student", "repo": pt.info["repo"], "revision": None,
+                       "engine": "onnxruntime", "parameters": pt.info["parameters"]}
+
+
+def test_onnx_engine_without_published_files_explains_what_to_do(monkeypatch):
+    monkeypatch.setitem(engines.ONNX_REVISIONS, "teacher", None)
+    with pytest.raises(RuntimeError, match="CONTEXT_TEACHER_PATH"):
+        OnnxEngine.load("teacher")
+
+
+def test_onnx_engine_downloads_only_the_onnx_folder_at_the_pinned_commit(folders, tmp_path,
+                                                                        monkeypatch):
+    import shutil
+
+    import huggingface_hub
+
+    shutil.copytree(folders[1], tmp_path / "onnx")
+    calls = []
+
+    def fake_download(repo, *, revision, allow_patterns):
+        calls.append((repo, revision, allow_patterns))
+        return str(tmp_path)
+
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", fake_download)
+    monkeypatch.setitem(engines.ONNX_REVISIONS, "student", "abc123")
+    engine = OnnxEngine.load("student")
+    assert calls == [(engines.MODELS["student"][0], "abc123", ["onnx/*"])]
+    assert engine.info["revision"] == "abc123" and engine.info["engine"] == "onnxruntime"
+
+
+def test_onnx_engine_rejects_a_pytorch_folder(folders):
+    with pytest.raises(FileNotFoundError, match="model.onnx"):
+        OnnxEngine.load("student", local_path=str(folders[0]))
+
+
+def test_app_with_onnx_engine_never_imports_torch(folders):
+    """The service as the ONNX Runtime image runs it: settings -> engines, no torch."""
+    code = ("import sys, json\n"
+            "from clinical_insights.serve.engines import load_engines\n"
+            "from clinical_insights.serve.settings import Settings\n"
+            f"s = Settings(models=('student',), local_paths={{'student': {str(folders[1])!r}}}, "
+            "threads=1)\n"
+            f"load_engines(s)['student'].predict({items()!r})\n"
+            "print(json.dumps('torch' in sys.modules))")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                         check=True).stdout.strip().splitlines()[-1]
+    assert out == "false"

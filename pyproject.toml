@@ -45,6 +45,7 @@ export = [
 # group and the model code, not notebooks or tracking.
 serve = [
     "fastapi==0.168.3",
+    "huggingface-hub==2.8.0",  # the ONNX engine downloads its files from the Hub
     "onnxruntime==1.32.0",
     "tokenizers==0.23.3",
     "uvicorn==0.58.0",

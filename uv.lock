@@ -401,6 +401,7 @@ export = [
 ]
 serve = [
     { name = "fastapi" },
+    { name = "huggingface-hub" },
     { name = "onnxruntime" },
     { name = "tokenizers" },
     { name = "uvicorn" },
@@ -443,6 +444,7 @@ export = [
 ]
 serve = [
     { name = "fastapi", specifier = "==0.168.3" },
+    { name = "huggingface-hub", specifier = "==2.8.0" },
     { name = "onnxruntime", specifier = "==1.32.0" },
     { name = "tokenizers", specifier = "==0.23.3" },
     { name = "uvicorn", specifier = "==0.58.0" },
