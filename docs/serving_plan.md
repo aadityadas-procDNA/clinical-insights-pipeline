@@ -150,6 +150,23 @@ network or disk.
 6. **Not in scope unless asked:** ONNX Runtime int8. PyTorch int8 cost the student uncertain
    recall on dev (18 → 15 of 26), so any int8 model would need the same dev check first.
 
+**Additions (2026-12-27, before any ONNX number exists; the decision rule is unchanged):**
+- The two engines' passes alternate in one process (A B, B A, ...): the step 2 checks found
+  about 15% differences between separate processes for the same work. "Faster" means a lower
+  median over the 5 alternating passes; how many of the 5 back-to-back repeats ONNX Runtime
+  won is reported next to it.
+- Batch sizes 1, 2, 4, 8, 16 and 32, not only 1 and 32: the step 2 CPU was slower at 32 than
+  at 1, so the useful batch size has to be found, for both engines.
+- Exporter: `torch.onnx.export(dynamo=True)` (the torch.export-based one; the older
+  TorchScript exporter is deprecated). The example input has batch 2, so the exporter cannot
+  fix the batch dimension to 1.
+- The ONNX side reads the tokenizer with the `tokenizers` library, not transformers, because
+  importing transformers imports torch whenever torch is installed. Same `tokenizer.json`;
+  0 token-id differences on the 1,748 dev examples (checked locally).
+- New packages: `onnxruntime==1.32.0` and `tokenizers==0.23.3` (serve group), `onnx==1.23.2`
+  and `onnxscript==0.7.2` (a separate `export` group, not needed to serve). onnx 1.24.0 was
+  9 days old, so the previous release.
+
 Where the benchmark runs: on a Kaggle CPU (as experiment E, no secrets, CLI push), so
 the numbers are comparable with E and this laptop's memory is not the bottleneck; the
 verification can also run locally for one model at a time.

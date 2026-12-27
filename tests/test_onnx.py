@@ -1,0 +1,125 @@
+"""ONNX export and the ONNX Runtime classifier, on a tiny random model (offline, seconds):
+same labels and near-identical probabilities as PyTorch, and no torch on the ONNX side."""
+import json
+import subprocess
+import sys
+
+import pytest
+
+torch = pytest.importorskip("torch")
+pytest.importorskip("onnxruntime")
+pytest.importorskip("onnxscript")
+
+from transformers import BertConfig, BertModel, BertTokenizerFast  # noqa: E402
+
+from clinical_insights.context.inputs import E_END, E_START  # noqa: E402
+from clinical_insights.context.model import (  # noqa: E402
+    ContextClassifier,
+    MarkerClassifier,
+    save_classifier,
+)
+from clinical_insights.serve.onnx_export import decide, export_model, verify  # noqa: E402
+from clinical_insights.serve.onnx_model import OnnxClassifier, softmax  # noqa: E402
+
+WORDS = ["the", "patient", "denied", "chest", "pain", ".", "no", "fever", "on", "admission"]
+
+
+@pytest.fixture(scope="module")
+def folders(tmp_path_factory):
+    vocab = tmp_path_factory.mktemp("tok") / "vocab.txt"
+    vocab.write_text("\n".join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", *WORDS]) + "\n")
+    tok = BertTokenizerFast(vocab_file=str(vocab), do_lower_case=True)
+    tok.add_special_tokens({"additional_special_tokens": [E_START, E_END]})
+    torch.manual_seed(0)
+    encoder = BertModel(BertConfig(vocab_size=len(tok), hidden_size=32, num_hidden_layers=2,
+                                   num_attention_heads=2, intermediate_size=64,
+                                   max_position_embeddings=64), add_pooling_layer=False)
+    pt_dir = tmp_path_factory.mktemp("pt")
+    save_classifier(MarkerClassifier(encoder).eval(), tok, pt_dir, base_model="tiny-test-bert",
+                    max_length=32)
+    onnx_dir = tmp_path_factory.mktemp("onnx")
+    info = export_model(ContextClassifier.load(pt_dir, device="cpu"), onnx_dir,
+                        source={"name": "tiny", "repo": None, "revision": None})
+    return pt_dir, onnx_dir, info
+
+
+def items():
+    a = "the patient denied chest pain ."
+    b = "no fever on admission , the patient denied chest pain on admission ."
+    return [{"sentence": a, "start": 19, "end": 29}, {"sentence": b, "start": 3, "end": 8},
+            {"sentence": a, "start": 4, "end": 11}, {"sentence": b, "start": 48, "end": 52}]
+
+
+def test_export_writes_the_folder_and_records_how(folders):
+    _, onnx_dir, info = folders
+    assert {"model.onnx", "config.json", "onnx.json", "tokenizer.json"} <= set(info["files"])
+    assert info["exporter"].startswith("torch.onnx.export") and info["opset"] >= 17
+    assert json.loads((onnx_dir / "onnx.json").read_text())["model_onnx_sha256"] == \
+        info["model_onnx_sha256"]
+
+
+@pytest.mark.parametrize("batch_size", [1, 3, 32])
+def test_onnx_matches_pytorch(folders, batch_size):
+    """Batch 3 over 4 items: one padded batch of mixed lengths and one of a single item."""
+    pt_dir, onnx_dir, _ = folders
+    pt = ContextClassifier.load(pt_dir, device="cpu").predict(items(), batch_size=batch_size)
+    ox = OnnxClassifier.load(onnx_dir, threads=1).predict(items(), batch_size=batch_size)
+    assert [p["label"] for p in pt] == [o["label"] for o in ox]
+    for p, o in zip(pt, ox, strict=True):
+        for k in p["scores"]:
+            assert o["scores"][k] == pytest.approx(p["scores"][k], abs=1e-5)
+
+
+def test_onnx_rejects_a_bad_span(folders):
+    with pytest.raises(ValueError, match="bad entity span"):
+        OnnxClassifier.load(folders[1]).predict([{"sentence": "abc", "start": 2, "end": 9}])
+
+
+def test_verify_counts_changes_and_applies_the_threshold(folders):
+    pt_dir, onnx_dir, _ = folders
+    dev = [{**it, "id": f"x{k}", "label": "present"} for k, it in enumerate(items())]
+    r = verify(ContextClassifier.load(pt_dir, device="cpu"), OnnxClassifier.load(onnx_dir),
+               dev)
+    assert r["labels_changed"] == 0 and r["passed"] and r["max_abs_prob_diff"] < 1e-5
+
+
+def test_decide_follows_the_plan_rule():
+    def m(passed, onnx_ms):
+        return {"teacher": {"verify": {"passed": passed}, "speed": {"batch1": {
+            "onnx_ms_per_entity": onnx_ms, "pytorch_ms_per_entity": 100.0}}}}
+    assert decide(m(True, 90.0))["onnx_default"] is True
+    assert decide(m(True, 110.0))["onnx_default"] is False
+    assert decide(m(False, 50.0))["onnx_default"] is False
+
+
+def test_softmax_is_stable_for_large_logits():
+    import numpy as np
+    p = softmax(np.array([[1000.0, 0.0, -1000.0]], dtype=np.float32))
+    assert np.isfinite(p).all() and p[0, 0] == pytest.approx(1.0)
+
+
+def test_onnx_side_never_imports_torch(folders):
+    """What the ONNX Runtime image runs: load and predict without torch being imported."""
+    code = ("import sys, json\n"
+            "from clinical_insights.serve.onnx_model import OnnxClassifier\n"
+            f"clf = OnnxClassifier.load({str(folders[1])!r})\n"
+            f"clf.predict({items()!r})\n"
+            "print(json.dumps('torch' in sys.modules))")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                         check=True).stdout.strip().splitlines()[-1]
+    assert out == "false"
+
+
+def test_tokenizer_matches_transformers(folders):
+    from transformers import AutoTokenizer
+
+    from clinical_insights.context.inputs import encode
+    from clinical_insights.serve.onnx_model import Tokenizer
+
+    pt_dir, onnx_dir, _ = folders
+    hf, rt = AutoTokenizer.from_pretrained(pt_dir), Tokenizer(onnx_dir)
+    for it in items():
+        assert encode(rt, it["sentence"], it["start"], it["end"], 32) == \
+            encode(hf, it["sentence"], it["start"], it["end"], 32)
+    assert (rt.cls_token_id, rt.sep_token_id, rt.pad_token_id) == \
+        (hf.cls_token_id, hf.sep_token_id, hf.pad_token_id)
