@@ -317,6 +317,62 @@ worker doubles memory for at most 13% more throughput. The best batch size depen
 CPU: here one item per request is faster per entity even through HTTP (teacher 109.5 vs
 142.3 ms), on E's machine batch 32 was faster. Measure on the machine that will serve.
 
+## Step 3 result (Kaggle CPU kernel, 2026-12-28)
+
+`results/serving/onnx/`, code at commit 195b55d. Same kind of machine as the step 2 checks:
+Intel Xeon @ 2.20GHz, 4 logical CPUs, AVX2, 4 threads; torch 2.11.0+cpu, onnxruntime 1.32.0,
+exported with onnx 1.23.2, opset 20.
+
+**Verification: passed, with no label changes.** All 1,748 dev examples, both engines at
+batch 32: 0 labels changed for the teacher and for the student (allowed: 2); largest
+probability difference 8.1e-6 (teacher) and 3.6e-5 (student); dev macro-F1 identical (0.8606
+teacher, 0.8841 student). The speed runs also compared outputs at every batch size: 0 labels
+differed.
+
+**Speed, ms per entity, PyTorch vs ONNX Runtime side by side** (median of 5 alternating
+passes; "won" = repeats in which ONNX Runtime was faster):
+
+| Batch size | Teacher PyTorch | Teacher ONNX | won | Student PyTorch | Student ONNX | won |
+|---|---|---|---|---|---|---|
+| 1 | 90.0 | **72.5** | 5/5 | 45.4 | **36.5** | 5/5 |
+| 2 | 96.1 | 82.2 | 5/5 | 48.7 | 41.3 | 5/5 |
+| 4 | 100.9 | 94.7 | 5/5 | 51.3 | 47.7 | 5/5 |
+| 8 | 113.3 | 113.1 | 4/5 | 56.9 | 56.7 | 3/5 |
+| 16 | 130.8 | 135.5 | 0/5 | 66.1 | 67.9 | 0/5 |
+| 32 | 157.0 | 160.9 | 0/5 | 78.8 | 80.4 | 0/5 |
+
+- ONNX Runtime is 1.24x faster at batch 1 for both models. The lead shrinks as batches grow,
+  they tie at 8, and PyTorch is 2-3% faster at 16 and 32.
+- On this CPU both engines are fastest per entity at batch 1 and slow down steadily with
+  batch size. This is the measured version of the batch-size table: for this machine, send
+  items as they come.
+- The batch-32 PyTorch teacher took 157.0 ms here against 141-144 ms in the step 2 runs, on
+  the same CPU model: a different session of the same kind of machine. Side-by-side passes
+  are what make the engine comparison fair.
+
+**Memory, each engine alone in a fresh process** (load, then one pass at batch 32):
+
+| | Teacher PyTorch | Teacher ONNX | Student PyTorch | Student ONNX |
+|---|---|---|---|---|
+| once loaded (MB) | 926 | 413 | 763 | 248 |
+| peak (MB) | 1,344 | 913 | 1,022 | 749 |
+
+The ONNX Runtime process never imported torch. Part of the saving is the torch library
+itself, which the ONNX side does not load.
+
+**Export detail:** the exporter stored the weights in `model.onnx.data` next to a small graph
+file (`model.onnx`, 1.3 MB teacher, 0.7 MB student). Both files are needed. The recorded
+checksum in this run covers `model.onnx` only; the export code now hashes every model file
+(fixed after this run).
+
+**Decision (the plan's rule):** the teacher passed verification and ONNX Runtime is faster at
+batch 1 (72.5 vs 90.0 ms, all 5 repeats), so **ONNX Runtime becomes the default engine**.
+Step 4 adds `OnnxEngine` behind the same interface; PyTorch stays available as a setting.
+Not measured here: ONNX Runtime through HTTP, and why the lead shrinks with batch size (a
+likely reason is that at batch 1 the fixed cost per call, Python dispatching each PyTorch
+operation, is a large share, while large batches are dominated by matrix multiplications that
+both engines do at similar speed; this was not tested).
+
 ## Tests
 
 - **API tests with a fake engine**: `create_app(load=...)` takes the model loader as an argument,

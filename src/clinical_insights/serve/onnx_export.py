@@ -81,8 +81,9 @@ def export_model(clf, out: Path, *, source: dict) -> dict:
     info = {**source, "exporter": "torch.onnx.export(dynamo=True)", "torch": torch.__version__,
             "onnx": onnx.__version__,
             "opset": next(o.version for o in graph.opset_import if o.domain in ("", "ai.onnx")),
-            "model_onnx_sha256": sha256(out / "model.onnx"),
-            "model_onnx_mb": (out / "model.onnx").stat().st_size / 2**20,
+            # the exporter may put the weights in model.onnx.data next to the graph: hash both
+            "sha256": {f.name: sha256(f) for f in sorted(out.glob("model.onnx*"))},
+            "model_mb": sum(f.stat().st_size for f in out.glob("model.onnx*")) / 2**20,
             "files": sorted({"onnx.json", *(p.name for p in out.iterdir())})}
     (out / "onnx.json").write_text(json.dumps(info, indent=1) + "\n", encoding="utf-8")
     return info

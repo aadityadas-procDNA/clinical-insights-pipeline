@@ -1,0 +1,19 @@
+{
+ "name": "teacher",
+ "repo": "intrinsicvardhan/clinical-context-pubmedbert",
+ "revision": "2b1879d193b688d0ea8013bb6ea04de99a8cf789",
+ "exporter": "torch.onnx.export(dynamo=True)",
+ "torch": "2.11.0+cpu",
+ "onnx": "1.23.2",
+ "opset": 20,
+ "model_onnx_sha256": "18723e3ab7977bd99c825fc46a0f043a056a511a548f366983e9bfc99bb068d2",
+ "model_onnx_mb": 1.342076301574707,
+ "files": [
+  "config.json",
+  "model.onnx",
+  "model.onnx.data",
+  "onnx.json",
+  "tokenizer.json",
+  "tokenizer_config.json"
+ ]
+}

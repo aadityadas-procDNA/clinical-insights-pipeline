@@ -1,0 +1,466 @@
+{
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "logical_cpus": 4,
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.20.2",
+  "python": "3.13.18",
+  "quantized_engine": "x86",
+  "cpu_flags": [
+   "avx2",
+   "fma"
+  ],
+  "torch_cpu_capability": "AVX2",
+  "torch_parallel_info": "ATen/Parallel:\n\tat::get_num_threads() : 4\n\tat::get_num_interop_threads() : 2\nOpenMP 201511 (a.k.a. OpenMP 4.5)\n\tomp_get_max_threads() : 4\nIntel(R) oneAPI Math Kernel Library Version 2024.2-Product Build 20240605 for Intel(R) 64 architecture applications\n\tmkl_get_max_threads() : 4\nIntel(R) MKL-DNN v3.10.2 (Git Hash f1d471933dc852f956fd05389f9313c7148783d5)\nstd::thread::hardware_concurrency() : 4\nEnvironment variables:\n\tOMP_NUM_THREADS : [not set]\n\tMKL_NUM_THREADS : [not set]\nATen parallel backend: OpenMP\n",
+  "onnxruntime": "1.32.0"
+ },
+ "n_speed_examples": 256,
+ "n_dev": 1748,
+ "warmup": 1,
+ "repeats": 5,
+ "batch_sizes": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32
+ ],
+ "threads": 4,
+ "git_commit": "195b55d7a09517ae0538961f47478cdb27cfda73",
+ "models": {
+  "teacher": {
+   "export": {
+    "name": "teacher",
+    "repo": "intrinsicvardhan/clinical-context-pubmedbert",
+    "revision": "2b1879d193b688d0ea8013bb6ea04de99a8cf789",
+    "exporter": "torch.onnx.export(dynamo=True)",
+    "torch": "2.11.0+cpu",
+    "onnx": "1.23.2",
+    "opset": 20,
+    "model_onnx_sha256": "18723e3ab7977bd99c825fc46a0f043a056a511a548f366983e9bfc99bb068d2",
+    "model_onnx_mb": 1.342076301574707,
+    "files": [
+     "config.json",
+     "model.onnx",
+     "model.onnx.data",
+     "onnx.json",
+     "tokenizer.json",
+     "tokenizer_config.json"
+    ]
+   },
+   "verify": {
+    "n": 1748,
+    "labels_changed": 0,
+    "max_abs_prob_diff": 8.046627044677734e-06,
+    "passed": true,
+    "max_labels_changed_allowed": 2,
+    "changed": [],
+    "dev_macro_f1": {
+     "pytorch": 0.8605653189922853,
+     "onnx": 0.8605653189922853
+    }
+   },
+   "speed": {
+    "batch1": {
+     "pytorch_ms_per_entity": 89.97261007031287,
+     "onnx_ms_per_entity": 72.49882515234418,
+     "pytorch_over_onnx": 1.2410216287126095,
+     "onnx_faster_in_repeats": 5,
+     "pass_seconds": {
+      "pytorch": [
+       23.142544943000075,
+       23.101724260000083,
+       22.828714395999896,
+       23.032988178000096,
+       22.76449817899993
+      ],
+      "onnx": [
+       18.437093727000047,
+       18.621948498000165,
+       18.532104137000033,
+       18.55969923900011,
+       18.587405197999942
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 3.993511199951172e-06
+     }
+    },
+    "batch2": {
+     "pytorch_ms_per_entity": 96.11000806250036,
+     "onnx_ms_per_entity": 82.20166159765618,
+     "pytorch_over_onnx": 1.1691978750127934,
+     "onnx_faster_in_repeats": 5,
+     "pass_seconds": {
+      "pytorch": [
+       24.604162064000093,
+       24.65128966600014,
+       24.35099918800006,
+       24.64299268400009,
+       24.545207066000103
+      ],
+      "onnx": [
+       21.06084048899993,
+       20.996329764999928,
+       21.06662978899999,
+       21.039023632999942,
+       21.043625368999983
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 4.410743713378906e-06
+     }
+    },
+    "batch4": {
+     "pytorch_ms_per_entity": 100.94456951562503,
+     "onnx_ms_per_entity": 94.6842132695318,
+     "pytorch_over_onnx": 1.0661182686101247,
+     "onnx_faster_in_repeats": 5,
+     "pass_seconds": {
+      "pytorch": [
+       25.841809796000007,
+       25.919664598000054,
+       25.79091134700002,
+       25.90923812500023,
+       25.751695127999938
+      ],
+      "onnx": [
+       24.21645778900006,
+       24.23915859700014,
+       24.265539053999873,
+       24.25596545899998,
+       24.16839200100003
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 4.410743713378906e-06
+     }
+    },
+    "batch8": {
+     "pytorch_ms_per_entity": 113.32420247656216,
+     "onnx_ms_per_entity": 113.087044550781,
+     "pytorch_over_onnx": 1.002097127276809,
+     "onnx_faster_in_repeats": 4,
+     "pass_seconds": {
+      "pytorch": [
+       28.991119914999672,
+       29.014703187999658,
+       29.010995833999914,
+       29.102817784999843,
+       28.919061514000077
+      ],
+      "onnx": [
+       28.964071283000067,
+       28.960193048000292,
+       28.950283404999936,
+       28.89870302700001,
+       28.926297178999903
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 5.9604644775390625e-06
+     }
+    },
+    "batch16": {
+     "pytorch_ms_per_entity": 130.77565340624986,
+     "onnx_ms_per_entity": 135.46682183203097,
+     "pytorch_over_onnx": 0.9653703514828316,
+     "onnx_faster_in_repeats": 0,
+     "pass_seconds": {
+      "pytorch": [
+       33.501270669000405,
+       33.46359830300025,
+       33.36352848500019,
+       33.57095061000018,
+       33.478567271999964
+      ],
+      "onnx": [
+       34.53982104199986,
+       34.64019531699978,
+       34.844064944000365,
+       34.71914982899989,
+       34.679506388999926
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 6.079673767089844e-06
+     }
+    },
+    "batch32": {
+     "pytorch_ms_per_entity": 156.95011288281256,
+     "onnx_ms_per_entity": 160.94343023828196,
+     "pytorch_over_onnx": 0.9751880685682096,
+     "onnx_faster_in_repeats": 0,
+     "pass_seconds": {
+      "pytorch": [
+       40.207785367999804,
+       40.25108967799997,
+       40.147871373999806,
+       40.17922889800002,
+       40.13585807399977
+      ],
+      "onnx": [
+       41.3689902860001,
+       41.20151814100018,
+       41.34218800100007,
+       41.034289861999696,
+       41.18825929099967
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 5.9604644775390625e-06
+     }
+    }
+   },
+   "memory": {
+    "pytorch": {
+     "engine": "pytorch",
+     "rss_before_mb": 28.46484375,
+     "rss_ready_mb": 925.875,
+     "peak_rss_mb": 1344.07421875,
+     "torch_imported": true
+    },
+    "onnx": {
+     "engine": "onnx",
+     "rss_before_mb": 28.8359375,
+     "rss_ready_mb": 412.578125,
+     "peak_rss_mb": 913.33203125,
+     "torch_imported": false
+    }
+   }
+  },
+  "student": {
+   "export": {
+    "name": "student",
+    "repo": "intrinsicvardhan/clinical-context-pubmedbert-6l",
+    "revision": "65f1f56ea17df1fe39e315168e2d264048f7ddc1",
+    "exporter": "torch.onnx.export(dynamo=True)",
+    "torch": "2.11.0+cpu",
+    "onnx": "1.23.2",
+    "opset": 20,
+    "model_onnx_sha256": "1b3197edd8d6ef921be5746aa2c848801702f7d6328aa15137a6de8434a39fbc",
+    "model_onnx_mb": 0.6965093612670898,
+    "files": [
+     "config.json",
+     "model.onnx",
+     "model.onnx.data",
+     "onnx.json",
+     "tokenizer.json",
+     "tokenizer_config.json"
+    ]
+   },
+   "verify": {
+    "n": 1748,
+    "labels_changed": 0,
+    "max_abs_prob_diff": 3.629922866821289e-05,
+    "passed": true,
+    "max_labels_changed_allowed": 2,
+    "changed": [],
+    "dev_macro_f1": {
+     "pytorch": 0.8840826482101155,
+     "onnx": 0.8840826482101155
+    }
+   },
+   "speed": {
+    "batch1": {
+     "pytorch_ms_per_entity": 45.39777491796926,
+     "onnx_ms_per_entity": 36.49337325781232,
+     "pytorch_over_onnx": 1.2440005092774131,
+     "onnx_faster_in_repeats": 5,
+     "pass_seconds": {
+      "pytorch": [
+       11.741842489999726,
+       11.76454108400003,
+       11.478455684999972,
+       11.62183037900013,
+       11.46786468099981
+      ],
+      "onnx": [
+       9.323237345000052,
+       9.2013763140003,
+       9.342303553999955,
+       9.342997220000143,
+       9.351803544999711
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 1.2814998626708984e-05
+     }
+    },
+    "batch2": {
+     "pytorch_ms_per_entity": 48.69709534765576,
+     "onnx_ms_per_entity": 41.280752750001426,
+     "pytorch_over_onnx": 1.17965618608188,
+     "onnx_faster_in_repeats": 5,
+     "pass_seconds": {
+      "pytorch": [
+       12.557689527000548,
+       12.466456408999875,
+       12.331510721000086,
+       12.386917103999622,
+       12.491250498999761
+      ],
+      "onnx": [
+       10.546939541000029,
+       10.575960949999171,
+       10.597297453000465,
+       10.567872704000365,
+       10.55890182300027
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 1.2755393981933594e-05
+     }
+    },
+    "batch4": {
+     "pytorch_ms_per_entity": 51.277749800782146,
+     "onnx_ms_per_entity": 47.6536894921864,
+     "pytorch_over_onnx": 1.0760499417194123,
+     "onnx_faster_in_repeats": 5,
+     "pass_seconds": {
+      "pytorch": [
+       13.12710394900023,
+       13.143680359000427,
+       12.905342588999702,
+       13.175149706999946,
+       12.917646335999962
+      ],
+      "onnx": [
+       12.199344509999719,
+       12.182349425000211,
+       12.152995834999274,
+       12.21082528900024,
+       12.20149236099951
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 1.2755393981933594e-05
+     }
+    },
+    "batch8": {
+     "pytorch_ms_per_entity": 56.87592571484501,
+     "onnx_ms_per_entity": 56.70455089453341,
+     "pytorch_over_onnx": 1.0030222410301837,
+     "onnx_faster_in_repeats": 3,
+     "pass_seconds": {
+      "pytorch": [
+       14.583230645000185,
+       14.584634429000289,
+       14.560236983000323,
+       14.5537556270001,
+       14.54783175800003
+      ],
+      "onnx": [
+       14.591067295999892,
+       14.45923845299967,
+       14.49791462399935,
+       14.577123543999733,
+       14.516365029000553
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 1.329183578491211e-05
+     }
+    },
+    "batch16": {
+     "pytorch_ms_per_entity": 66.12814082421892,
+     "onnx_ms_per_entity": 67.87022616015648,
+     "pytorch_over_onnx": 0.9743321124077783,
+     "onnx_faster_in_repeats": 0,
+     "pass_seconds": {
+      "pytorch": [
+       16.948014967000745,
+       16.957185131000188,
+       16.928804051000043,
+       16.911549675999595,
+       16.926891592000175
+      ],
+      "onnx": [
+       17.374511933000576,
+       17.33877300199947,
+       17.478649499999847,
+       17.429142545000104,
+       17.374777897000058
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 1.3262033462524414e-05
+     }
+    },
+    "batch32": {
+     "pytorch_ms_per_entity": 78.84820838281215,
+     "onnx_ms_per_entity": 80.39688153125013,
+     "pytorch_over_onnx": 0.9807371490169551,
+     "onnx_faster_in_repeats": 0,
+     "pass_seconds": {
+      "pytorch": [
+       20.17658917800054,
+       20.18514134599991,
+       20.158163056000376,
+       20.296465692999845,
+       20.250373285000023
+      ],
+      "onnx": [
+       20.483858270999917,
+       20.581601672000033,
+       20.700279326000782,
+       20.632471796000573,
+       20.56738821199997
+      ]
+     },
+     "outputs": {
+      "n": 256,
+      "labels_differ": 0,
+      "max_abs_score_diff": 1.329183578491211e-05
+     }
+    }
+   },
+   "memory": {
+    "pytorch": {
+     "engine": "pytorch",
+     "rss_before_mb": 28.55859375,
+     "rss_ready_mb": 762.59765625,
+     "peak_rss_mb": 1022.26171875,
+     "torch_imported": true
+    },
+    "onnx": {
+     "engine": "onnx",
+     "rss_before_mb": 28.78515625,
+     "rss_ready_mb": 248.44140625,
+     "peak_rss_mb": 748.75390625,
+     "torch_imported": false
+    }
+   }
+  }
+ },
+ "decision": {
+  "rule": "ONNX Runtime is the default engine if the teacher passes verification (<= 2 dev labels changed) and its batch-1 median ms per entity is lower than PyTorch's",
+  "teacher_passed_verification": true,
+  "teacher_onnx_faster_at_batch1": true,
+  "onnx_default": true
+ }
+}

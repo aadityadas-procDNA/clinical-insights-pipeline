@@ -54,8 +54,9 @@ def test_export_writes_the_folder_and_records_how(folders):
     _, onnx_dir, info = folders
     assert {"model.onnx", "config.json", "onnx.json", "tokenizer.json"} <= set(info["files"])
     assert info["exporter"].startswith("torch.onnx.export") and info["opset"] >= 17
-    assert json.loads((onnx_dir / "onnx.json").read_text())["model_onnx_sha256"] == \
-        info["model_onnx_sha256"]
+    assert "model.onnx" in info["sha256"] and info["model_mb"] > 0
+    assert set(info["sha256"]) == {f.name for f in onnx_dir.glob("model.onnx*")}
+    assert json.loads((onnx_dir / "onnx.json").read_text())["sha256"] == info["sha256"]
 
 
 @pytest.mark.parametrize("batch_size", [1, 3, 32])
