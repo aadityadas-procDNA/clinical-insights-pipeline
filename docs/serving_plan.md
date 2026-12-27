@@ -205,16 +205,24 @@ Reading:
   opposite of experiment E on a Kaggle GPU machine's CPU (85.7 vs 104.4) with the same 256
   examples and the same batching. Padding is part of the story: each batch is padded to its
   longest sentence, so batch 32 computed 2.51x the real token positions (5.25x the
-  attention pairs); sorted by length first it would be 1.3x. Why E's CPU absorbed the waste
+  attention pairs); if all 256 were sorted by length before being cut into batches of 32,
+  it would be 1.3x. Sorting only helps across batches: inside one batch every sentence is
+  padded to the longest whatever the order. Why E's CPU absorbed the waste
   and this one did not is not known (different CPU, torch build +cu130 vs +cpu).
   The "batching is where the speed comes from" reason given above held on E's machine only.
 - Startup 11 s is warm: the first server start in the kernel (the smoke run) took 33 s.
 - Student vs teacher through the API at batch 1: 58.2 vs 109.3 ms, 1.9x faster, as in E.
 
 Possible next checks (not done): run E's own `bench speed` in this CPU kernel (is batch 32
-slow because of the machine or because of our path?); sort items by length inside a request
-before batching (predicted to help on both machines; order restored before returning);
-time direct calls from a worker thread.
+slow because of the machine or because of our path?); time direct calls from a worker thread;
+measure several workers under concurrent requests (throughput and latency, workers x threads
+<= cores).
+
+Correction (2026-12-27): an earlier version proposed sorting items by length inside a request.
+That does nothing here: a request of up to 32 items is a single batch (only requests of 33 to
+64 items are split into two). The 1.3x needs sorting across requests: a client with many
+items can sort them by length before splitting them into requests, or a server could group
+requests from several clients (dynamic batching), which this service does not do.
 
 ## Tests
 
