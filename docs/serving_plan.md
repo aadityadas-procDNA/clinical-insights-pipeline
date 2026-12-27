@@ -224,6 +224,21 @@ That does nothing here: a request of up to 32 items is a single batch (only requ
 items can sort them by length before splitting them into requests, or a server could group
 requests from several clients (dynamic batching), which this service does not do.
 
+## Step 2 checks (added 2026-12-27)
+
+Three questions from step 2, answered on one Kaggle CPU kernel
+(`kaggle/kernel_serving_checks`, code in `serve/bench_checks.py`), so all numbers compare:
+
+| Question | How |
+|---|---|
+| Is batch 32 slow because of the machine or our code? | Experiment E's `bench speed` (bare model, random weights) on this machine, plus our model forward only, tokenising only, and the full engine call, at batch 1 and 32 |
+| Does running on a worker thread explain part of the HTTP cost? | The engine's predict called on the main thread and from a reused worker thread (as FastAPI does for `def` endpoints), passes alternating; step 2's HTTP benchmark re-run on the same machine |
+| Do 2 workers beat 1? | 1 worker x 4 threads vs 2 workers x 2 threads; 1 and 4 clients at once, one item per request, a new connection per request so either worker can take it. Throughput (entities/s), latency p50/p95, CPU seconds per worker, total memory |
+
+Two numbers decide "2 workers vs 1": throughput and latency under the same concurrent load.
+CPU time per worker explains the result (for example one worker idle while the other
+queues) but does not decide it.
+
 ## Tests
 
 - **API tests with a fake engine**: `create_app(load=...)` takes the model loader as an argument,
