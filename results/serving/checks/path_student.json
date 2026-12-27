@@ -1,0 +1,104 @@
+{
+ "model": {
+  "name": "student",
+  "repo": "intrinsicvardhan/clinical-context-pubmedbert-6l",
+  "revision": "65f1f56ea17df1fe39e315168e2d264048f7ddc1",
+  "engine": "pytorch",
+  "parameters": 66368259
+ },
+ "n_examples": 256,
+ "warmup": 1,
+ "repeats": 5,
+ "git_commit": "6897aa41d1a61a0b8614a1bd4d36d88ddafb4ed4",
+ "torch_threads_main": 4,
+ "torch_threads_worker": 4,
+ "batch1": {
+  "forward_only_ms_per_entity": 45.62720344531179,
+  "predict_main_ms_per_entity": 55.34663708203169,
+  "predict_worker_ms_per_entity": 55.98579403124937,
+  "tokenise_only_ms_per_entity": 0.20118693750070804,
+  "pass_seconds": {
+   "forward_only": [
+    11.621809196999948,
+    11.680564081999819,
+    11.714742146999924,
+    11.745411514000352,
+    11.548500393999802
+   ],
+   "predict_main": [
+    13.66524497699993,
+    13.821665740999833,
+    14.168739093000113,
+    15.369257498000024,
+    18.557627668999885
+   ],
+   "predict_worker": [
+    13.4442034650001,
+    13.618792274000043,
+    14.332363271999839,
+    15.794468864999999,
+    16.383480012999826
+   ],
+   "tokenise_only": [
+    0.050644542000100046,
+    0.05049029799965865,
+    0.0562665380002727,
+    0.05239823700003399,
+    0.05150385600018126
+   ]
+  },
+  "mean_tokens": 37.43359375
+ },
+ "batch32": {
+  "forward_only_ms_per_entity": 73.9224637148439,
+  "predict_main_ms_per_entity": 71.41953566796921,
+  "predict_worker_ms_per_entity": 70.86070714453108,
+  "tokenise_only_ms_per_entity": 0.19970427343807273,
+  "pass_seconds": {
+   "forward_only": [
+    18.92415071100004,
+    19.372791312000118,
+    18.850828755999828,
+    19.086218379,
+    18.638338745000055
+   ],
+   "predict_main": [
+    18.224525708999863,
+    18.244152343999758,
+    18.295162633000018,
+    18.337375413000245,
+    18.28340113100012
+   ],
+   "predict_worker": [
+    18.13981208400037,
+    18.112188651999986,
+    18.140341028999956,
+    18.19702861199994,
+    18.142389892999745
+   ],
+   "tokenise_only": [
+    0.05112429400014662,
+    0.05073610899989944,
+    0.05364986799986582,
+    0.05079556500004401,
+    0.051304004000030545
+   ]
+  },
+  "mean_tokens": 37.43359375
+ },
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "logical_cpus": 4,
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.20.2",
+  "python": "3.13.18",
+  "quantized_engine": "x86",
+  "cpu_flags": [
+   "avx2",
+   "fma"
+  ],
+  "torch_cpu_capability": "AVX2",
+  "torch_parallel_info": "ATen/Parallel:\n\tat::get_num_threads() : 4\n\tat::get_num_interop_threads() : 2\nOpenMP 201511 (a.k.a. OpenMP 4.5)\n\tomp_get_max_threads() : 4\nIntel(R) oneAPI Math Kernel Library Version 2024.2-Product Build 20240605 for Intel(R) 64 architecture applications\n\tmkl_get_max_threads() : 4\nIntel(R) MKL-DNN v3.10.2 (Git Hash f1d471933dc852f956fd05389f9313c7148783d5)\nstd::thread::hardware_concurrency() : 4\nEnvironment variables:\n\tOMP_NUM_THREADS : [not set]\n\tMKL_NUM_THREADS : [not set]\nATen parallel backend: OpenMP\n"
+ }
+}

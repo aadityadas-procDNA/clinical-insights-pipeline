@@ -1,0 +1,161 @@
+{
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "logical_cpus": 4,
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.20.2",
+  "python": "3.13.18",
+  "quantized_engine": "x86"
+ },
+ "n_examples": 256,
+ "repeats": 5,
+ "warmup": 1,
+ "note": "random weights: speed depends on architecture only",
+ "rows": [
+  {
+   "arch": "teacher",
+   "hub_id": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+   "layers": 12,
+   "hidden": 768,
+   "precision": "fp32",
+   "params": 108895491,
+   "weights_mb": 415.4788064956665,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 90.13995688671872,
+    "entities_per_s": 11.093859310990426,
+    "pass_seconds": [
+     23.107255310000028,
+     23.075828962999992,
+     23.093522516999997,
+     23.01652533099997,
+     22.968028830000037
+    ]
+   },
+   "mean_tokens": 37.43359375,
+   "batch32": {
+    "ms_per_entity": 144.26451262499995,
+    "entities_per_s": 6.931711630284242,
+    "pass_seconds": [
+     36.74462225900004,
+     37.14028965099999,
+     36.600146214999995,
+     36.93171523199999,
+     37.71680021999998
+    ]
+   },
+   "rss_before_model_mb": 501.5390625,
+   "peak_rss_mb": 1369.359375,
+   "peak_minus_before_mb": 867.8203125
+  },
+  {
+   "arch": "teacher",
+   "hub_id": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+   "layers": 12,
+   "hidden": 768,
+   "precision": "int8",
+   "params": 108895491,
+   "weights_mb": 172.5273561477661,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 56.910907035156114,
+    "entities_per_s": 17.571324234601647,
+    "pass_seconds": [
+     14.378794266,
+     14.754980751000062,
+     14.569192200999964,
+     14.431337081000038,
+     14.915239208000003
+    ]
+   },
+   "mean_tokens": 37.43359375,
+   "batch32": {
+    "ms_per_entity": 98.2536589765628,
+    "entities_per_s": 10.177738014199937,
+    "pass_seconds": [
+     25.439192219999995,
+     25.246605768999984,
+     24.94388109299996,
+     25.152936698000076,
+     24.94158293299995
+    ]
+   },
+   "rss_before_model_mb": 496.6953125,
+   "peak_rss_mb": 1883.796875,
+   "peak_minus_before_mb": 1387.1015625
+  },
+  {
+   "arch": "pubmedbert6l",
+   "hub_id": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+   "layers": 6,
+   "hidden": 768,
+   "precision": "fp32",
+   "params": 66368259,
+   "weights_mb": 253.21373081207275,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 44.65975367187536,
+    "entities_per_s": 22.39152520515924,
+    "pass_seconds": [
+     11.472672713999827,
+     11.518790228999933,
+     11.342546999999968,
+     11.412868006999815,
+     11.432896940000091
+    ]
+   },
+   "mean_tokens": 37.43359375,
+   "batch32": {
+    "ms_per_entity": 70.20816700390675,
+    "entities_per_s": 14.24335718584356,
+    "pass_seconds": [
+     18.01481435200003,
+     17.97329075300013,
+     17.920782659999986,
+     17.98628316899999,
+     17.970589207999865
+    ]
+   },
+   "rss_before_model_mb": 496.765625,
+   "peak_rss_mb": 1056.1015625,
+   "peak_minus_before_mb": 559.3359375
+  },
+  {
+   "arch": "pubmedbert6l",
+   "hub_id": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+   "layers": 6,
+   "hidden": 768,
+   "precision": "int8",
+   "params": 66368259,
+   "weights_mb": 131.73513507843018,
+   "n_examples": 256,
+   "batch1": {
+    "ms_per_entity": 28.183324707031332,
+    "entities_per_s": 35.48197419556091,
+    "pass_seconds": [
+     7.284219040999915,
+     7.228796804000012,
+     7.045523388999982,
+     7.214931125000021,
+     7.161677685000086
+    ]
+   },
+   "mean_tokens": 37.43359375,
+   "batch32": {
+    "ms_per_entity": 51.494777656250434,
+    "entities_per_s": 19.41944495178571,
+    "pass_seconds": [
+     13.182138415000054,
+     13.182663080000111,
+     13.103843036999933,
+     13.33967260899999,
+     13.298943034000104
+    ]
+   },
+   "rss_before_model_mb": 496.95703125,
+   "peak_rss_mb": 1340.734375,
+   "peak_minus_before_mb": 843.77734375
+  }
+ ]
+}

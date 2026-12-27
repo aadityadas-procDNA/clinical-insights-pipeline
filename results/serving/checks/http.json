@@ -1,0 +1,195 @@
+{
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "logical_cpus": 4,
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.20.2",
+  "python": "3.13.18",
+  "quantized_engine": "x86",
+  "fastapi": "0.168.3",
+  "uvicorn": "0.58.0",
+  "pydantic": "2.14.1",
+  "httpx": "0.29.0"
+ },
+ "n_examples": 256,
+ "warmup": 1,
+ "repeats": 5,
+ "batch_sizes": [
+  1,
+  32
+ ],
+ "git_commit": "6897aa41d1a61a0b8614a1bd4d36d88ddafb4ed4",
+ "models": {
+  "teacher": {
+   "download_seconds": 0.012586973999987094,
+   "http": {
+    "model": {
+     "name": "teacher",
+     "repo": "intrinsicvardhan/clinical-context-pubmedbert",
+     "revision": "2b1879d193b688d0ea8013bb6ea04de99a8cf789",
+     "engine": "pytorch",
+     "parameters": 109486083
+    },
+    "startup_seconds": 11.116532345999985,
+    "server_rss_ready_mb": 949.2890625,
+    "server_peak_rss_mb": 1365.921875,
+    "batch1": {
+     "ms_per_entity": 109.52401507031162,
+     "entities_per_s": 9.130417647289734,
+     "pass_seconds": [
+      27.980812670999967,
+      27.867214229000183,
+      28.065991287000088,
+      28.246952556999986,
+      28.038147857999775
+     ],
+     "call_ms_p50": 96.71867700012626,
+     "call_ms_p95": 196.67822464998608,
+     "calls_per_pass": 256
+    },
+    "batch32": {
+     "ms_per_entity": 142.34772105078088,
+     "entities_per_s": 7.025050999188542,
+     "pass_seconds": [
+      36.879805442999896,
+      36.38675989800004,
+      36.490275465000195,
+      36.4410165889999,
+      36.419703073000164
+     ],
+     "call_ms_p50": 4182.7403165000305,
+     "call_ms_p95": 7222.369250600013,
+     "calls_per_pass": 8
+    }
+   },
+   "direct": {
+    "rss_before_model_mb": 27.43359375,
+    "rss_ready_mb": 927.03125,
+    "peak_rss_mb": 1344.37890625,
+    "batch1": {
+     "ms_per_entity": 90.66038127734366,
+     "entities_per_s": 11.030176422277009,
+     "pass_seconds": [
+      23.200978604000284,
+      23.209057606999977,
+      23.109402747999866,
+      23.322432606999882,
+      23.30464977299971
+     ],
+     "call_ms_p50": 79.48602599981314,
+     "call_ms_p95": 171.3757297500706,
+     "calls_per_pass": 256
+    },
+    "batch32": {
+     "ms_per_entity": 141.434427824219,
+     "entities_per_s": 7.070414292924807,
+     "pass_seconds": [
+      36.207213523000064,
+      36.21173457999976,
+      36.00422171599985,
+      36.14111537400004,
+      36.34681320599975
+     ],
+     "call_ms_p50": 4123.1955779999225,
+     "call_ms_p95": 7191.860381299807,
+     "calls_per_pass": 8
+    }
+   },
+   "http_minus_direct": {
+    "batch1_ms_per_entity": 18.86363379296796,
+    "batch32_ms_per_entity": 0.9132932265618763
+   },
+   "http_vs_direct": {
+    "n": 256,
+    "labels_differ": 0,
+    "max_abs_score_diff": 0.0
+   }
+  },
+  "student": {
+   "download_seconds": 0.007987062999745831,
+   "http": {
+    "model": {
+     "name": "student",
+     "repo": "intrinsicvardhan/clinical-context-pubmedbert-6l",
+     "revision": "65f1f56ea17df1fe39e315168e2d264048f7ddc1",
+     "engine": "pytorch",
+     "parameters": 66368259
+    },
+    "startup_seconds": 10.707176213999901,
+    "server_rss_ready_mb": 783.203125,
+    "server_peak_rss_mb": 1052.96484375,
+    "batch1": {
+     "ms_per_entity": 60.34170296484298,
+     "entities_per_s": 16.572286675147904,
+     "pass_seconds": [
+      15.447475958999803,
+      15.112406673999885,
+      16.097249578000174,
+      15.81795638199992,
+      15.302106714999809
+     ],
+     "call_ms_p50": 54.77997449997929,
+     "call_ms_p95": 105.64575660005175,
+     "calls_per_pass": 256
+    },
+    "batch32": {
+     "ms_per_entity": 71.09255430859385,
+     "entities_per_s": 14.066170638056782,
+     "pass_seconds": [
+      18.31547809199992,
+      18.199693903000025,
+      18.138250921000235,
+      18.16231618100028,
+      18.23110130499981
+     ],
+     "call_ms_p50": 2087.969607499872,
+     "call_ms_p95": 3645.028255900229,
+     "calls_per_pass": 8
+    }
+   },
+   "direct": {
+    "rss_before_model_mb": 27.4453125,
+    "rss_ready_mb": 761.609375,
+    "peak_rss_mb": 1021.26953125,
+    "batch1": {
+     "ms_per_entity": 46.66305474218646,
+     "entities_per_s": 21.43023009370054,
+     "pass_seconds": [
+      11.883696982999936,
+      12.011166307999702,
+      11.945742013999734,
+      12.103482499000165,
+      11.88029099799951
+     ],
+     "call_ms_p50": 40.79783699990003,
+     "call_ms_p95": 87.24916754999867,
+     "calls_per_pass": 256
+    },
+    "batch32": {
+     "ms_per_entity": 70.54821603515293,
+     "entities_per_s": 14.174702865650318,
+     "pass_seconds": [
+      18.41691933200036,
+      18.177789978000874,
+      17.9472175840001,
+      18.06034330499915,
+      18.048417123000036
+     ],
+     "call_ms_p50": 2077.496183999756,
+     "call_ms_p95": 3628.108325799667,
+     "calls_per_pass": 8
+    }
+   },
+   "http_minus_direct": {
+    "batch1_ms_per_entity": 13.67864822265652,
+    "batch32_ms_per_entity": 0.5443382734409141
+   },
+   "http_vs_direct": {
+    "n": 256,
+    "labels_differ": 0,
+    "max_abs_score_diff": 0.0
+   }
+  }
+ }
+}

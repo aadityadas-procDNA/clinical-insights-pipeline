@@ -239,6 +239,67 @@ Two numbers decide "2 workers vs 1": throughput and latency under the same concu
 CPU time per worker explains the result (for example one worker idle while the other
 queues) but does not decide it.
 
+### Result (Kaggle CPU kernel, 2026-12-27)
+
+`results/serving/checks/`, code at commit 6897aa4. Machine: Intel Xeon @ 2.20GHz, 4 logical
+CPUs, CPU flags avx2 and fma (no AVX-512), PyTorch using AVX2; torch 2.11.0+cpu, 4 threads.
+256 dev examples, warm-up 1, median of 5 passes (load test: 3 passes).
+
+**1. Machine, not our code.** Experiment E's own benchmark (bare model, tokenising excluded)
+on this machine is also slower at batch 32, ms per entity:
+
+| E's benchmark, this machine | batch 1 | batch 32 | batch 32 / batch 1 |
+|---|---|---|---|
+| teacher fp32 | 90.1 | 144.3 | 1.60 |
+| teacher int8 | 56.9 | 98.3 | 1.73 |
+| 6-layer fp32 | 44.7 | 70.2 | 1.57 |
+| 6-layer int8 | 28.2 | 51.5 | 1.83 |
+
+Within one process, the engine's full predict costs the same as the model alone (teacher
+batch 32: 141.1 vs 140.8; student 71.4 vs 73.9), and tokenising is 0.2 ms per entity. E's
+machine (Xeon @ 2.00GHz) did not record its CPU flags, so whether it had AVX-512 is unknown.
+
+**2. The worker thread is not the HTTP cost.** Main thread vs worker thread, alternating in
+one process: teacher batch 1 105.9 vs 107.4 ms per entity, student 55.3 vs 56.0; PyTorch
+used 4 threads in both. HTTP minus direct on this machine at batch 1: +18.9 ms (teacher) and
++13.7 ms (student), close to step 2 (+20, +12); at batch 32 +0.9 and +0.5. So the extra
+cost of a one-item HTTP request is real and repeatable, and still unexplained: worker
+threads and tokenising are ruled out.
+
+**3. Two workers: small gain, double memory.** One item per request:
+
+| | 1 worker x 4 threads | 2 workers x 2 threads |
+|---|---|---|
+| teacher, 1 client: entities/s, latency p50 / p95 ms | 8.87, 99 / 201 | 9.57, 96 / 183 |
+| teacher, 4 clients | 9.00, 418 / 645 | 9.36, 436 / 693 |
+| student, 1 client | 14.86, 60 / 112 | 17.59, 52 / 96 |
+| student, 4 clients | 16.22, 231 / 354 | 18.27, 222 / 356 |
+| server memory (MB), teacher / student | 992 / 832 | 1,998 / 1,665 |
+
+- With 4 clients, 2 workers gave +4% (teacher) and +13% (student) throughput, with p95
+  latency the same or worse, for twice the memory.
+- One request already keeps the machine busy: going from 1 to 4 clients barely raises
+  throughput (teacher 8.87 to 9.00), and latency grows about 4x because requests queue.
+- With 1 client, 2 workers was faster even though one worker did 98% (teacher) or 90%
+  (student) of the work, so that gain comes from 2 threads per request instead of 4, not
+  from a second worker. 1 worker x 2 threads was not run, so this is a reading, not a
+  measurement.
+- With 4 clients the work did not split evenly (teacher 65/35, student 41/59 of worker CPU
+  time): uvicorn's workers accept connections without knowing which one is busy.
+- Server CPU per wall second: about 3.0 cores with 4 threads, 2.0 with 2 threads at 1
+  client, for similar speed. 4 threads on 4 logical CPUs buys little at batch 1.
+
+**Noise.** The same teacher batch-1 measurement gave 90.1 and 90.7 ms in two processes and
+104 to 107 ms in a third, run at different times on the same kernel, and the student's
+predict passes slowed from 13.7 to 18.6 s across one run. Comparisons inside one process,
+with alternating passes, are reliable; differences under about 15% between separate
+processes are not.
+
+**Decision for the service:** keep 1 worker (the default). On a 4-CPU machine a second
+worker doubles memory for at most 13% more throughput. The best batch size depends on the
+CPU: here one item per request is faster per entity even through HTTP (teacher 109.5 vs
+142.3 ms), on E's machine batch 32 was faster. Measure on the machine that will serve.
+
 ## Tests
 
 - **API tests with a fake engine**: `create_app(load=...)` takes the model loader as an argument,

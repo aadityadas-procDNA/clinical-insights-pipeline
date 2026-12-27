@@ -1,0 +1,193 @@
+{
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "logical_cpus": 4,
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.20.2",
+  "python": "3.13.18",
+  "quantized_engine": "x86",
+  "cpu_flags": [
+   "avx2",
+   "fma"
+  ],
+  "torch_cpu_capability": "AVX2",
+  "torch_parallel_info": "ATen/Parallel:\n\tat::get_num_threads() : 2\n\tat::get_num_interop_threads() : 2\nOpenMP 201511 (a.k.a. OpenMP 4.5)\n\tomp_get_max_threads() : 2\nIntel(R) oneAPI Math Kernel Library Version 2024.2-Product Build 20240605 for Intel(R) 64 architecture applications\n\tmkl_get_max_threads() : 2\nIntel(R) MKL-DNN v3.10.2 (Git Hash f1d471933dc852f956fd05389f9313c7148783d5)\nstd::thread::hardware_concurrency() : 4\nEnvironment variables:\n\tOMP_NUM_THREADS : [not set]\n\tMKL_NUM_THREADS : [not set]\nATen parallel backend: OpenMP\n"
+ },
+ "n_examples": 256,
+ "repeats": 3,
+ "items_per_request": 1,
+ "clients": [
+  1,
+  4
+ ],
+ "configs": [
+  [
+   1,
+   4
+  ],
+  [
+   2,
+   2
+  ]
+ ],
+ "git_commit": "6897aa41d1a61a0b8614a1bd4d36d88ddafb4ed4",
+ "models": {
+  "teacher": [
+   {
+    "workers": 1,
+    "threads": 4,
+    "startup_seconds": 11.277197367999179,
+    "worker_processes": 1,
+    "server_rss_mb_total": 992.28515625,
+    "clients1": {
+     "entities_per_s": 8.870576614979804,
+     "pass_seconds": [
+      29.0463673940003,
+      28.85945425099999,
+      28.374475739000445
+     ],
+     "latency_ms_p50": 99.32973049990323,
+     "latency_ms_p95": 200.50605430028554,
+     "worker_cpu_seconds": [
+      256.85999999999996
+     ],
+     "server_cpu_ms_per_entity": 334.45312499999994,
+     "client_cpu_seconds": 1.3637694480000002
+    },
+    "clients4": {
+     "entities_per_s": 8.995007033049276,
+     "pass_seconds": [
+      28.36922252000022,
+      28.460233445000085,
+      28.489458336000098
+     ],
+     "latency_ms_p50": 418.0549175002852,
+     "latency_ms_p95": 644.6289642003194,
+     "worker_cpu_seconds": [
+      256.01
+     ],
+     "server_cpu_ms_per_entity": 333.3463541666667,
+     "client_cpu_seconds": 2.7091392319999996
+    }
+   },
+   {
+    "workers": 2,
+    "threads": 2,
+    "startup_seconds": 11.876482337999732,
+    "worker_processes": 2,
+    "server_rss_mb_total": 1998.05859375,
+    "clients1": {
+     "entities_per_s": 9.571160319225838,
+     "pass_seconds": [
+      26.796154011999533,
+      26.642204890000357,
+      26.747018277999814
+     ],
+     "latency_ms_p50": 96.04069849956431,
+     "latency_ms_p95": 182.83476455012533,
+     "worker_cpu_seconds": [
+      156.93,
+      2.66
+     ],
+     "server_cpu_ms_per_entity": 207.79947916666666,
+     "client_cpu_seconds": 1.4298773710000008
+    },
+    "clients4": {
+     "entities_per_s": 9.355135893251525,
+     "pass_seconds": [
+      26.67134174900002,
+      27.364647923999655,
+      28.334042614999817
+     ],
+     "latency_ms_p50": 436.285561999739,
+     "latency_ms_p95": 692.595796100386,
+     "worker_cpu_seconds": [
+      141.34,
+      75.19999999999999
+     ],
+     "server_cpu_ms_per_entity": 281.953125,
+     "client_cpu_seconds": 2.806001064
+    }
+   }
+  ],
+  "student": [
+   {
+    "workers": 1,
+    "threads": 4,
+    "startup_seconds": 11.276924773000246,
+    "worker_processes": 1,
+    "server_rss_mb_total": 831.5,
+    "clients1": {
+     "entities_per_s": 14.859229736123718,
+     "pass_seconds": [
+      17.22834928500015,
+      17.841219745999297,
+      16.328103976999955
+     ],
+     "latency_ms_p50": 60.37784800037116,
+     "latency_ms_p95": 111.76719679974667,
+     "worker_cpu_seconds": [
+      137.81
+     ],
+     "server_cpu_ms_per_entity": 179.44010416666666,
+     "client_cpu_seconds": 1.479011675999999
+    },
+    "clients4": {
+     "entities_per_s": 16.22384741937934,
+     "pass_seconds": [
+      16.035651793999932,
+      15.779241100000036,
+      15.457672110999738
+     ],
+     "latency_ms_p50": 230.52871399977448,
+     "latency_ms_p95": 354.2979366499367,
+     "worker_cpu_seconds": [
+      132.71
+     ],
+     "server_cpu_ms_per_entity": 172.79947916666666,
+     "client_cpu_seconds": 2.7833308039999984
+    }
+   },
+   {
+    "workers": 2,
+    "threads": 2,
+    "startup_seconds": 11.676426328999696,
+    "worker_processes": 2,
+    "server_rss_mb_total": 1665.1484375,
+    "clients1": {
+     "entities_per_s": 17.590440305577907,
+     "pass_seconds": [
+      14.401411415999974,
+      14.55335941300018,
+      14.74714522100021
+     ],
+     "latency_ms_p50": 52.457811000294896,
+     "latency_ms_p95": 96.34040915016158,
+     "worker_cpu_seconds": [
+      8.599999999999998,
+      78.55
+     ],
+     "server_cpu_ms_per_entity": 113.47656249999999,
+     "client_cpu_seconds": 1.4398175819999999
+    },
+    "clients4": {
+     "entities_per_s": 18.270755357945585,
+     "pass_seconds": [
+      14.589228279000054,
+      14.011462305999885,
+      13.64433696100059
+     ],
+     "latency_ms_p50": 221.5376655003638,
+     "latency_ms_p95": 355.69014170005175,
+     "worker_cpu_seconds": [
+      48.10000000000001,
+      70.5
+     ],
+     "server_cpu_ms_per_entity": 154.42708333333334,
+     "client_cpu_seconds": 2.8871499709999995
+    }
+   }
+  ]
+ }
+}
