@@ -361,7 +361,7 @@ The ONNX Runtime process never imported torch. Part of the saving is the torch l
 itself, which the ONNX side does not load.
 
 **Export detail:** the exporter stored the weights in `model.onnx.data` next to a small graph
-file (`model.onnx`, 1.3 MB teacher, 0.7 MB student). Both files are needed. The recorded
+file (`model.onnx`, 1.4 MB teacher, 0.7 MB student). Both files are needed. The recorded
 checksum in this run covers `model.onnx` only; the export code now hashes every model file
 (fixed after this run).
 
@@ -390,7 +390,7 @@ both engines do at similar speed; this was not tested).
 
 **Checked locally (Windows laptop, student, one run each, not a benchmark):**
 - Export from the local PyTorch folder (`outputs/hub/context-pubmedbert-6l`): 66,368,259
-  parameters, 254 MB (graph plus `model.onnx.data`), opset 20, torch 2.16.0+cpu.
+  parameters, 266 MB (graph plus `model.onnx.data`), opset 20, torch 2.16.0+cpu.
 - Verification on all 1,748 dev examples, as on Kaggle: 0 labels changed, largest
   probability difference 3.0e-5, dev macro-F1 0.8841 for both engines.
 - The real server (uvicorn) started once per engine and given the same 4 items: identical
@@ -408,7 +408,7 @@ examples from the files on disk. Records in `results/serving/onnx_publish/`.
 | Dev labels changed (allowed 2) | 0 | 0 |
 | Largest probability difference | 8.0e-6 | 3.6e-5 |
 | Dev macro-F1, PyTorch = ONNX | 0.8606 | 0.8841 |
-| `model.onnx` + `model.onnx.data` | 1.3 + 415.4 MB | 0.7 + 253.2 MB |
+| `model.onnx` + `model.onnx.data` | 1.4 + 435.6 MB | 0.7 + 265.5 MB |
 | Hub commit adding `onnx/` (pinned in `ONNX_REVISIONS`) | c7c4e3c | b1303c6 |
 
 - Before uploading: the SHA-256 of every model file matched `onnx.json`; after uploading, the
@@ -419,7 +419,7 @@ examples from the files on disk. Records in `results/serving/onnx_publish/`.
 - The real server with default settings (no `CONTEXT_*` set except models and threads)
   downloaded both `onnx/` folders from the pinned commits and answered for both models.
 
-## Step 5: Docker images (2026-12-28, sizes await the first Linux build)
+## Step 5: Docker images (2026-12-28)
 
 Files: `Dockerfile`, `.dockerignore`, `.github/workflows/docker.yml`,
 `src/clinical_insights/serve/image_check.py`.
@@ -463,8 +463,56 @@ Local checks, without Docker:
   empty cache fails (`LocalEntryNotFoundError`), so the setting does keep it off the network.
 - hadolint and actionlint report nothing; 14 tests in `tests/test_image_check.py`.
 
-Image sizes are not recorded yet. Library folder sizes measured on Windows are not used as
-estimates: Windows wheels differ from the Linux wheels the images install.
+### Result (GitHub Actions, 2026-12-28)
+
+`results/serving/docker/`, run 52306953038 at commit 1f28762. Machine: GitHub's
+ubuntu-24.04 runner, AMD EPYC 9V74, 4 vCPUs, 16 GB, Docker 28.0.4. Both images built and run
+in the same job, both models in each (`MODELS=teacher,student`). Sizes are exact; times and
+memory are one run each.
+
+| | ONNX Runtime image | PyTorch image |
+|---|---|---|
+| Image size | **1,034 MB** | 2,041 MB |
+| Compressed (gzip of `docker save`) | 763 MB | 1,039 MB |
+| of which libraries (site-packages) | 209 MB | 1,216 MB |
+| of which model files | 705 MB | 705 MB |
+| Largest packages | onnxruntime 80, numpy 41 (+28 libs), hf_xet 12, tokenizers 12 MB | torch 862, transformers 107, sympy 69, numpy 41 (+28 libs) MB |
+| Both models load with `--network none` | yes | yes |
+| Load time, no network | 1.1 s | 5.0 s |
+| Container start to `/health` | 1.6 s | 5.7 s |
+| Memory after probes (peak) | 624 (629) MB | 1,047 (1,053) MB |
+| Probe labels equal to the other image | 12/12 per model | 12/12 per model |
+
+Largest probability difference between the images on the probes: 6.6e-7 (teacher), 3.0e-7
+(student).
+
+Reading:
+- **The ONNX Runtime image is half the size** (−1,007 MB), and all of the difference is
+  libraries: 209 vs 1,216 MB; torch alone is 862 MB. The base image and code are the rest
+  (about 120 MB, by subtraction).
+- **Model files are the same 705 MB in both** because both store the same fp32 weights:
+  109,486,083 + 66,368,259 parameters × 4 bytes = 703.4 MB, plus tokenizer files. They are
+  now 68% of the ONNX image, so the next size lever is the weights, not the libraries: a
+  student-only image (`--build-arg MODELS=student`) or int8 weights (which cost accuracy in
+  experiment E).
+- **Compressed, the gap is smaller** (276 MB): fp32 weights look nearly random to gzip and
+  barely shrink, while libraries compress well. Pull time follows the compressed size, disk
+  use the uncompressed one.
+- **Self-contained:** both images loaded both models in a container with no network
+  interface at all.
+- **Startup and memory** point the same way as the laptop (1.7 vs 10.1 s) and step 3
+  (memory): 1.1 vs 5.0 s to load, 624 vs 1,047 MB with both models loaded. One run each on
+  a CI machine, so these are indications, not benchmarks.
+- `hf_xet` (12 MB) comes with huggingface-hub and is only used for downloads, which the
+  offline image never does; `sympy` (69 MB) comes with torch. Neither is worth special
+  handling now.
+
+**Decision:** the ONNX Runtime image is the one to run; the PyTorch image stays buildable for
+comparison and debugging. This completes the plan's question 2: identical predictions, faster
+at batch 1 (step 3), less memory (step 3 and here), half the image size.
+
+Library folder sizes measured on Windows were never used as estimates: Windows wheels differ
+from the Linux wheels the images install.
 
 ## Tests
 
@@ -509,8 +557,7 @@ business-logic layer; the `Engine` interface is where that would plug in.
    calling the teacher by hand.
 3. ONNX export, dev verification, Kaggle CPU benchmark. Checkpoint: results and the decision.
 4. `OnnxEngine` in the app (configurable engine). Done 2026-12-28 (see "Step 4").
-5. Docker images (PyTorch and ONNX Runtime) and their sizes. Files and CI written 2026-12-28;
-   sizes await the first Linux build (see "Step 5").
+5. Docker images (PyTorch and ONNX Runtime) and their sizes. Done 2026-12-28 (see "Step 5").
 6. README section; Hub cards mention the API.
 
 ## New dependencies (exact pins chosen at implementation)

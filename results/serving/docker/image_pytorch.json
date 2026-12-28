@@ -1,0 +1,258 @@
+{
+  "image": "context-api:pytorch",
+  "engine": "pytorch",
+  "models": [
+    "student",
+    "teacher"
+  ],
+  "image_bytes": 2041143265,
+  "compressed_bytes": 1039193502,
+  "site_packages_mb": 1216.3,
+  "models_mb": 705.0,
+  "largest_packages": [
+    [
+      "torch",
+      862.1
+    ],
+    [
+      "transformers",
+      106.7
+    ],
+    [
+      "sympy",
+      69.1
+    ],
+    [
+      "numpy",
+      41.0
+    ],
+    [
+      "numpy.libs",
+      28.1
+    ],
+    [
+      "networkx",
+      16.1
+    ],
+    [
+      "hf_xet",
+      11.7
+    ],
+    [
+      "tokenizers",
+      11.6
+    ]
+  ],
+  "offline_load_s": 5.0,
+  "start_s": 5.7,
+  "predictions": {
+    "teacher": {
+      "engine": "pytorch",
+      "revision": "2b1879d193b688d0ea8013bb6ea04de99a8cf789",
+      "predictions": [
+        {
+          "label": "absent",
+          "scores": {
+            "present": 0.0012584095820784569,
+            "absent": 0.9985660910606384,
+            "uncertain": 0.0001755947305355221
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9999377727508545,
+            "absent": 2.310580384801142e-05,
+            "uncertain": 3.9098453271435574e-05
+          }
+        },
+        {
+          "label": "uncertain",
+          "scores": {
+            "present": 0.0021948355715721846,
+            "absent": 0.0012499582953751087,
+            "uncertain": 0.9965552091598511
+          }
+        },
+        {
+          "label": "absent",
+          "scores": {
+            "present": 0.0017137547256425023,
+            "absent": 0.9981158971786499,
+            "uncertain": 0.00017044306150637567
+          }
+        },
+        {
+          "label": "absent",
+          "scores": {
+            "present": 0.0018586707301437855,
+            "absent": 0.9448043704032898,
+            "uncertain": 0.05333694815635681
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9999328851699829,
+            "absent": 2.2152838937472552e-05,
+            "uncertain": 4.493385131354444e-05
+          }
+        },
+        {
+          "label": "absent",
+          "scores": {
+            "present": 0.0009646032704040408,
+            "absent": 0.9985658526420593,
+            "uncertain": 0.00046954708523117006
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9999163150787354,
+            "absent": 2.896678779507056e-05,
+            "uncertain": 5.474523641169071e-05
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9999362230300903,
+            "absent": 2.249445424240548e-05,
+            "uncertain": 4.124496626900509e-05
+          }
+        },
+        {
+          "label": "uncertain",
+          "scores": {
+            "present": 0.014448474161326885,
+            "absent": 0.0010317328851670027,
+            "uncertain": 0.9845198392868042
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9834197759628296,
+            "absent": 0.003692592727020383,
+            "uncertain": 0.012887615710496902
+          }
+        },
+        {
+          "label": "absent",
+          "scores": {
+            "present": 0.0009580164332874119,
+            "absent": 0.9988589286804199,
+            "uncertain": 0.00018297914357390255
+          }
+        }
+      ]
+    },
+    "student": {
+      "engine": "pytorch",
+      "revision": "65f1f56ea17df1fe39e315168e2d264048f7ddc1",
+      "predictions": [
+        {
+          "label": "absent",
+          "scores": {
+            "present": 0.000813390826806426,
+            "absent": 0.999053418636322,
+            "uncertain": 0.0001331874809693545
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9999686479568481,
+            "absent": 1.0032739737653174e-05,
+            "uncertain": 2.132282497768756e-05
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9788009524345398,
+            "absent": 5.551795402425341e-05,
+            "uncertain": 0.021143529564142227
+          }
+        },
+        {
+          "label": "absent",
+          "scores": {
+            "present": 0.0009474862599745393,
+            "absent": 0.9989519119262695,
+            "uncertain": 0.00010065447713714093
+          }
+        },
+        {
+          "label": "uncertain",
+          "scores": {
+            "present": 0.007441955152899027,
+            "absent": 0.11170937120914459,
+            "uncertain": 0.8808486461639404
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9999641180038452,
+            "absent": 1.267995139642153e-05,
+            "uncertain": 2.3224518372444436e-05
+          }
+        },
+        {
+          "label": "absent",
+          "scores": {
+            "present": 0.001016719383187592,
+            "absent": 0.9988335967063904,
+            "uncertain": 0.00014965936134103686
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9991230368614197,
+            "absent": 0.0005125468596816063,
+            "uncertain": 0.0003644146490842104
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.9999717473983765,
+            "absent": 9.588230568624567e-06,
+            "uncertain": 1.868060280685313e-05
+          }
+        },
+        {
+          "label": "uncertain",
+          "scores": {
+            "present": 0.008103540167212486,
+            "absent": 0.0007900519412942231,
+            "uncertain": 0.9911064505577087
+          }
+        },
+        {
+          "label": "present",
+          "scores": {
+            "present": 0.999922513961792,
+            "absent": 3.7533049180638045e-05,
+            "uncertain": 3.995810038759373e-05
+          }
+        },
+        {
+          "label": "absent",
+          "scores": {
+            "present": 0.0012417287798598409,
+            "absent": 0.9986386895179749,
+            "uncertain": 0.000119500640721526
+          }
+        }
+      ]
+    }
+  },
+  "memory_after_probes": {
+    "current_mb": 1047,
+    "peak_mb": 1053
+  }
+}
