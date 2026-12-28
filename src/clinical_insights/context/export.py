@@ -303,7 +303,8 @@ def main() -> None:
     print(json.dumps(check, indent=1))
     examples = run_examples(args.out)
     card = model_card(run, check, examples, args.repo_id)
-    (args.out / "README.md").write_text(card, encoding="utf-8")
+    # newline="\n": the same bytes on Windows as on Linux
+    (args.out / "README.md").write_text(card, encoding="utf-8", newline="\n")
     print("wrote", args.out)
 
 

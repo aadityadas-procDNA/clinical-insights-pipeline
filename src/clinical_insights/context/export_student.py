@@ -281,7 +281,7 @@ def main() -> None:
         check = verify(args.out)
     print(json.dumps(check, indent=1))
     (args.out / "README.md").write_text(model_card(args.out, check, args.repo_id),
-                                        encoding="utf-8")
+                                        encoding="utf-8", newline="\n")  # same bytes on any OS
     print("wrote", args.out)
 
 
