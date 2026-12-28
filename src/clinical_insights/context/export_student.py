@@ -25,6 +25,7 @@ from safetensors import safe_open
 from clinical_insights.context import LABELS
 from clinical_insights.context.model import ContextClassifier
 from clinical_insights.paths import REPO_ROOT
+from clinical_insights.serve.card import serving_section
 
 D = REPO_ROOT / "results" / "distill"
 GITHUB = "https://github.com/aadityadas-procDNA/clinical-insights-pipeline"
@@ -81,6 +82,9 @@ def model_card(out: Path, check: dict, repo_id: str) -> str:
     negex = final["datasets"]["negex"]
     comp = final["comparisons"]
     params = n_params(out)
+    serving = serving_section("student", speed_note=(
+        "This is a different CPU from the Speed section above: there batch 32 was faster per "
+        "entity, here batch 1 was."))
 
     def row(name, m):
         t, n = test["models"][m], negex["models"][m]
@@ -124,6 +128,7 @@ tags:
 - biomedical
 - knowledge-distillation
 - pytorch
+- onnx
 ---
 
 # Clinical context classifier, distilled (PubMedBERT, 6 layers)
@@ -240,7 +245,7 @@ from {int8['fp32']['weights_mb']:.0f} to {int8['int8']['weights_mb']:.0f} MB and
 dev split: {check['labels_changed']} of {check['n']:,} labels differ from the fp32 dev predictions
 saved by the Kaggle CPU benchmark of the same weights.
 
-## Limitations
+{serving}## Limitations
 
 - **Not shown to match the teacher.** The test interval is too wide to tell "about the same" from
   "clearly worse".

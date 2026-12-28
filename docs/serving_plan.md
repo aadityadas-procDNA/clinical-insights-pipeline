@@ -325,7 +325,7 @@ exported with onnx 1.23.2, opset 20.
 
 **Verification: passed, with no label changes.** All 1,748 dev examples, both engines at
 batch 32: 0 labels changed for the teacher and for the student (allowed: 2); largest
-probability difference 8.1e-6 (teacher) and 3.6e-5 (student); dev macro-F1 identical (0.8606
+probability difference 8.0e-6 (teacher) and 3.6e-5 (student); dev macro-F1 identical (0.8606
 teacher, 0.8841 student). The speed runs also compared outputs at every batch size: 0 labels
 differed.
 

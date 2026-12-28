@@ -30,6 +30,7 @@ from clinical_insights.context.model import (
     save_classifier,
 )
 from clinical_insights.paths import REPO_ROOT
+from clinical_insights.serve.card import serving_section
 
 RESULTS = REPO_ROOT / "results"
 GITHUB = "https://github.com/aadityadas-procDNA/clinical-insights-pipeline"
@@ -148,6 +149,7 @@ def model_card(run: dict, check: dict, examples: list[dict], repo_id: str) -> st
         for s in curve["by_size"])
     counts = run["train_label_counts"]
     status, test_results = test_section()
+    serving = serving_section("teacher")
     present_share = d["per_label"]["present"]["support"] / d["n"]
     examples = "\n".join(
         f"| {e['sentence'][:e['start']]}[{e['sentence'][e['start']:e['end']]}]"
@@ -165,6 +167,7 @@ tags:
 - assertion-status
 - biomedical
 - pytorch
+- onnx
 ---
 
 # Clinical context classifier (PubMedBERT, entity markers)
@@ -258,7 +261,7 @@ predictions on {check['agreement_with_training_run']:.2%} of examples
 ({check['disagreements']} differ; training evaluated with fp16 on GPU): macro-F1
 {_f(check['macro_f1_exported'])} vs {_f(check['macro_f1_training_run'])}.
 
-## Limitations
+{serving}## Limitations
 
 - **Dev numbers are optimistic.** The epoch was chosen on dev, and the extended rules were written
   after reading dev errors too. The test split is the clean comparison.

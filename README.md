@@ -18,6 +18,7 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 - **On the held-out test split**, PubMedBERT fine-tuned on all 8,979 training examples clearly beats ConText rules extended from training errors: macro-F1 **0.826 against 0.638**. The paired difference is +0.188, 95% CI [+0.080, +0.276]. This was the pre-registered comparison.
 - **On dev, the model needs roughly 500–1,000 labels to get ahead of the rules.** Below about 200 labels the rules win.
 - **A distilled half-size model (6 of 12 layers) runs about 2× faster on a CPU**, but scored 0.799 on test against the full model's 0.826. The pre-registered non-inferiority test was inconclusive: −0.027, 95% CI [−0.105, +0.046].
+- **Both models are served by a FastAPI app on ONNX Runtime.** It gives the same labels as PyTorch on all 1,748 dev examples and is 1.24× faster at batch 1 on a 4-thread CPU. Its Docker image is half the size: 1,034 MB against 2,041 MB.
 
 ## Plan
 
@@ -268,6 +269,106 @@ CPU speed (Kaggle Xeon, 4 threads; `results/distill/E/speed.json`):
   - The student is an option when speed matters more than finding every hedge.
   - Temperature scaling (T ≈ 1.9, fitted on dev) could make the teacher's scores better calibrated; it is not applied yet.
 
+## Serving (phase 6): FastAPI and ONNX Runtime
+
+A FastAPI service puts both models behind one HTTP API. The caller supplies the sentence and the entity, because finding entities is a later module. The service returns a label and the class probabilities for each entity. The plan, its decisions and every measurement are in `docs/serving_plan.md`.
+
+### Run it
+
+```bash
+uv run uvicorn clinical_insights.serve.app:app                         # teacher; open http://127.0.0.1:8000/docs
+CONTEXT_MODELS=student uv run uvicorn clinical_insights.serve.app:app  # the smaller model
+```
+
+Or with Docker. The image loads both models, and the build bakes them in, so the container starts without network access:
+
+```bash
+docker build -t context-api:onnx .                                # ONNX Runtime, no torch
+docker build -t context-api:pytorch --build-arg ENGINE=pytorch .  # PyTorch, no onnxruntime
+docker run --rm -p 8000:8000 context-api:onnx
+```
+
+### Endpoints
+
+| Endpoint | What it does |
+|---|---|
+| `POST /context` | 1 to 64 entity mentions in; one label and probabilities per mention out |
+| `POST /spans` | where an entity's text occurs in a sentence, to choose `occurrence` or get `start`/`end` |
+| `GET /models` | the loaded models, the default, Hub commit, engine and parameter count |
+| `GET /health` | answers once the models are loaded |
+
+Each item gives the sentence and one of two ways to point at the entity:
+- `start` and `end`: character offsets, with `end` exclusive;
+- `entity`: the text, matched case-insensitively on whole words, plus `occurrence` when it appears more than once.
+
+An ambiguous `entity` gets a 422 error that lists the matches; the service does not guess.
+
+An example, run on this laptop with the student on ONNX Runtime (scores rounded here):
+
+```json
+POST /context
+{"model": "student", "items": [
+  {"sentence": "The patient denied chest pain.", "entity": "chest pain"},
+  {"sentence": "No fever on admission, but fever on day 3.", "entity": "fever", "occurrence": 2},
+  {"sentence": "CT findings were suggestive of pericarditis.", "entity": "pericarditis"}]}
+```
+
+```json
+{"model": {"name": "student", "repo": "intrinsicvardhan/clinical-context-pubmedbert-6l",
+           "revision": "b1303c699e1fe3604a9ff14910450966cf0e04a8", "engine": "onnxruntime",
+           "parameters": 66368259},
+ "results": [
+  {"start": 19, "end": 29, "entity": "chest pain", "label": "absent",
+   "scores": {"present": 0.0008, "absent": 0.9991, "uncertain": 0.0001}, "warnings": []},
+  {"start": 27, "end": 32, "entity": "fever", "label": "present",
+   "scores": {"present": 0.9993, "absent": 0.0004, "uncertain": 0.0003}, "warnings": []},
+  {"start": 31, "end": 43, "entity": "pericarditis", "label": "uncertain",
+   "scores": {"present": 0.0084, "absent": 0.0007, "uncertain": 0.9909}, "warnings": []}]}
+```
+
+- **`scores`** are the softmax outputs and are not calibrated. The teacher is mildly overconfident: temperature 1.9 fits best on dev.
+- **`warnings`** contains `span_starts_with_negation` when the span's first word is a negation word. In the phase 4 boundary-shift test, a cue inside the span made absent recall drop.
+- **The default model is the teacher**, used for any request without `model`, because the final test could not show that the student matches it (H1 inconclusive).
+- **`entity`** echoes `sentence[start:end]`, so the caller can check which mention was classified.
+
+### Settings
+
+Environment variables, read once at startup:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CONTEXT_MODELS` | `teacher` (Docker: `teacher,student`) | which models to load; each one costs memory |
+| `CONTEXT_ENGINE` | `onnx` | `onnx` or `pytorch` |
+| `CONTEXT_BATCH_SIZE` | `32` | items per model call within one request |
+| `CONTEXT_THREADS` | the library's choice | CPU threads for inference |
+| `CONTEXT_<NAME>_PATH` | the Hub | a local model folder instead, e.g. `CONTEXT_STUDENT_PATH` |
+
+Models come from the Hub at pinned commits: the PyTorch weights at the repo root and the ONNX files in `onnx/` (`serve/settings.py`).
+
+### Design choices
+
+- **Models load once, at startup**, not per request.
+- **Endpoints are plain `def`, with one lock around inference.** FastAPI runs each call in a worker thread, so a running batch never blocks the event loop. `/health` takes no lock, so it does not queue behind a batch; that follows from the code and has not been load-tested. One batch already uses every inference thread, so two batches at once would compete for the same cores.
+- **One uvicorn worker.** In the step 2 checks, two workers with two threads each gave 4% (teacher) and 13% (student) more throughput at 4 clients. They doubled the memory, and p95 latency was the same or worse.
+- **The ONNX Runtime engine imports neither torch nor transformers**: it uses onnxruntime and the `tokenizers` library. Each Docker image installs only its own engine's libraries.
+
+### Measured
+
+| | PyTorch | ONNX Runtime | Source |
+|---|---|---|---|
+| Dev labels changed, teacher / student (of 1,748) | reference | 0 / 0 | `results/serving/onnx/` |
+| Teacher, ms per entity at batch 1 | 90.0 | 72.5 | `results/serving/onnx/` |
+| Student, ms per entity at batch 1 | 45.4 | 36.5 | `results/serving/onnx/` |
+| Teacher memory once loaded | 926 MB | 413 MB | `results/serving/onnx/` |
+| Docker image, both models | 2,041 MB | 1,034 MB | `results/serving/docker/` |
+| Container start to `/health` | 5.7 s | 1.6 s | `results/serving/docker/` |
+
+- **Machines.** Speed and memory were measured on a Kaggle CPU (Intel Xeon 2.20 GHz, 4 threads). The image figures come from a GitHub Actions runner (AMD EPYC, 4 vCPU), where the 12 probe sentences gave the same labels in both images.
+- **ONNX Runtime's lead is at small batches.** It ties at batch 8, and PyTorch is 2–3% faster at 16 and 32.
+- **On that Kaggle CPU both engines were fastest per entity at batch 1.** On experiment E's CPU, batch 32 was faster. The best batch size depends on the machine, so it is a setting.
+- **The HTTP layer adds 20 ms (teacher) and 12 ms (student) per request at batch 1**, compared with calling the PyTorch engine directly (`results/serving/http.json`). At batch 32 it adds under 1%. A fixed cost of HTTP and JSON would be the same for both models, so part of this gap has another cause, not found yet.
+- **Decision: ONNX Runtime is the default engine and the image to run.** It gives the same labels and is faster at batch 1. Once loaded, the teacher takes less than half the memory, and the image is half the size.
+
 ## Model on Hugging Face
 
 The full-data model (seed 0) is public at [`intrinsicvardhan/clinical-context-pubmedbert`](https://huggingface.co/intrinsicvardhan/clinical-context-pubmedbert). Its card shows both dev and test results.
@@ -368,13 +469,15 @@ On Colab or Kaggle, set `CLINICAL_INSIGHTS_DATA` to a writable folder.
 ```
 src/clinical_insights/   installable package: data/ (corpora), context/ (rules, model.py classifier,
                          train, export, metrics, evaluation, distill, bench), tracking.py (MLflow),
-                         later api/
+                         serve/ (FastAPI app, engines, ONNX export, benchmarks, image check)
+Dockerfile               one file, ENGINE=onnx|pytorch; .github/workflows/docker.yml builds and measures both
 tests/                   pytest
 data/manifest.json       SHA-256 of every raw file (data/raw/ is not committed)
 data/splits/             document ids per split and the scope rule (committed)
 results/                 metrics JSON per split and method (committed); results/curve/<model>/ for training runs
 kaggle/                  build_dataset.py (wheel + data + commit for the private Kaggle dataset);
-                         kernel*/ Kaggle entry points (learning curve, OOD, distillation, final test)
-docs/                    distillation_plan.md: phase 5 plan, decisions and results
+                         kernel*/ Kaggle entry points (learning curve, OOD, distillation, final test,
+                         serving and ONNX benchmarks)
+docs/                    distillation_plan.md and serving_plan.md: phase 5 and 6 plans, decisions and results
 notebooks/               EDA and analysis
 ```

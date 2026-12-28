@@ -3,5 +3,5 @@
     uv run uvicorn clinical_insights.serve.app:app
 
 Layers: app.py (FastAPI: validation, endpoints, errors) -> engines.py (one Engine
-interface; PyTorch now, ONNX Runtime later) -> the model code in context/.
+interface; PyTorch or ONNX Runtime, CONTEXT_ENGINE) -> the model code in context/.
 """
