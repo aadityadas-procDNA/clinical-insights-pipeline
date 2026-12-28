@@ -20,7 +20,12 @@ from clinical_insights.context.model import (  # noqa: E402
 )
 from clinical_insights.serve import engines  # noqa: E402
 from clinical_insights.serve.engines import OnnxEngine, PyTorchEngine  # noqa: E402
-from clinical_insights.serve.onnx_export import decide, export_model, verify  # noqa: E402
+from clinical_insights.serve.onnx_export import (  # noqa: E402
+    decide,
+    export_model,
+    prepare,
+    verify,
+)
 from clinical_insights.serve.onnx_model import OnnxClassifier, softmax  # noqa: E402
 
 WORDS = ["the", "patient", "denied", "chest", "pain", ".", "no", "fever", "on", "admission"]
@@ -181,3 +186,11 @@ def test_app_with_onnx_engine_never_imports_torch(folders):
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                          check=True).stdout.strip().splitlines()[-1]
     assert out == "false"
+
+
+def test_prepare_writes_the_evidence_next_to_the_model(folders, tmp_path):
+    dev = [{**it, "id": f"x{k}", "label": "present"} for k, it in enumerate(items())]
+    r = prepare("student", tmp_path / "student", dev, threads=1, local_path=str(folders[0]))
+    saved = json.loads((tmp_path / "student" / "verification.json").read_text())
+    assert saved == r and r["passed"] and r["labels_changed"] == 0 and r["n"] == 4
+    assert r["sha256"] == json.loads((tmp_path / "student" / "onnx.json").read_text())["sha256"]

@@ -117,6 +117,29 @@ def verify(pt, ox, dev: list[dict]) -> dict:
                              "onnx": report(gold, [b["label"] for b in o])["macro_f1"]}}
 
 
+def prepare(name: str, out: Path, dev: list[dict], *, threads: int,
+            local_path: str | None = None) -> dict:
+    """The folder that gets published to the Hub (onnx/ in the model's repo): exported from
+    the pinned Hub commit, then verified on dev from the files on disk. verification.json is
+    written next to the model, so the published folder carries its own evidence. Raises if
+    verification fails: a failing export is never published."""
+    import onnxruntime
+
+    from clinical_insights.serve.onnx_model import OnnxClassifier
+
+    info = export(name, out, local_path=local_path)
+    ver = verify(load_pytorch(name, local_path), OnnxClassifier.load(out, threads=threads), dev)
+    record = {"model": name, "repo": info["repo"], "source_revision": info["revision"],
+              "sha256": info["sha256"], "onnxruntime": onnxruntime.__version__,
+              "git_commit": os.environ.get("GIT_COMMIT"), "split": "dev", **ver}
+    (out / "verification.json").write_text(json.dumps(record, indent=1) + "\n",
+                                           encoding="utf-8")
+    if not ver["passed"]:
+        raise RuntimeError(f"{name}: {ver['labels_changed']} dev labels changed "
+                           f"(allowed {MAX_LABELS_CHANGED}); not publishable")
+    return record
+
+
 def speed(pt, ox, items: list[dict], *, warmup: int, repeats: int,
           batch_sizes=SWEEP) -> dict:
     rows = {}
@@ -233,11 +256,14 @@ def main(argv=None) -> None:
     e.add_argument("--model", required=True)
     e.add_argument("--out", type=Path, required=True)
     e.add_argument("--local-path", help="a local PyTorch model folder instead of the Hub")
+    pr = sub.add_parser("prepare", help="export + verify the folders to publish on the Hub")
+    pr.add_argument("--models", default="teacher,student")
+    pr.add_argument("--out", type=Path, required=True)
     m = sub.add_parser("memory", help="internal: one engine alone, JSON on stdout")
     m.add_argument("--engine", choices=["pytorch", "onnx"], required=True)
     m.add_argument("--model", required=True)
     m.add_argument("--onnx-dir", type=Path, required=True)
-    for s in (r, m):
+    for s in (r, m, pr):
         s.add_argument("--data", type=Path, required=True)
         s.add_argument("--threads", type=int, default=4)
         s.add_argument("--n", type=int, default=256, help="dev examples timed")
@@ -245,6 +271,16 @@ def main(argv=None) -> None:
     if args.cmd == "run":
         run(args.data, args.out, models=tuple(args.models.split(",")), threads=args.threads,
             n=args.n, repeats=args.repeats, warmup=args.warmup)
+    elif args.cmd == "prepare":
+        import torch
+
+        from clinical_insights.context.train import load_split
+        torch.set_num_threads(args.threads)
+        dev = load_split(args.data, "dev")
+        for name in args.models.split(","):
+            r = prepare(name, args.out / name, dev, threads=args.threads)
+            print(json.dumps({k: r[k] for k in ("model", "source_revision", "labels_changed",
+                                                "max_abs_prob_diff", "passed")}), flush=True)
     elif args.cmd == "export":
         print(json.dumps(export(args.model, args.out, local_path=args.local_path)))
     else:
