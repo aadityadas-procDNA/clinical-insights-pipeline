@@ -30,7 +30,7 @@ An NER model finds "palpitations". Context detection decides how the mention is 
 | 3 | Fine-tuned transformer; learning curve (50 → all labels, several seeds) against extended ConText; final test evaluation | done |
 | 4 | Error analysis; boundary-shift robustness (NER spans ≠ gold spans); out-of-domain checks (NegEx, BioScope) | done |
 | 5 | Distillation into smaller students; int8 and CPU speed; pre-registered non-inferiority test | done |
-| 6 | FastAPI service (`POST /context`), tests, Docker | |
+| 6 | FastAPI service (`POST /context`, ONNX Runtime by default), tests, Docker | done |
 
 ### Decisions so far
 

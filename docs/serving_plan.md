@@ -558,7 +558,10 @@ business-logic layer; the `Engine` interface is where that would plug in.
 3. ONNX export, dev verification, Kaggle CPU benchmark. Checkpoint: results and the decision.
 4. `OnnxEngine` in the app (configurable engine). Done 2026-12-28 (see "Step 4").
 5. Docker images (PyTorch and ONNX Runtime) and their sizes. Done 2026-12-28 (see "Step 5").
-6. README section; Hub cards mention the API.
+6. README section; Hub cards mention the API. Done 2026-12-28: the README's "Serving (phase 6)"
+   section, and an "ONNX files and an HTTP API" section on both cards, written by
+   `serve/card.py` from `results/serving/`. Hub card commits: teacher `3296d70`, student
+   `217722c`. The model files are unchanged, so the pinned revisions in `settings.py` stand.
 
 ## New dependencies (exact pins chosen at implementation)
 
