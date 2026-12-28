@@ -1,0 +1,63 @@
+# Builds both Docker images of the API (ONNX Runtime and PyTorch), measures them and checks
+# that they serve the same labels (phase 6, step 5). Free on public repositories. Runs on
+# demand (Actions tab, "Run workflow") and on pushes to main that change what goes into the
+# images. Both images are built and run in this one job, so startup and memory are compared
+# on the same machine; the results (JSON, report, machine details) are kept as an artifact.
+name: docker images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - pyproject.toml
+      - uv.lock
+      - "src/**"
+      - .github/workflows/docker.yml
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Machine
+        run: |
+          { git rev-parse HEAD; nproc; free -m; lscpu | grep -E 'Model name|^CPU\(s\)'; docker version --format 'docker {{.Server.Version}}'; } | tee machine.txt
+
+      - name: Build the ONNX Runtime image
+        run: docker build -t context-api:onnx .
+
+      - name: Build the PyTorch image
+        run: docker build --build-arg ENGINE=pytorch -t context-api:pytorch .
+
+      - name: Measure the ONNX Runtime image
+        run: python3 src/clinical_insights/serve/image_check.py measure --image context-api:onnx --engine onnx --out image_onnx.json
+
+      - name: Measure the PyTorch image
+        run: python3 src/clinical_insights/serve/image_check.py measure --image context-api:pytorch --engine pytorch --out image_pytorch.json
+
+      - name: Compare (fails if any label differs)
+        shell: bash
+        run: |
+          set +e
+          python3 src/clinical_insights/serve/image_check.py compare image_onnx.json image_pytorch.json > report.md
+          status=$?
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docker-image-results
+          path: |
+            machine.txt
+            image_*.json
+            report.md
+          if-no-files-found: ignore

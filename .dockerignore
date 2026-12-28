@@ -1,0 +1,8 @@
+# A whitelist: the build sees only what the image needs. Everything else (data/, outputs/
+# with ~700 MB of ONNX exports, .venv, notebooks, mlflow.db) never leaves this machine.
+*
+!pyproject.toml
+!uv.lock
+!src/
+**/__pycache__
+**/*.pyc

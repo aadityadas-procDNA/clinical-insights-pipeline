@@ -419,6 +419,53 @@ examples from the files on disk. Records in `results/serving/onnx_publish/`.
 - The real server with default settings (no `CONTEXT_*` set except models and threads)
   downloaded both `onnx/` folders from the pinned commits and answered for both models.
 
+## Step 5: Docker images (2026-12-28, sizes await the first Linux build)
+
+Files: `Dockerfile`, `.dockerignore`, `.github/workflows/docker.yml`,
+`src/clinical_insights/serve/image_check.py`.
+
+- **One Dockerfile, `--build-arg ENGINE=onnx|pytorch`.** Same base and steps; only the
+  dependency groups differ, so any size difference is the engines'.
+- **Groups split by engine:** `serve` (fastapi, uvicorn) is shared; `serve-onnx` (onnxruntime,
+  tokenizers, huggingface-hub) goes in the ONNX image; the PyTorch image takes `serve` + `train`.
+  With the old single `serve` group the PyTorch image would have carried onnxruntime too,
+  biasing the comparison towards ONNX. `uv sync --only-group` also leaves out medspaCy (the
+  project's base dependency, used only by the rules baseline), notebooks and tracking.
+- **CPU-only torch on Linux:** `[tool.uv.sources]` takes torch from the PyTorch CPU index on
+  Linux only. The lock changed: torch 2.16.0+cpu on Linux, and 15 CUDA/Triton packages left
+  it. Windows and macOS keep PyPI's wheel (CPU-only there already), so this laptop's
+  environment did not change. Otherwise the PyTorch image would include a GPU stack that a CPU
+  server never uses.
+- **Models baked in at build time** (as planned above): a build stage loads each model with the
+  server's own loader, so exactly the files the server needs are downloaded, and the image
+  sets `HF_HUB_OFFLINE=1`. `--build-arg MODELS=teacher` builds a one-model image.
+- **Layer order** in the final image: libraries, then models, then code. A changed layer forces
+  the layers after it to be rebuilt and pushed, so a code edit touches only the small last one.
+- Base image pinned by digest (`python:3.12.16-slim-trixie`), uv 0.13.7, user 1000 (not
+  root), one uvicorn worker, `HEALTHCHECK` on `/health`; `.dockerignore` is a whitelist
+  (pyproject, lock, `src/`), so `data/` and `outputs/` never enter the build.
+- **Where it's built:** Docker and WSL are not installed on this laptop, and installing Docker
+  Desktop on it is the owner's decision. The GitHub Actions workflow builds both images in one
+  job (same machine for both), measures them with `image_check.py` and fails if any probe
+  label differs: image size (and gzip-compressed), libraries vs model files, largest
+  packages, model loading inside a container with `--network none`, start to `/health`,
+  memory, predictions. It runs when pushed (free on public repositories).
+
+Local checks, without Docker:
+- Each engine's `uv sync --locked --only-group ...`, from only `pyproject.toml` and `uv.lock`
+  (what the build stage sees): the ONNX environment has no torch or transformers, the
+  PyTorch one no onnxruntime, neither has medspaCy, spaCy, pandas or MLflow; the app imports
+  in both.
+- A server from each minimal environment (student, laptop): the same label from both engines
+  on all 12 probe sentences, largest probability difference 2.0e-6.
+- Build-time load, then offline: the student loaded into an empty `HF_HOME`, then loaded again
+  with `HF_HUB_OFFLINE=1`, for each engine (about 255 MB of files each). Offline with an
+  empty cache fails (`LocalEntryNotFoundError`), so the setting does keep it off the network.
+- hadolint and actionlint report nothing; 14 tests in `tests/test_image_check.py`.
+
+Image sizes are not recorded yet. Library folder sizes measured on Windows are not used as
+estimates: Windows wheels differ from the Linux wheels the images install.
+
 ## Tests
 
 - **API tests with a fake engine**: `create_app(load=...)` takes the model loader as an argument,
@@ -462,7 +509,8 @@ business-logic layer; the `Engine` interface is where that would plug in.
    calling the teacher by hand.
 3. ONNX export, dev verification, Kaggle CPU benchmark. Checkpoint: results and the decision.
 4. `OnnxEngine` in the app (configurable engine). Done 2026-12-28 (see "Step 4").
-5. Docker images (PyTorch and ONNX Runtime) and their sizes.
+5. Docker images (PyTorch and ONNX Runtime) and their sizes. Files and CI written 2026-12-28;
+   sizes await the first Linux build (see "Step 5").
 6. README section; Hub cards mention the API.
 
 ## New dependencies (exact pins chosen at implementation)
@@ -477,4 +525,5 @@ by FastAPI's `TestClient`) in `dev`.
   must keep that exact operation. The dev verification catches any difference.
 - **Tokenizer without torch:** the ONNX image needs the tokenizer but not PyTorch;
   `transformers` tokenizers load without torch, but the image-size comparison will show whether
-  using the `tokenizers` library directly is worth it.
+  using the `tokenizers` library directly is worth it. Decided in step 4: the ONNX engine uses
+  the `tokenizers` library, so the ONNX image has no transformers at all.

@@ -41,14 +41,17 @@ export = [
     "onnx==1.23.2",
     "onnxscript==0.7.2",
 ]
-# What the API service needs (phase 6). Kept apart so the Docker image installs only this
-# group and the model code, not notebooks or tracking.
+# What the API service needs (phase 6), split by engine so each Docker image installs only
+# its own: the ONNX image is serve + serve-onnx (no torch), the PyTorch image is
+# serve + train (no onnxruntime). Neither installs notebooks, tracking or medspaCy.
 serve = [
     "fastapi==0.168.3",
+    "uvicorn==0.58.0",
+]
+serve-onnx = [
     "huggingface-hub==2.8.0",  # the ONNX engine downloads its files from the Hub
     "onnxruntime==1.32.0",
     "tokenizers==0.23.3",
-    "uvicorn==0.58.0",
 ]
 tracking = [
     "mlflow==3.18.2",
@@ -66,7 +69,18 @@ requires = ["uv_build>=0.13.7,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv]
-default-groups = ["dev", "eda", "export", "serve", "train", "tracking"]
+default-groups = ["dev", "eda", "export", "serve", "serve-onnx", "train", "tracking"]
+
+# CPU-only torch on Linux (the Docker image, CI). PyPI's Linux wheel pulls in the CUDA
+# libraries, gigabytes a CPU server never uses. Windows and macOS keep PyPI's wheel, which
+# is CPU-only there already.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true  # only torch comes from here; everything else from PyPI
 
 [tool.uv.build-backend]
 module-name = "clinical_insights"
