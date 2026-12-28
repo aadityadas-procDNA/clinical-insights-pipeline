@@ -1,0 +1,23 @@
+{
+ "name": "student",
+ "repo": "intrinsicvardhan/clinical-context-pubmedbert-6l",
+ "revision": "65f1f56ea17df1fe39e315168e2d264048f7ddc1",
+ "exporter": "torch.onnx.export(dynamo=True)",
+ "torch": "2.11.0+cpu",
+ "onnx": "1.23.2",
+ "opset": 20,
+ "parameters": 66368259,
+ "sha256": {
+  "model.onnx": "1b3197edd8d6ef921be5746aa2c848801702f7d6328aa15137a6de8434a39fbc",
+  "model.onnx.data": "eb53d1623bdad73582b196932fb67f769a1f334e705c6e80e4fe990636158aa5"
+ },
+ "model_mb": 253.8791265487671,
+ "files": [
+  "config.json",
+  "model.onnx",
+  "model.onnx.data",
+  "onnx.json",
+  "tokenizer.json",
+  "tokenizer_config.json"
+ ]
+}

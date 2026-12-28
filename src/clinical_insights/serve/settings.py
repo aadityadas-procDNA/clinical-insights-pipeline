@@ -37,10 +37,14 @@ MODELS = {
 }
 ENGINES = ("onnx", "pytorch")
 # The ONNX files live in the same Hub repos, in an onnx/ folder, added by a later commit than
-# the PyTorch weights. name -> that commit; None while no verified ONNX files are published,
-# and then the ONNX engine needs CONTEXT_<NAME>_PATH.
+# the PyTorch weights. name -> that commit (None would mean nothing published, and then the
+# ONNX engine needs CONTEXT_<NAME>_PATH). Published 2026-12-28: exported from the pinned
+# PyTorch commits above, 0 of 1,748 dev labels changed (onnx/verification.json in each repo).
 ONNX_SUBFOLDER = "onnx"
-ONNX_REVISIONS: dict[str, str | None] = {"teacher": None, "student": None}
+ONNX_REVISIONS: dict[str, str | None] = {
+    "teacher": "c7c4e3cc152e17b96eedf9b2ab203287a047ce0b",
+    "student": "b1303c699e1fe3604a9ff14910450966cf0e04a8",
+}
 
 
 @dataclass(frozen=True)

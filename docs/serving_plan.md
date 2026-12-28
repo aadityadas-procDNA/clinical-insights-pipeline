@@ -382,9 +382,7 @@ both engines do at similar speed; this was not tested).
 - `CONTEXT_<NAME>_PATH` points at a folder for the chosen engine: an exported ONNX folder, or
   a PyTorch folder. A PyTorch folder given to the ONNX engine is refused with a clear error.
 - Without a local path, the ONNX engine downloads only the `onnx/` folder of the model's Hub
-  repo at a pinned commit (`settings.ONNX_REVISIONS`). Those files are **not published yet**
-  (that needs the owner's decision), so for now the ONNX engine needs a local folder, and the
-  error message says so. The Colab notebook sets `CONTEXT_ENGINE=pytorch` until then.
+  repo at a pinned commit (`settings.ONNX_REVISIONS`); published 2026-12-28, see below.
 - `CONTEXT_THREADS` goes to ONNX Runtime's intra-op threads; torch is not imported at all on
   the ONNX path (a test loads the service's engines in a fresh process and checks).
 - `CONTEXT_BATCH_SIZE` (default 32, unchanged): step 3 found batch 1 fastest per entity on the
@@ -398,6 +396,28 @@ both engines do at similar speed; this was not tested).
 - The real server (uvicorn) started once per engine and given the same 4 items: identical
   labels, largest score difference 1.2e-7. Ready (until `/health` answered) in 1.7 s with ONNX
   Runtime and 10.1 s with PyTorch: one measurement each, which includes importing torch.
+
+**Published ONNX files (2026-12-28, owner's approval).** Kaggle CPU kernel
+`aadityavardhan/clinical-insights-onnx-publish` ran `onnx_export prepare` at code commit
+c87270c: each model exported from its pinned PyTorch commit, then verified on all 1,748 dev
+examples from the files on disk. Records in `results/serving/onnx_publish/`.
+
+| | Teacher | Student |
+|---|---|---|
+| Exported from | 2b1879d | 65f1f56 |
+| Dev labels changed (allowed 2) | 0 | 0 |
+| Largest probability difference | 8.0e-6 | 3.6e-5 |
+| Dev macro-F1, PyTorch = ONNX | 0.8606 | 0.8841 |
+| `model.onnx` + `model.onnx.data` | 1.3 + 415.4 MB | 0.7 + 253.2 MB |
+| Hub commit adding `onnx/` (pinned in `ONNX_REVISIONS`) | c7c4e3c | b1303c6 |
+
+- Before uploading: the SHA-256 of every model file matched `onnx.json`; after uploading, the
+  Hub's own LFS hashes matched too. `verification.json` is published inside each `onnx/` folder.
+- The kernel's torch was Kaggle's 2.11.0 (the wheel installs without dependencies), recorded
+  in `onnx.json`; the export tooling (onnx 1.23.2, onnxscript 0.7.2) and ONNX Runtime 1.32.0
+  are pinned.
+- The real server with default settings (no `CONTEXT_*` set except models and threads)
+  downloaded both `onnx/` folders from the pinned commits and answered for both models.
 
 ## Tests
 

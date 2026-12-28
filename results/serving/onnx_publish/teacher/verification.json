@@ -1,0 +1,22 @@
+{
+ "model": "teacher",
+ "repo": "intrinsicvardhan/clinical-context-pubmedbert",
+ "source_revision": "2b1879d193b688d0ea8013bb6ea04de99a8cf789",
+ "sha256": {
+  "model.onnx": "18723e3ab7977bd99c825fc46a0f043a056a511a548f366983e9bfc99bb068d2",
+  "model.onnx.data": "26302f9504715b9ef1d43afe859e4dc36d30e6bd5a68dea3394684ea7076697d"
+ },
+ "onnxruntime": "1.32.0",
+ "git_commit": "c87270c2a89439a123bd88a0a1bb9c32571b7648",
+ "split": "dev",
+ "n": 1748,
+ "labels_changed": 0,
+ "max_abs_prob_diff": 8.046627044677734e-06,
+ "passed": true,
+ "max_labels_changed_allowed": 2,
+ "changed": [],
+ "dev_macro_f1": {
+  "pytorch": 0.8605653189922853,
+  "onnx": 0.8605653189922853
+ }
+}
