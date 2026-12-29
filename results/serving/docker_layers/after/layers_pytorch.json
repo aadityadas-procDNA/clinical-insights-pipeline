@@ -1,0 +1,19 @@
+{
+  "image": "context-api:pytorch",
+  "edited_file": "src/clinical_insights/serve/app.py",
+  "build_args": [
+    "ENGINE=pytorch"
+  ],
+  "rebuild_s": 0.4,
+  "layers_before": 9,
+  "layers": 9,
+  "changed_layers": [
+    {
+      "index": 7,
+      "mb": 0.32
+    }
+  ],
+  "changed_mb": 0.32,
+  "rerun_steps": [],
+  "ok": true
+}

@@ -1,0 +1,14 @@
+{
+  "what": "image_check.py layers: rebuild each image after a one-line edit of app.py",
+  "before": {
+    "run": 52507888937,
+    "commit": "3a3b3ee59481f02c3ada870397491379d676c170",
+    "dockerfile": "stage 2 copies all of src/ before downloading the models"
+  },
+  "after": {
+    "run": 52508877246,
+    "commit": "3cfb2f39cec476c6c365fee8a2724aee30bb5f09",
+    "dockerfile": "stage 2 copies only serve/hub.py and the files with the pinned commits"
+  },
+  "machine": "GitHub Actions ubuntu-24.04 runner, Docker 28.0.4"
+}

@@ -436,11 +436,16 @@ Files: `Dockerfile`, `.dockerignore`, `.github/workflows/docker.yml`,
   it. Windows and macOS keep PyPI's wheel (CPU-only there already), so this laptop's
   environment did not change. Otherwise the PyTorch image would include a GPU stack that a CPU
   server never uses.
-- **Models baked in at build time** (as planned above): a build stage loads each model with the
-  server's own loader, so exactly the files the server needs are downloaded, and the image
-  sets `HF_HUB_OFFLINE=1`. `--build-arg MODELS=teacher` builds a one-model image.
+- **Models baked in at build time** (as planned above): a build stage downloads each model
+  with `serve/hub.py`, the same function the engines download with, so the image holds exactly
+  the files the server reads, and the image sets `HF_HUB_OFFLINE=1`. The stage copies only
+  `hub.py` and the two files with the pinned commits, so a code edit doesn't download the
+  models again (see "Fix (2026-12-29)" below). `--build-arg MODELS=teacher` builds a
+  one-model image.
 - **Layer order** in the final image: libraries, then models, then code. A changed layer forces
   the layers after it to be rebuilt and pushed, so a code edit touches only the small last one.
+  CI checks this (`image_check.py layers`): it rebuilds each image after a one-line edit of
+  `app.py` and fails if a RUN step runs again or more than one layer changes.
 - Base image pinned by digest (`python:3.12.16-slim-trixie`), uv 0.13.7, user 1000 (not
   root), one uvicorn worker, `HEALTHCHECK` on `/health`; `.dockerignore` is a whitelist
   (pyproject, lock, `src/`), so `data/` and `outputs/` never enter the build.
@@ -513,6 +518,40 @@ at batch 1 (step 3), less memory (step 3 and here), half the image size.
 
 Library folder sizes measured on Windows were never used as estimates: Windows wheels differ
 from the Linux wheels the images install.
+
+### Fix (2026-12-29): a code edit downloaded the models again
+
+Found while checking an answer about layer order. Stage 2 copied all of `src/` before its
+download step, and Docker reruns a step when anything copied before it changes. The new CI
+check (`image_check.py layers`) measured this on the old Dockerfile first, then on the fix.
+Both runs used GitHub Actions on the same runner type, with the same one-line edit of
+`app.py` (`results/serving/docker_layers/`):
+
+| After a one-line edit of `app.py` | Before: run 52507888937, commit 3a3b3ee | After: run 52508877246, commit 3cfb2f3 |
+|---|---|---|
+| RUN steps run again | the model download, in both images | none |
+| Layers changed (of 9), ONNX image | models 704.8 MB + code 0.32 MB | code 0.32 MB |
+| Layers changed (of 9), PyTorch image | models 705.0 MB + code 0.32 MB | code 0.32 MB |
+| Rebuild time, ONNX / PyTorch | 7.7 / 11.3 s | 0.7 / 0.4 s |
+
+Reading:
+- **The model layer changed although the model files didn't.** Both downloads came from the
+  same pinned commits (705 MB of model files each time), but the layer came out different. So
+  every code edit would have sent 705 MB to a registry instead of 0.3 MB. Why the layer's
+  bytes differ was not investigated.
+- **Rebuild time was not the real cost.** Downloading is quick from GitHub's network (7.7 s
+  for the whole rebuild). The cost was in what gets pushed, and pulled again by every server
+  that updates.
+- **The fix:** `serve/hub.py` is now the one download function: the pinned commit, the whole
+  repo for PyTorch, only `onnx/` for ONNX. Both engines and the model stage use it, and the
+  stage copies only `hub.py` and the files with the pinned commits. A test copies the stage's
+  files into an empty folder and imports `hub.py` from there. So if the stage is missing a
+  file that `hub.py` imports, the tests fail, not the Docker build.
+- **The build no longer loads the models;** it only downloads them. CI still loads every model
+  in a container with no network (`image_check.py measure`). In the "after" run, both images
+  still loaded both models offline, served the same pinned revisions and agreed on all 12
+  probes. Image sizes are unchanged at MB precision: 1,034 and 2,041 MB, of which 705 MB are
+  model files.
 
 ## Tests
 

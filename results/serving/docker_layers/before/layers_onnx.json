@@ -1,0 +1,25 @@
+{
+  "image": "context-api:onnx",
+  "edited_file": "src/clinical_insights/serve/app.py",
+  "build_args": [
+    "ENGINE=onnx"
+  ],
+  "rebuild_s": 7.7,
+  "layers_before": 9,
+  "layers": 9,
+  "changed_layers": [
+    {
+      "index": 6,
+      "mb": 704.77
+    },
+    {
+      "index": 7,
+      "mb": 0.32
+    }
+  ],
+  "changed_mb": 705.09,
+  "rerun_steps": [
+    "[models 2/2] RUN python -c \"from clinical_insights.serve.engines import load_engines; from clinical_insights.serve.settings import Settings; print('downloaded', sorted(load_engines(Settings.from_env())))\""
+  ],
+  "ok": false
+}
