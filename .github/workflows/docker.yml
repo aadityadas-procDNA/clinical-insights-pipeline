@@ -52,6 +52,21 @@ jobs:
           cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
 
+      # The layer order is meant to make a code edit cheap: only the small code layer is
+      # rebuilt and pushed. This checks it by rebuilding each image after a one-line edit.
+      - name: A code edit rebuilds only the code layer
+        if: success() || failure()
+        shell: bash
+        run: |
+          status=0
+          for engine in onnx pytorch; do
+            python3 src/clinical_insights/serve/image_check.py layers \
+              --image "context-api:$engine" --build-arg "ENGINE=$engine" \
+              --edit src/clinical_insights/serve/app.py --out "layers_$engine.json" \
+              | tee -a "$GITHUB_STEP_SUMMARY" || status=1
+          done
+          exit $status
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -59,5 +74,6 @@ jobs:
           path: |
             machine.txt
             image_*.json
+            layers_*.json
             report.md
           if-no-files-found: ignore

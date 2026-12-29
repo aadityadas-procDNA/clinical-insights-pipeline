@@ -4,8 +4,10 @@ step 5). Standard library only: CI runs it with the runner's own Python, outside
     python src/clinical_insights/serve/image_check.py measure --image context-api:onnx \\
         --engine onnx --out image_onnx.json
     python src/clinical_insights/serve/image_check.py compare image_onnx.json image_pytorch.json
+    python src/clinical_insights/serve/image_check.py layers --image context-api:onnx \\
+        --edit src/clinical_insights/serve/app.py
 
-measure: the image's size (uncompressed, and gzip-compressed, roughly what a registry stores
+measure:the image's size (uncompressed, and gzip-compressed, roughly what a registry stores
 and a server downloads), how much of it is libraries and how much model files, its largest
 packages. Then it loads the models in a container with no network at all (the image must be
 self-contained), and runs the server: seconds until /health answers, the container's memory,
@@ -15,6 +17,11 @@ compare: both engines must give the same label on every probe (the ONNX files we
 against PyTorch on dev; this checks the images serve them the same way). Prints a Markdown
 table and exits 1 on any label difference.
 
+layers: rebuilds an image after appending a comment to one source file, as a code edit would,
+and reports what the rebuild redid: the RUN steps it ran again instead of taking them from the
+build cache, and which of the image's layers changed (each changed layer is pushed again).
+Exits 1 unless exactly one layer changed (the code) and no RUN step ran again.
+
 One run per image on whatever machine runs it: startup and memory are indications for that
 machine, not benchmarks. Sizes are exact for the image built.
 """
@@ -23,8 +30,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
+import tarfile
 import time
 import urllib.error
 import urllib.request
@@ -234,6 +243,92 @@ def compare(results: list[dict]) -> tuple[str, bool]:
     return "\n".join(lines + agree + verdict), ok
 
 
+# In `docker build --progress=plain` output: a RUN step's header ("#9 [models 4/4] RUN ...")
+# and the line saying it came from the build cache ("#9 CACHED").
+STEP_RE = re.compile(r"^#(\d+) \[([^\]]+)\] (RUN .*)$")
+CACHED_RE = re.compile(r"^#(\d+) CACHED$")
+EDIT = b"\n# image_check layers: a one-line code edit\n"
+
+
+def rerun_steps(log: str) -> list[str]:
+    """The RUN steps a build ran again, i.e. did not take from the cache, from its plain log."""
+    runs: dict[str, str] = {}
+    cached: set[str] = set()
+    for line in log.splitlines():
+        line = line.rstrip()
+        if m := STEP_RE.match(line):
+            runs.setdefault(m[1], f"[{m[2]}] {m[3]}")
+        elif m := CACHED_RE.match(line):
+            cached.add(m[1])
+    return [step for num, step in runs.items() if num not in cached]
+
+
+def layers(image: str) -> list[str]:
+    """The image's layers, bottom first, each named by the digest of its contents."""
+    return json.loads(docker("image", "inspect", "--format", "{{json .RootFS.Layers}}", image))
+
+
+def layer_sizes(image: str) -> list[int]:
+    """Uncompressed bytes of each layer, bottom first, read from `docker save`."""
+    sizes: dict[str, int] = {}
+    order = None
+    with subprocess.Popen(["docker", "save", image], stdout=subprocess.PIPE) as proc:
+        with tarfile.open(fileobj=proc.stdout, mode="r|") as tar:
+            for member in tar:
+                if member.name == "manifest.json":
+                    order = json.load(tar.extractfile(member))[0]["Layers"]
+                elif member.isfile():
+                    sizes[member.name] = member.size
+    if proc.returncode or order is None:
+        raise RuntimeError(f"docker save {image} failed")
+    return [sizes[name] for name in order]
+
+
+def layer_check(image: str, edit: Path, build_args: list[str]) -> dict:
+    """Rebuild `image` with one comment line appended to `edit` (restored afterwards), and
+    compare: which RUN steps ran again, which layers changed and how big they are."""
+    before = layers(image)
+    original = edit.read_bytes()
+    edited = f"{image}-edited"
+    cmd = ["docker", "build", "--progress=plain", *[f"--build-arg={a}" for a in build_args],
+           "-t", edited, "."]
+    start = time.monotonic()
+    try:
+        edit.write_bytes(original + EDIT)
+        build = subprocess.run(cmd, text=True, capture_output=True)
+    finally:
+        edit.write_bytes(original)
+    seconds = round(time.monotonic() - start, 1)
+    if build.returncode:
+        print(build.stderr[-4000:], file=sys.stderr)
+        raise RuntimeError(f"rebuilding {image} after the edit failed")
+    after = layers(edited)
+    sizes = layer_sizes(edited)
+    changed = [i for i, layer in enumerate(after) if i >= len(before) or layer != before[i]]
+    rerun = rerun_steps(build.stdout + "\n" + build.stderr)
+    return {
+        "image": image, "edited_file": edit.as_posix(), "build_args": build_args,
+        "rebuild_s": seconds, "layers_before": len(before), "layers": len(after),
+        "changed_layers": [{"index": i, "mb": round(sizes[i] / 1e6, 2)} for i in changed],
+        "changed_mb": round(sum(sizes[i] for i in changed) / 1e6, 2),
+        "rerun_steps": rerun,
+        "ok": len(after) == len(before) and len(changed) == 1 and not rerun,
+    }
+
+
+def layer_report(r: dict) -> str:
+    changed = ", ".join(f"layer {c['index'] + 1}: {c['mb']} MB" for c in r["changed_layers"])
+    rerun = "".join(f"\n  - `{s[:110]}`" for s in r["rerun_steps"]) or " none"
+    verdict = ("only one layer changed, and nothing was run again" if r["ok"]
+               else "**more was rebuilt than the edited code**")
+    return (f"### Rebuild after a one-line edit of `{r['edited_file']}`: {r['image']}\n"
+            f"- Rebuild time: {r['rebuild_s']} s\n"
+            f"- Layers changed: {len(r['changed_layers'])} of {r['layers']} ({changed or 'none'}),"
+            f" {r['changed_mb']} MB uncompressed\n"
+            f"- RUN steps run again:{rerun}\n"
+            f"- Result: {verdict}\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -245,12 +340,25 @@ def main() -> None:
     m.add_argument("--out", type=Path, required=True)
     c = sub.add_parser("compare", help="the images side by side; exit 1 if labels differ")
     c.add_argument("results", type=Path, nargs="+")
+    lc = sub.add_parser("layers", help="rebuild after a one-line code edit; exit 1 unless only "
+                                       "one layer changed and no RUN step ran again")
+    lc.add_argument("--image", required=True)
+    lc.add_argument("--edit", type=Path, required=True, help="a source file to append a comment to")
+    lc.add_argument("--build-arg", action="append", default=[],
+                    help="the build args the image was built with, e.g. ENGINE=pytorch")
+    lc.add_argument("--out", type=Path)
     args = parser.parse_args()
 
     if args.command == "measure":
         result = measure(args.image, args.engine, args.port, args.timeout)
         args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({k: v for k, v in result.items() if k != "predictions"}, indent=2))
+    elif args.command == "layers":
+        result = layer_check(args.image, args.edit, args.build_arg)
+        if args.out:
+            args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        print(layer_report(result))
+        sys.exit(0 if result["ok"] else 1)
     else:
         report, ok = compare([json.loads(p.read_text(encoding="utf-8")) for p in args.results])
         print(report)

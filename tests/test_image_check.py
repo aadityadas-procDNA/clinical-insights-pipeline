@@ -132,3 +132,80 @@ def test_dockerignore_is_a_whitelist(path):
     allowed = [ln[1:].rstrip("/") for ln in lines if ln.startswith("!")]
     assert set(allowed) == {"pyproject.toml", "uv.lock", "src"}
     assert not any(path == a or path.startswith(a + "/") for a in allowed)
+
+
+# Shaped like `docker build --progress=plain` output: one RUN step ran, two came from the cache.
+DOWNLOAD_STEP = '[models 3/3] RUN python -c "from clinical_insights.serve.engines import x"'
+PLAIN_LOG = f"""\
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#7 [build 4/4] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked
+#7 CACHED
+#9 {DOWNLOAD_STEP}
+#9 0.512 downloaded ['student', 'teacher']
+#9 DONE 41.2s
+#11 [stage-2 2/5] RUN useradd --create-home --uid 1000 app
+#11 CACHED
+#12 [stage-2 5/5] COPY src/clinical_insights /app/src/clinical_insights
+#12 DONE 0.1s
+"""
+ALL_CACHED = PLAIN_LOG.replace("#9 0.512 downloaded ['student', 'teacher']\n#9 DONE 41.2s",
+                               "#9 CACHED")
+
+
+def test_rerun_steps_lists_only_runs_not_taken_from_the_cache():
+    assert ic.rerun_steps(PLAIN_LOG) == [DOWNLOAD_STEP]
+    assert ic.rerun_steps(ALL_CACHED.replace("\n", "\r\n")) == []
+
+
+@pytest.mark.parametrize("log, ok", [(PLAIN_LOG, False), (ALL_CACHED, True)])
+def test_layer_check_edits_rebuilds_and_restores(tmp_path, monkeypatch, log, ok):
+    src = tmp_path / "app.py"
+    src.write_bytes(b"print('hi')\n")
+    seen = {}
+
+    def fake_run(cmd, **kwargs):
+        seen["cmd"], seen["during"] = cmd, src.read_bytes()
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr=log)
+
+    monkeypatch.setattr(ic.subprocess, "run", fake_run)
+    monkeypatch.setattr(ic, "layers", lambda image: ["a", "b", "c" if image == "api:x" else "d"])
+    monkeypatch.setattr(ic, "layer_sizes", lambda image: [100_000_000, 700_000_000, 300_000])
+    r = ic.layer_check("api:x", src, ["ENGINE=pytorch"])
+
+    assert seen["during"] == b"print('hi')\n" + ic.EDIT
+    assert src.read_bytes() == b"print('hi')\n"
+    assert seen["cmd"][:3] == ["docker", "build", "--progress=plain"]
+    assert "--build-arg=ENGINE=pytorch" in seen["cmd"] and "api:x-edited" in seen["cmd"]
+    assert r["changed_layers"] == [{"index": 2, "mb": 0.3}] and r["changed_mb"] == 0.3
+    assert r["ok"] is ok
+    report = ic.layer_report(r)
+    assert "1 of 3 (layer 3: 0.3 MB)" in report
+    if ok:
+        assert "only one layer changed" in report and "run again: none" in report
+    else:
+        assert r["rerun_steps"] == [DOWNLOAD_STEP] and "more was rebuilt" in report
+
+
+def test_layer_check_fails_when_more_than_one_layer_changed(tmp_path, monkeypatch):
+    src = tmp_path / "app.py"
+    src.write_bytes(b"x\n")
+    monkeypatch.setattr(ic.subprocess, "run",
+                        lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", ALL_CACHED))
+    monkeypatch.setattr(ic, "layers", lambda image: ["a", "b", "c"] if image == "api:x"
+                        else ["a", "m", "d"])
+    monkeypatch.setattr(ic, "layer_sizes", lambda image: [100_000_000, 700_000_000, 300_000])
+    r = ic.layer_check("api:x", src, [])
+    assert [c["index"] for c in r["changed_layers"]] == [1, 2] and r["changed_mb"] == 700.3
+    assert not r["ok"]
+
+
+def test_layer_check_restores_the_file_when_the_build_fails(tmp_path, monkeypatch):
+    src = tmp_path / "app.py"
+    src.write_bytes(b"x\n")
+    monkeypatch.setattr(ic.subprocess, "run",
+                        lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, "", "boom"))
+    monkeypatch.setattr(ic, "layers", lambda image: ["a"])
+    with pytest.raises(RuntimeError, match="failed"):
+        ic.layer_check("api:x", src, [])
+    assert src.read_bytes() == b"x\n"
