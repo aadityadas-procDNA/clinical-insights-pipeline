@@ -4,7 +4,8 @@ An engine has `info` (what is loaded: name, repo, revision, engine, parameters) 
 `predict(items) -> [{"label", "scores"}]`, items being dicts with sentence, start, end.
 - PyTorchEngine wraps context.model.ContextClassifier.
 - OnnxEngine wraps serve.onnx_model.OnnxClassifier (the exported graph, run by ONNX Runtime).
-Both tokenise with context/inputs.encode, so they see the same token ids.
+Both tokenise with context/inputs.encode, so they see the same token ids, and both download
+through serve/hub.py, as the Docker image's model stage does.
 
 torch is imported only by the PyTorch engine: importing this module, the app or the tests
 does not need it, and the ONNX Runtime engine never loads it (a test checks this).
@@ -15,7 +16,8 @@ from pathlib import Path
 from typing import Protocol
 
 from clinical_insights.context import LABELS
-from clinical_insights.serve.settings import MODELS, ONNX_REVISIONS, ONNX_SUBFOLDER, Settings
+from clinical_insights.serve.hub import snapshot
+from clinical_insights.serve.settings import MODELS, ONNX_REVISIONS, Settings
 
 
 class Engine(Protocol):
@@ -40,8 +42,7 @@ class PyTorchEngine:
 
         repo, revision = MODELS[name]
         # A local folder (offline work) or the Hub at the pinned commit, never "main".
-        clf = (ContextClassifier.load(local_path, device="cpu") if local_path
-               else ContextClassifier.load(repo, revision=revision, device="cpu"))
+        clf = ContextClassifier.load(local_path or snapshot(name, "pytorch"), device="cpu")
         _check_labels(name, clf.labels)
         info = {"name": name, "repo": repo, "revision": None if local_path else revision,
                 "engine": "pytorch",
@@ -50,21 +51,6 @@ class PyTorchEngine:
 
     def predict(self, items: list[dict]) -> list[dict]:
         return self.clf.predict(items, batch_size=self.batch_size)
-
-
-def onnx_from_hub(name: str) -> Path:
-    """Download only the onnx/ folder of the model's Hub repo, at the pinned ONNX commit."""
-    repo, _ = MODELS[name]
-    revision = ONNX_REVISIONS[name]
-    if revision is None:
-        raise RuntimeError(
-            f"no verified ONNX files are published for {name!r} yet. Export them "
-            f"(python -m clinical_insights.serve.onnx_export export --model {name} --out DIR) "
-            f"and set CONTEXT_{name.upper()}_PATH=DIR, or set CONTEXT_ENGINE=pytorch.")
-    from huggingface_hub import snapshot_download
-
-    root = snapshot_download(repo, revision=revision, allow_patterns=[f"{ONNX_SUBFOLDER}/*"])
-    return Path(root) / ONNX_SUBFOLDER
 
 
 class OnnxEngine:
@@ -77,7 +63,7 @@ class OnnxEngine:
         from clinical_insights.serve.onnx_model import OnnxClassifier
 
         repo, _ = MODELS[name]
-        folder = Path(local_path) if local_path else onnx_from_hub(name)
+        folder = Path(local_path) if local_path else snapshot(name, "onnx")
         if not (folder / "model.onnx").is_file():
             raise FileNotFoundError(f"{name}: no model.onnx in {folder} (CONTEXT_ENGINE=onnx "
                                     "needs an exported ONNX folder)")

@@ -42,3 +42,19 @@ def test_engine_matches_the_classifier_and_describes_itself(folder):
     assert info["name"] == "student" and info["engine"] == "pytorch"
     assert info["revision"] is None  # a local folder, not a pinned Hub commit
     assert info["parameters"] == sum(p.numel() for p in engine.clf.model.parameters()) > 0
+
+
+def test_engine_downloads_the_whole_repo_at_the_pinned_commit(folder, monkeypatch):
+    import huggingface_hub
+
+    from clinical_insights.serve.settings import MODELS
+    calls = []
+
+    def fake_download(repo, *, revision):  # no allow_patterns: every file of that commit
+        calls.append((repo, revision))
+        return str(folder)
+
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", fake_download)
+    engine = PyTorchEngine.load("student")
+    assert calls == [MODELS["student"]]
+    assert engine.info["revision"] == MODELS["student"][1]

@@ -41,20 +41,25 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     esac && \
     uv sync --locked $groups
 
-# Stage 2: the model files. Loading each model once, exactly as the server will, downloads
-# exactly the files the server needs (and fails the build if anything is missing).
+# Stage 2: the model files, downloaded by serve/hub.py, the same function the engines use, so
+# the image holds exactly the files the server reads. Only the files that decide what gets
+# downloaded are copied in: the pinned commits (context/__init__.py, serve/settings.py) and
+# hub.py. Docker reruns a step whenever a file copied before it changes. Copying all the code
+# here made every code edit download both models again. CI then loads every model in a
+# container with no network, so a missing file fails there (image_check.py measure).
 FROM build AS models
 ARG ENGINE=onnx
 ARG MODELS=teacher,student
-COPY src/clinical_insights /app/src/clinical_insights
+COPY src/clinical_insights/__init__.py /app/src/clinical_insights/
+COPY src/clinical_insights/context/__init__.py /app/src/clinical_insights/context/
+COPY src/clinical_insights/serve/__init__.py src/clinical_insights/serve/settings.py \
+     src/clinical_insights/serve/hub.py /app/src/clinical_insights/serve/
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONPATH=/app/src \
     HF_HOME=/data/hf \
     CONTEXT_ENGINE=${ENGINE} \
     CONTEXT_MODELS=${MODELS}
-RUN python -c "from clinical_insights.serve.engines import load_engines; \
-from clinical_insights.serve.settings import Settings; \
-print('downloaded', sorted(load_engines(Settings.from_env())))"
+RUN python -m clinical_insights.serve.hub
 
 # Stage 3: the image that runs. Same base, so the venv's python links resolve.
 FROM ${PYTHON_IMAGE}
